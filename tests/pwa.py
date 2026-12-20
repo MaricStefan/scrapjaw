@@ -28,10 +28,10 @@ async def main():
         ready=await pg.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)")
         check(ready,'service worker active')
         m=await pg.evaluate("fetch('manifest.webmanifest').then(r=>r.json())")
-        check(m.get('name')=='Scrapjaw' and m['icons'][0]['src'].startswith('data:image/svg+xml'),'manifest with in-code SVG icon')
+        check(m.get('name')=='Scrapjaw' and any(i.get('purpose')=='maskable' for i in m['icons']) and all(i['type']=='image/png' for i in m['icons']),'manifest with PNG icons (any + maskable)')
         icon=await pg.evaluate("""()=>new Promise(res=>{const i=new Image();i.onload=()=>res([i.naturalWidth,i.naturalHeight]);i.onerror=()=>res(null);
           fetch('manifest.webmanifest').then(r=>r.json()).then(m=>i.src=m.icons[0].src);})""")
-        check(bool(icon),'icon SVG decodes')
+        check(bool(icon),'icon PNG decodes')
         await pg.reload();await pg.wait_for_timeout(1200) # second load is controlled by the worker
         check(await pg.evaluate("!!navigator.serviceWorker.controller"),'page controlled by the worker')
         cdp=await ctx.new_cdp_session(pg)

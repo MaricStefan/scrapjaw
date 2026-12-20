@@ -1,6 +1,6 @@
 # Builds the Google Play graphics from the real game in headless Chromium (needs: pip install playwright && playwright install chromium)
 # Usage: py -3 store/make_graphics.py
-#   icons/icon-192.png, icons/icon-512.png, icons/maskable-512.png   PNG app icons (drawn from the SVGs in manifest.webmanifest)
+#   icons/icon-192.png, icons/icon-512.png, icons/maskable-512.png   PNG app icons (from store/icon-source.png, needs Pillow)
 #   store/graphics/icon-512.png                                       Play listing icon
 #   store/graphics/feature-1024x500.png                               Play feature graphic
 #   store/graphics/screenshot-*.png                                   1920x1080 raw game screenshots (landscape, 16:9)
@@ -14,14 +14,19 @@ THREE=(ROOT/'node_modules/three/build/three.min.js').read_text()
 ARGS=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
 
 async def icons(b):
-    m=json.loads((ROOT/'manifest.webmanifest').read_text(encoding='utf-8'))
-    svg={i['purpose']:urllib.parse.unquote(i['src'].split(',',1)[1]) for i in m['icons'] if i['type']=='image/svg+xml'}
+    # App icons come from the artwork in store/icon-source.png (1024x1024)
+    from PIL import Image
+    src=Image.open(ROOT/'store'/'icon-source.png').convert('RGB')
     (ROOT/'icons').mkdir(exist_ok=True)
-    for name,purpose,size in [('icon-192','any',192),('icon-512','any',512),('maskable-512','maskable',512)]:
-        pg=await b.new_page(viewport={'width':size,'height':size})
-        await pg.set_content(f'<html><body style="margin:0;background:transparent">{svg[purpose].replace("<svg ","<svg width=%d height=%d "%(size,size),1)}</body></html>')
-        await pg.screenshot(path=str(ROOT/'icons'/f'{name}.png'),omit_background=True,clip={'x':0,'y':0,'width':size,'height':size})
-        await pg.close()
+    for name,size in [('icon-192',192),('icon-512',512)]:
+        src.resize((size,size),Image.LANCZOS).save(ROOT/'icons'/f'{name}.png')
+    # maskable: fit the tank inside Android's safe circle (80% of the icon) on the background colour
+    from PIL import ImageDraw, ImageFilter
+    bg=Image.new('RGB',(1024,1024),(31,27,35)); s=int(1024*0.86)
+    sm=src.resize((s,s),Image.LANCZOS)
+    mask=Image.new('L',(s,s),0); ImageDraw.Draw(mask).rectangle([40,40,s-40,s-40],fill=255)
+    bg.paste(sm,((1024-s)//2,(1024-s)//2),mask.filter(ImageFilter.GaussianBlur(30)))
+    bg.resize((512,512),Image.LANCZOS).save(ROOT/'icons'/'maskable-512.png')
     (OUT/'icon-512.png').write_bytes((ROOT/'icons'/'icon-512.png').read_bytes())
 
 async def game_page(b,w,h,dsf):
