@@ -1572,7 +1572,7 @@ function bossAI(e,dt,dx,dy,dist,sm){
       if(e.pt<=0){e.st='walk';e.pt=half?2.6:3.4;}}
     else{drive(dist>260?toP:toP+HALF,e.d.spd*sm,1);if(e.pt<=0&&dist<520&&faced(e.a,0.6)){e.st='spin';e.pt=0.9;}
       if(e.t2<=0&&faced(tu,0.2)){e.t2=half?1.8:2.4;eshoot(e.x,e.y,tu,340,12,7);muzzle(tu,2);}}
-    e.sum=(e.sum===undefined?9:e.sum)-dt;
+    e.sum=(e.sum===undefined?6:e.sum)-dt;
     if(e.sum<=0){e.sum=half?9:12;for(let i=0;i<3;i++){const a=rnd(0,TAU),r_=rnd(140,220);const t_=addEnt(famType(i===0?'tank':'grunt'),e.x+Math.cos(a)*r_,e.y+Math.sin(a)*r_);parts(t_.x,t_.y,8,'#d9d2c0',140,5,0.4);}sfx('mine');}
   }else if(e.type==='anvil'){ // Sturmtiger: a 38 cm rocket mortar in a fixed casemate. Turns its hull to aim, fires one huge rocket, then a long hand reload
     if(e.st==='aim'){if(e.pt<=0){e.st='reload';e.pt=half?3.2:4.4;

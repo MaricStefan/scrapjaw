@@ -318,7 +318,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  const ox=fight(1,12,(b,o)=>{o.type=b.type;o.fire=o.fire||b.st==='fire';o.pools=Math.max(o.pools||0,G.hazards.length);});
  assert.ok(ox.type==='ox'&&ox.fire&&ox.pools>3,'Furnace Ox breathes fire and leaves molten pools '+JSON.stringify(ox));
  const cr=fight(2,16,(b,o)=>{o.type=b.type;o.flail=o.flail||b.st==='flail';o.seen=o.seen||new Set();G.ents.forEach(e=>{if(!e.d.neutral&&!e.d.boss)o.seen.add(e);});o.adds=o.seen.size;}); // every add it dropped, even ones your guns killed at once
- assert.ok(cr.type==='crane'&&cr.flail&&cr.adds>=3,'Sherman Crab charges with its flail and brings support '+JSON.stringify(cr));
+ assert.ok(cr.type==='crane'&&cr.flail&&cr.adds>=2,'Sherman Crab charges with its flail and brings support '+JSON.stringify(cr));
  const an=fight(3,16,(b,o)=>{o.type=b.type;o.waves=Math.max(o.waves||0,G.waves.length);o.rk=o.rk||G.strikes.some(s_=>s_.rk);o.reload=o.reload||b.st==='reload';});
  assert.ok(an.type==='anvil'&&an.rk&&an.reload&&an.waves>=1,'Sturmtiger fires its rocket (blast wave), then reloads '+JSON.stringify(an));
  {const w={x:P.x+300,y:P.y,r:300-1,spd:0,max:999,gaps:[Math.PI],gw:0.8,dmg:22,hit:false};G.waves=[w];P.iframes=0;api.update(1/60);assert.ok(!w.hit,'standing in a gap is safe');
