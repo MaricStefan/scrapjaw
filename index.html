@@ -2712,7 +2712,12 @@ function initThree(){
     }
     // static decor
     R3.dec={patch:mkIM(GEO.disc,matL,320,false),trunk:mkIM(GEO.cylL,matL,700,true),leaf:mkIM(GEO.cone,matL,700,true),leaf2:mkIM(GEO.ico,matL,700,true),
-      rock:mkIM(GEO.dode,matL,260,true),bush:mkIM(GEO.ico,matL,260,true),tuft:mkIM(GEO.cone,matL,460,false),road:mkIM(GEO.disc,matL,1500,false)};
+      rock:mkIM(GEO.dode,matL,260,true),bush:mkIM(GEO.ico,matL,260,true),tuft:mkIM(GEO.cone,matL,460,false),road:mkIM(GEO.disc,matL,1500,false),
+      mud:mkIM(GEO.disc,matL,300,false),rut:mkIM(GEO.box,matL,4400,false),crater:mkIM(GEO.disc,matL,230,false),rim:mkIM(GEO.torusF,matW,230,false),puddle:mkIM(GEO.disc,tmat(.62),330,false),
+      bag:mkIM(GEO.boxH,matW,2200,true),post:mkIM(GEO.box,matW,2400,true),wire:mkIM(GEO.torusF,matL,2000,false),rail:mkIM(GEO.box,matW,1400,true),
+      wall:mkIM(GEO.box,matW,800,true),rubble:mkIM(GEO.dode,matW,520,true)};
+    {const flat=(o,f,ro)=>{o.material=new T.MeshLambertMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:f,depthWrite:false});o.renderOrder=ro;}; // drawn in this order over the ground patches (1) and roads (2)
+      flat(R3.dec.mud,-1.2,1.2);flat(R3.dec.rut,-1.6,1.4);flat(R3.dec.crater,-2.4,2.5);R3.dec.puddle.renderOrder=3;R3.dec.puddle.material.polygonOffset=true;R3.dec.puddle.material.polygonOffsetFactor=-3;}
     R3.dec.road.material=new T.MeshLambertMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false});R3.dec.road.renderOrder=2;
     R3.dec.patch.position.y=0.3;R3.dec.patch.material=new T.MeshLambertMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:-1,depthWrite:false});R3.dec.patch.renderOrder=1;
     // dynamic effects. flare: a soft additive glow that faces the camera
@@ -2787,8 +2792,50 @@ function setupWorld(md){
   for(let i=0;i<220;i++){const s=8+r()*22;put(D.rock,r()*WORLD,s*0.3,r()*WORLD,r()*6,s*(1+r()*0.6),s*0.8,s,rc);}
   for(let i=0;i<240;i++){const s=10+r()*14;put(D.bush,r()*WORLD,s*0.35,r()*WORLD,r()*6,s*1.3,s*0.8,s*1.3,bc);}
   for(let i=0;i<460;i++){const s=3+r()*4;put(D.tuft,r()*WORLD,s*.6,r()*WORLD,r()*6,s*.6,s*1.5,s*.6,i%3?lc:lc2);}
+  battlefield(D,r,pal);
   Object.values(D).forEach(im=>{im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;});
   R3.key='';
+}
+function battlefield(D,r,pal){
+  const T=R3.T,rd=new T.Color(pal.road),C=(c,k)=>new T.Color(c).multiplyScalar(k||1);
+  const mudC=[rd.clone().multiplyScalar(.7),rd.clone().multiplyScalar(.6).lerp(new T.Color(pal.ground),.25)],rutC=rd.clone().multiplyScalar(.48),pitC=rd.clone().multiplyScalar(.42),rimC=rd.clone().multiplyScalar(.82),pudC=C('#9db0b2');
+  const bagC=[C('#c4ad7c'),C('#b09a6a'),C('#cdb98a'),C('#a8956a')],wood=[C('#6b5038'),C('#5a4230'),C('#7a5c40')],wireC=C('#57514a');
+  const ruinC=[C('#9a5a44'),C('#b07058'),C(pal.rock),C('#cfc3a8')];
+  const putR=(im,x,y,z,rx,ry,rz,sx,sy,sz,c)=>{if(im.count>=im.userData.cap)return;R3.eu.set(rx,ry,rz);R3.q.setFromEuler(R3.eu);R3.v.set(x,y,z);R3.s.set(sx,sy,sz);R3.m.compose(R3.v,R3.q,R3.s);im.setMatrixAt(im.count,R3.m);im.setColorAt(im.count,c);im.count++;};
+  const ok=(x,z,m)=>{m=m||60;return x>m&&z>m&&x<WORLD-m&&z<WORLD-m&&Math.hypot(x-WORLD/2,z-WORLD/2)>230;};
+  const pick=a=>a[Math.floor(r()*a.length)];
+  // churned mud fields
+  for(let i=0;i<290;i++){const s=40+r()*130;put(D.mud,r()*WORLD,0,r()*WORLD,r()*6,s,1,s*(.35+r()*.5),pick(mudC));}
+  // tank ruts: pairs of dark grooves that wander across the field
+  for(let k=0;k<28;k++){let x=r()*WORLD,z=r()*WORLD,h=r()*TAU;const gap=11+r()*5;
+    for(let i=0;i<150;i++){h+=(r()-0.5)*0.14;x+=Math.cos(h)*9;z+=Math.sin(h)*9;if(x<0||z<0||x>WORLD||z>WORLD)break;
+      for(const sd of [-1,1])put(D.rut,x-Math.sin(h)*sd*gap,0.1,z+Math.cos(h)*sd*gap,-h,10.5,.4,3+r()*.8,rutC);}}
+  // shell craters: a dark pit, a raised lip of earth, sometimes rainwater
+  for(let i=0;i<240;i++){const x=r()*WORLD,z=r()*WORLD;if(!ok(x,z,30))continue;const s=22+r()*44;
+    put(D.crater,x,0,z,0,s,1,s*(.85+r()*.2),pitC);putR(D.rim,x,.8,z,0,r()*6,0,s*1.12,s*.5,s*1.12,rimC);
+    if(r()<.45)put(D.puddle,x,.6,z,r()*6,s*.55,1,s*.42,pudC);}
+  for(let i=0;i<120;i++){const s=16+r()*30;put(D.puddle,r()*WORLD,.5,r()*WORLD,r()*6,s,1,s*(.4+r()*.4),pudC);}
+  // sandbag walls: curved runs, two rows, bags staggered
+  for(let w=0;w<130;w++){const cx=r()*WORLD,cz=r()*WORLD;if(!ok(cx,cz))continue;const h0=r()*TAU,n=5+Math.floor(r()*7),bend=(r()-.5)*.35,rows=r()<.3?3:2;
+    for(let row=0;row<rows;row++){let x=cx,z=cz,h=h0;const m=n-row;for(let j=0;j<m;j++){const off=row%2?5.5:0;
+        put(D.bag,x+Math.cos(h)*off,2.8+row*5,z+Math.sin(h)*off,-h+(r()-.5)*.12,11.5,5.6,6.8,pick(bagC));x+=Math.cos(h)*11;z+=Math.sin(h)*11;h+=bend;}}}
+  // barbed wire: X-shaped wooden trestles with coils strung between them
+  for(let w=0;w<85;w++){let x=r()*WORLD,z=r()*WORLD;if(!ok(x,z))continue;let h=r()*TAU;const n=4+Math.floor(r()*6);
+    for(let j=0;j<=n;j++){for(const t of [-.55,.55])putR(D.post,x,6,z,0,-h,t,1.6,15,1.6,pick(wood));
+      if(j<n)for(let c=0;c<3;c++){const k=(c+.5)/3;putR(D.wire,x+Math.cos(h)*20*k,6.5,z+Math.sin(h)*20*k,0,-h,HALF,9,9,9,wireC);}
+      x+=Math.cos(h)*20;z+=Math.sin(h)*20;h+=(r()-.5)*.3;}}
+  // wooden fences, some panels broken or fallen
+  for(let w=0;w<90;w++){let x=r()*WORLD,z=r()*WORLD;if(!ok(x,z))continue;const h=r()*TAU,n=4+Math.floor(r()*7);
+    for(let j=0;j<=n;j++){const lean=r()<.15?(r()-.5)*.9:0;putR(D.post,x,6,z,lean,-h,lean*.5,2.4,12,2.4,pick(wood));
+      if(j<n){const mx=x+Math.cos(h)*11,mz=z+Math.sin(h)*11,br=r();
+        if(br<.15){putR(D.rail,mx,2,mz,0,-h,.35,22,1.6,1.3,pick(wood));} // fallen
+        else if(br>.25){putR(D.rail,mx,5,mz,0,-h,0,22,1.6,1.3,pick(wood));putR(D.rail,mx,9,mz,0,-h,br>.85?.18:0,22,1.6,1.3,pick(wood));}}
+      x+=Math.cos(h)*22;z+=Math.sin(h)*22;}}
+  // ruined buildings: two broken walls meeting at a corner, jagged tops, rubble heaps
+  for(let b=0;b<46;b++){const cx=r()*WORLD,cz=r()*WORLD;if(!ok(cx,cz,90))continue;const h=r()*TAU,col=pick(ruinC),len=[4+Math.floor(r()*3),3+Math.floor(r()*3)];
+    for(let side=0;side<2;side++){const a=h+side*HALF;for(let j=0;j<len[side];j++){if(r()<.12)continue;const ht=8+r()*34,x=cx+Math.cos(a)*(j*16+8),z=cz+Math.sin(a)*(j*16+8);
+      putR(D.wall,x,ht/2,z,0,-a,(r()-.5)*.06,16.2,ht,7,col);if(ht>22&&r()<.55)putR(D.wall,x,ht*.62,z,0,-a,0,6,7,7.4,C('#2a2420'));}} // the dark box is a window hole
+    for(let k=0;k<10;k++){const a=r()*TAU,d=r()*50,s=6+r()*14;putR(D.rubble,cx+Math.cos(h+.8)*28+Math.cos(a)*d,s*.25,cz+Math.sin(h+.8)*18+Math.sin(a)*d,r()*3,r()*6,r()*3,s*1.4,s*.7,s,r()<.5?col:C(pal.rock));}}
 }
 function flattenTrees(p){
   if(!R3.trees)return;
