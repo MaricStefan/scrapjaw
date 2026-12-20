@@ -106,7 +106,11 @@ async def feature(b):
       G.cam.x=P.x;G.cam.y=P.y+10;R3.d=300;api.render();R3.d=300;api.render();
       document.querySelectorAll('#hud,#banner,#hint').forEach(e=>e.style.display='none');
       const t=document.createElement('div');t.innerHTML='<div style="font:72px \\'Black Ops One\\',sans-serif;color:#f3ead7;text-shadow:0 5px 0 #1d1a12,0 0 24px rgba(0,0,0,.6);line-height:1">SCRAPJAW</div><div style="font:600 30px \\'Barlow Condensed\\',sans-serif;color:#f3ead7;text-shadow:0 2px 6px #000;margin-top:8px">Drive a tank that eats the battlefield.</div>';
-      t.style.cssText='position:fixed;left:44px;top:46px;z-index:99';document.body.appendChild(t);}""")
+      t.style.cssText='position:fixed;left:44px;top:46px;z-index:99;display:flex;align-items:center;gap:22px';document.body.appendChild(t);}""")
+    # the app icon as a badge in front of the title
+    logo='data:image/png;base64,'+base64.b64encode((ROOT/'icons'/'icon-512.png').read_bytes()).decode()
+    await pg.evaluate("""src=>{const t=document.body.lastElementChild,w=document.createElement('div');while(t.firstChild)w.appendChild(t.firstChild);
+      const i=new Image();i.src=src;i.style.cssText='width:132px;height:132px;border-radius:30px;border:5px solid #1d1a12;box-shadow:0 8px 22px rgba(0,0,0,.55)';t.append(i,w);}""",logo)
     await pg.wait_for_timeout(700);await pg.screenshot(path=str(OUT/'feature-1024x500.png'))
     await pg.close();return errs
 
