@@ -2501,6 +2501,10 @@ const PITCH=55*Math.PI/180;
 const C3={rust:'#4a4c52',rustD:'#34363b',dark:'#2f2a22',steel:'#4a5260',stone:'#a3977f',cream:'#efe4c8',roof:'#b8502e',gold:'#e8ad2c'};
 const HALF=Math.PI/2;
 // one soldier, our own chunky arcade-style build. leg:±1 parts step, gun parts hide and flag parts show when the soldier surrenders
+function chunky(M){for(const t in M){if(!EN[t]||!EN[t].trail)continue;for(const d of M[t]){
+  if(d.aim&&d.g==='cyl'&&d.r&&Math.abs(d.r[2])>1){d.s[0]*=1.4;d.s[2]*=1.4;}
+  else if(d.aim&&/cyl/.test(d.g)&&!d.r){d.s[0]*=1.12;d.s[2]*=1.12;d.s[1]*=1.1;}
+  else if(d.g==='box'&&d.c===C3.dark&&d.s[0]>=18&&Math.abs(d.p[2])>=8){d.s[1]*=1.2;d.s[2]*=1.2;d.p[1]*=1.2;}}}return M;}
 function soldier(o){const U=o.uni,H=o.helm;return [
   {g:'box',s:[3,5,2.6],p:[0,2.5,-1.8],c:'#3d3428',leg:1},{g:'box',s:[3,5,2.6],p:[0,2.5,1.8],c:'#3d3428',leg:-1},
   {g:'box',s:[6,6.5,7.6],p:[0,8,0],c:U},{g:'box',s:[6.3,1.1,7.9],p:[0,5.6,0],c:'#3a3328'},
@@ -2604,8 +2608,8 @@ const BOSS_LOOK={
       add(root,{g:'cyl',s:[.07,gl,.07],p:[x+r+gl/2,Y+.13,z],r:[0,0,HALF],c:GUN});});}}},
 };
 function bossMesh(type){const L_=BOSS_LOOK[type];
-  if(L_){const r=tankMesh3D(L_.tank,{front:L_.tank.t==='none'?null:{id:'cannon',shots:1},side:null,back:null,top:null},'',null,2.2);if(r.turret&&L_.tank.t!=='none')r.turret.name='bturret';return r.root;}
-  const g=new R3.T.Group();(BOSS_MODELS[type]||[]).forEach(d=>g.add(meshFrom(d,R3.T)));outlineGroup(g,2.2);return g;}
+  if(L_){const r=tankMesh3D(L_.tank,{front:L_.tank.t==='none'?null:{id:'cannon',shots:1},side:null,back:null,top:null},'',null,2.8);if(r.turret&&L_.tank.t!=='none')r.turret.name='bturret';return r.root;}
+  const g=new R3.T.Group();(BOSS_MODELS[type]||[]).forEach(d=>g.add(meshFrom(d,R3.T)));outlineGroup(g,2.8);return g;}
 const BOSS_MODELS={
   drillhog:[{g:'box',s:[2.3,.5,.45],p:[0,.25,-.78],c:C3.dark},{g:'box',s:[2.3,.5,.45],p:[0,.25,.78],c:C3.dark},{g:'box',s:[1.8,.7,1.3],p:[0,.75,0],c:'#4d4f56'},
     {g:'box',s:[.8,.5,.9],p:[-.45,1.3,0],c:'#b8332a'},{g:'cone',s:[.95,1.2,.95],p:[1.45,.75,0],r:[0,0,-HALF],c:'#a7adb5',name:'drill'}],
@@ -2657,8 +2661,8 @@ function initThree(){
     const cv=ren.domElement;cv.id='c3';$('#game').insertBefore(cv,cvs);
     const scene=new T.Scene();
     const cam=new T.OrthographicCamera(-200,200,200,-200,1,9000);
-    const hemi=new T.HemisphereLight(0xf4f6ee,0x6f7d55,0.5);scene.add(hemi);
-    const sun=new T.DirectionalLight(0xfff6e8,0.62);sun.castShadow=true;
+    gradeOnce(T);const hemi=new T.HemisphereLight(0xfff2dc,0x7a6e4a,0.5);scene.add(hemi);
+    const sun=new T.DirectionalLight(0xffe8c8,0.64);sun.castShadow=true;
     const mobile=Math.min(screen.width||W,screen.height||H)<700;
     sun.shadow.mapSize.set(mobile?1536:2048,mobile?1536:2048);sun.shadow.bias=-0.0008;sun.shadow.normalBias=0.6;
     scene.add(sun);scene.add(sun.target);
@@ -2697,12 +2701,12 @@ function initThree(){
     const fenceMat=new T.MeshLambertMaterial({color:0x4a3f30});
     [[WORLD/2,0,WORLD,16],[WORLD/2,WORLD,WORLD,16],[0,WORLD/2,16,WORLD],[WORLD,WORLD/2,16,WORLD]].forEach(([x,z,w,d])=>{const f=new T.Mesh(GEO.box,fenceMat);f.scale.set(w,10,d);f.position.set(x,5,z);f.castShadow=true;scene.add(f);});
     // entity part instancing
-    R3.parts={};
+    R3.parts={};if(!chunky.done){chunky(MODELS);chunky.done=1;}
     for(const type in MODELS){
       R3.parts[type]=MODELS[type].map(def=>{
         const im=mkIM(GEO[def.g],def.glow?matB:type==='scrap'?matL:matW,type==='scrap'?260:type==='dukecar'||type==='wyrmseg'||type==='vent'?8:EN[type]&&EN[type].base?150:180,!def.glow);
         const L=new T.Matrix4();R3.eu.set(...(def.r||[0,0,0]));R3.q.setFromEuler(R3.eu);L.compose(new T.Vector3(...def.p),R3.q.clone(),new T.Vector3(...def.s));
-        let ol=null;if(!def.glow&&type!=='scrap'&&!/disc|ring|torus/.test(def.g)){ol=new T.InstancedMesh(GEO[def.g],lineMat(.95),im.userData.cap);ol.instanceMatrix=im.instanceMatrix;ol.frustumCulled=false;ol.count=0;ol.visible=false;scene.add(ol);}
+        let ol=null;if(!def.glow&&type!=='scrap'&&!/disc|ring|torus/.test(def.g)){ol=new T.InstancedMesh(GEO[def.g],lineMat(1.3),im.userData.cap);ol.instanceMatrix=im.instanceMatrix;ol.frustumCulled=false;ol.count=0;ol.visible=false;scene.add(ol);}
         return {im,ol,L,col:new T.Color(def.c),aim:!!def.aim,blink:!!def.blink,leg:def.leg||0,flag:!!def.flag,gun:!!def.gun};
       });
     }
@@ -2835,6 +2839,8 @@ function wearShader(sh){
   float sjc=step(0.94,sjH(floor(vLP*1.2)));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.25+0.05,sjc*0.25);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.31,0.25,0.17),(1.0-smoothstep(0.5,6.5,vWY))*0.55);`);}
 function wear(m){m.onBeforeCompile=wearShader;return m;}
+function gradeOnce(T){const C=T.ShaderChunk;if(C.dithering_fragment.includes('sjGrade'))return;
+  C.dithering_fragment+='\n/*sjGrade*/{vec3 c_=gl_FragColor.rgb;float l_=dot(c_,vec3(0.299,0.587,0.114));c_=mix(vec3(l_),c_,1.04);c_=(c_-0.5)*1.06+0.5;c_*=vec3(1.04,0.99,0.9);gl_FragColor.rgb=clamp(c_,0.0,1.0);}\n';}
 function meshFrom(def,T){
   const mat=def.op?new T.MeshBasicMaterial({color:def.c,transparent:true,opacity:def.op,depthWrite:false}):def.glow?new T.MeshBasicMaterial({color:def.c}):wear(new T.MeshLambertMaterial({color:def.c}));
   const m=new T.Mesh(R3.GEO[def.g+'H']||R3.GEO[def.g],mat);if(def.glow||def.op||def.nl||/disc|ring|torus/.test(def.g))m.userData.noLine=true;m.scale.set(...def.s);m.position.set(...def.p);if(def.r)m.rotation.set(...def.r);
@@ -2842,14 +2848,14 @@ function meshFrom(def,T){
 }
 // one tank from its TANKS shape settings plus the fitted modules. x forward, z sideways, about 2.3 long (the group is scaled by the hull radius)
 function tankMesh3D(S,M,crew,dec,line){
-  line=line||1.15; // outline width in world units
+  line=line||1.55; // outline width in world units
   const T=R3.T,root=new T.Group(),top=new T.Group(),barrels=new T.Group(),turret=new T.Group();
   const add=(par,def)=>{const m=meshFrom(def,T);par.add(m);return m;};
-  const L=S.L||2.3,W=S.W||1,th=S.th||.5,hw=S.hw||1.7,hh=S.hh||.4,gl=S.gl||.4,C=paintOf(S.c,dec),IRON='#3d3530',GUN='#3d4552';
+  const L=S.L||2.3,W=S.W||1,th=(S.th||.5)*1.12,hw=S.hw||1.7,hh=S.hh||.4,gl=S.gl||.4,C=paintOf(S.c,dec),IRON='#3d3530',GUN='#3d4552';
   // running gear: tracks with road wheels, or side skirts over them
   for(const z of [-1,1]){
-    add(root,{g:'box',s:[L,th,.42],p:[0,th/2,z*(W-.21)],c:'#2f2a24'});
-    if(th>.6)add(root,{g:'box',s:[L*.88,th*.42,.46],p:[0,th*.79,z*(W-.21)],c:C}); // tall tracks run under hull-coloured panniers
+    add(root,{g:'box',s:[L,th,.5],p:[0,th/2,z*(W-.25)],c:'#2f2a24'});
+    if(th>.66)add(root,{g:'box',s:[L*.88,th*.42,.54],p:[0,th*.79,z*(W-.25)],c:C}); // tall tracks run under hull-coloured panniers
     if(S.sk)add(root,{g:'box',s:[L*.92,th*.7,.07],p:[0,th*.6,z*(W+.02)],c:C});
     const n=S.wh===undefined?5:S.wh,dia=Math.min((S.wr||.25)*2,th-.06),span=L-dia-.2;
     if(!S.sk)for(let i=0;i<n;i++)add(root,{g:'cyl',s:[dia,.08,dia],p:[-span/2+i*span/Math.max(1,n-1),th/2,z*(W+.01)],r:[HALF,0,0],c:'#6b5a48'});
@@ -2866,7 +2872,7 @@ function tankMesh3D(S,M,crew,dec,line){
   if(S.ad)for(const z of [-1,1])add(root,{g:'box',s:[(xf-xb)*.7,hh*.75,.08],p:[hx,th+.06+hh/2,z*(hw/2+.04)],c:'#7a7660'});
   const stacks=[];for(const z of [-.3,.3]){const sx=S.eng==='f'?xf-.1:xb+.08;add(root,{g:'cyl',s:[.13,.22,.13],p:[sx,Y+.08,z*hw],c:'#2a2624'});stacks.push({x:sx,y:Y+.2,z:z*hw});}
   // turret
-  const tr=(S.tr||.48)*1.2,tH=(S.tH||.34)*1.15,f=M.front,gun=f&&(f.id==='cannon'||f.id==='autocannon'||f.id==='water'),ac=f&&f.id==='autocannon',wt=f&&f.id==='water';
+  const tr=(S.tr||.48)*1.32,tH=(S.tH||.34)*1.25,f=M.front,gun=f&&(f.id==='cannon'||f.id==='autocannon'||f.id==='water'),ac=f&&f.id==='autocannon',wt=f&&f.id==='water';
   turret.position.set(S.tx||0,0,0);root.add(turret);turret.add(barrels);
   add(turret,{g:'cyl',s:[tr*1.9,.06,tr*1.9],p:[0,Y+.02,0],c:IRON});
   let gy=Y+tH*.5,front=tr*.95;
@@ -2881,7 +2887,7 @@ function tankMesh3D(S,M,crew,dec,line){
   if(S.ad)for(const z of [-1,1])add(turret,{g:'box',s:[tr*1.2,tH*.6,.07],p:[0,Y+tH*.45,z*tr*.97],c:'#7a7660'});
   if(S.mi)for(const z of [-1,1])for(let k=0;k<2;k++){add(turret,{g:'cyl',s:[.08,.5,.08],p:[tr*.1,Y+tH*.75+k*.12,z*(tr*.75+.08)],r:[0,0,HALF],c:'#e8e2d0'});
     add(turret,{g:'cone',s:[.09,.12,.09],p:[tr*.1+.31,Y+tH*.75+k*.12,z*(tr*.75+.08)],r:[0,0,-HALF],c:'#b8332a'});}
-  const n=ac?2:wt?1:gun?f.shots:1,gl_=ac?(S.gun||1.3)*.8:wt?(S.gun||1.3)*.6:gun?(S.gun||1.3):.35,gt=ac?.08:wt?.13:S.gt||.15,gz=ac?.16:Math.max(.2,gt*1.6);
+  const n=ac?2:wt?1:gun?f.shots:1,gl_=ac?(S.gun||1.3)*.8:wt?(S.gun||1.3)*.6:gun?(S.gun||1.3):.35,gt=ac?.1:wt?.16:(S.gt||.15)*1.35,gz=ac?.16:Math.max(.2,gt*1.6);
   add(turret,{g:'box',s:[.16,tH*.6,gt*2+gz*(n-1)],p:[front,gy,0],c:IRON});
   if(wt){add(barrels,{g:'cone',s:[.2,.18,.2],p:[front+gl_+.08,gy,0],r:[0,0,-HALF],c:'#8a9aa6'});add(turret,{g:'cyl',s:[.3,.5,.3],p:[-tr*.9,Y+tH*.5,0],r:[0,0,HALF],c:'#6f8796'});} // water nozzle and tank
   for(let i=0;i<n;i++){const z=(i-(n-1)/2)*gz;add(barrels,{g:'cyl',s:[gt,gl_,gt],p:[front+gl_/2,gy,z],r:[0,0,HALF],c:wt?'#6f8796':GUN});
@@ -3028,8 +3034,8 @@ function mapInit(){
   MAP.minX=MAP.cw*.7;MAP.maxX=MAP.cw*3-MAP.cw*.3+150;MAP.minZ=MAP.rh*.3;MAP.maxZ=MAP.rh*2.7;
   if(!R3.on)return;
   const T=R3.T,sc=new T.Scene();sc.background=new T.Color('#182019');
-  sc.add(new T.HemisphereLight(0xf4f6ee,0x4f5a48,0.58));
-  const sun=new T.DirectionalLight(0xfff0dc,0.7);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-0.0008;sun.shadow.normalBias=.6;
+  gradeOnce(T);sc.add(new T.HemisphereLight(0xfff2dc,0x5a5440,0.58));
+  const sun=new T.DirectionalLight(0xffe8c8,0.72);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-0.0008;sun.shadow.normalBias=.6;
   sun.position.set(900,900,-200);sun.target.position.set(500,0,350);const sc_=sun.shadow.camera;sc_.left=-900;sc_.right=900;sc_.top=900;sc_.bottom=-900;sc_.near=10;sc_.far=3000;sc.add(sun);sc.add(sun.target);
   const cam=new T.OrthographicCamera(-200,200,200,-200,1,6000);
   const ext=(pts,k,d,y,mats,p)=>{const sh=new T.Shape();pts.forEach((q,i)=>{const x=p.cx+(q[0]-p.cx)*k,z=p.cz+(q[1]-p.cz)*k;i?sh.lineTo(x,-z):sh.moveTo(x,-z);});sh.closePath();
@@ -3075,7 +3081,7 @@ function refreshMap(){
   b.build(R3.ms.scat);
   const key=[SAVE.selChassis,SAVE.selMod,SAVE.selCrew,Object.values(SAVE.decor).join()].join();
   if(key!==MAP.tkKey){MAP.tkKey=key;if(MAP.tank){R3.ms.sc.remove(MAP.tank.root);freeGroup(MAP.tank.root);}
-    MAP.tank=tankMesh3D(TANKS[LINES[SAVE.selChassis].base],previewMods(SAVE.selMod),SAVE.selCrew,SAVE.decor,1.2);MAP.tank.root.scale.set(14,14,14);R3.ms.sc.add(MAP.tank.root);}
+    MAP.tank=tankMesh3D(TANKS[LINES[SAVE.selChassis].base],previewMods(SAVE.selMod),SAVE.selCrew,SAVE.decor,1.6);MAP.tank.root.scale.set(14,14,14);R3.ms.sc.add(MAP.tank.root);}
 }
 const tankSpot=p=>[p.cx-44,p.cz+36];
 function selectPlot(id,snap){const p=MAP.plots[id];if(!p)return;MAP.sel=id;MAP.follow=true;MAP.tx=clamp(p.cx+110,MAP.minX,MAP.maxX);MAP.tz=clamp(p.cz+30,MAP.minZ,MAP.maxZ);if(snap){MAP.cx=MAP.tx;MAP.cz=MAP.tz;}
@@ -3146,7 +3152,7 @@ function captainMesh(id){
 function depotInit(){
   if(DEPOT.sc||!R3.on)return;
   const T=R3.T,sc=new T.Scene();DEPOT.sc=sc;
-  sc.add(new T.HemisphereLight(0xf4f6ee,0x6f7d55,0.56));const sun=new T.DirectionalLight(0xfff6e8,0.7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-0.0008;sun.shadow.normalBias=.5;sun.position.set(180,330,-120);const q=sun.shadow.camera;q.left=-240;q.right=240;q.top=240;q.bottom=-240;q.near=10;q.far=900;sc.add(sun);sc.add(sun.target);
+  gradeOnce(T);sc.add(new T.HemisphereLight(0xfff2dc,0x7a6e4a,0.56));const sun=new T.DirectionalLight(0xffe8c8,0.72);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-0.0008;sun.shadow.normalBias=.5;sun.position.set(180,330,-120);const q=sun.shadow.camera;q.left=-240;q.right=240;q.top=240;q.bottom=-240;q.near=10;q.far=900;sc.add(sun);sc.add(sun.target);
   DEPOT.cam=new T.OrthographicCamera(-200,200,200,-200,1,3000);
   DEPOT.gm=new T.MeshLambertMaterial({color:'#8fa85a'});const gr=new T.Mesh(new T.PlaneGeometry(2600,2600).rotateX(-HALF),DEPOT.gm);gr.position.y=-.5;gr.receiveShadow=true;sc.add(gr);
   const st=new T.Group();st.userData.line=.8;sc.add(st);const b=mkBatch();
@@ -3164,7 +3170,7 @@ function depotSync(){
   DEPOT.pv={ch,md};if(key===DEPOT.key||!R3.on)return;DEPOT.key=key;
   const old=DEPOT.grp;if(old){DEPOT.sc.remove(old);freeGroup(old);}
   const T=R3.T,g=new T.Group();DEPOT.grp=g;DEPOT.sc.add(g);
-  DEPOT.pop=1;DEPOT.tank=tankMesh3D(TANKS[LINES[ch].base],previewMods(md),crew,dec,1.1);DEPOT.tank.root.scale.set(36,36,36);DEPOT.tank.root.position.y=2;g.add(DEPOT.tank.root);
+  DEPOT.pop=1;DEPOT.tank=tankMesh3D(TANKS[LINES[ch].base],previewMods(md),crew,dec,1.5);DEPOT.tank.root.scale.set(36,36,36);DEPOT.tank.root.position.y=2;g.add(DEPOT.tank.root);
   const f=captainMesh(cap);outlineGroup(f,1);f.scale.set(36,36,36);f.position.set(52,2,-64);f.rotation.y=-1.2;g.add(f);
 }
 function renderDepot(){
