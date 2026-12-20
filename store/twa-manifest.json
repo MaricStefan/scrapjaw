@@ -34,5 +34,5 @@
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://maricstefan.github.io/scrapjaw/",
-  "minSdkVersion": 21
+  "minSdkVersion": 24
 }
