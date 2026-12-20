@@ -1,7 +1,7 @@
 // Scrapjaw service worker: lets the game install and run offline.
 // The game page is network-first (updates arrive when online); the pinned three.js and the fonts are cache-first.
 // Bump VERSION when this file's caching rules change.
-const VERSION='scrapjaw-v2';
+const VERSION='scrapjaw-v3';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 
 self.addEventListener('install',e=>{
