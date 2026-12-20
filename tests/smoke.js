@@ -279,6 +279,33 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  assert.ok(r90.shots>0&&Math.abs(r90.gun-90)<=4,'turret reaches 90° '+JSON.stringify(r90));
  assert.ok(r180.shots>0&&Math.abs(Math.abs(r180.gun)-180)<=4,'turret reaches 180° '+JSON.stringify(r180));
  console.log('gun traverse ok:',JSON.stringify({r35,rm35,r90,r180}));api.render();api.endRun('quit');}
+// --- Greenvale bosses: each uses its real weapon, and they drive like vehicles (no spinning on the spot) ---
+{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;
+ const fight=(stage,secs,fn)=>{api.setMode('play');G.ents=G.ents.filter(e=>e.d.neutral);G.boss=null;G.stage=stage;G.stageT=74.99;G.bossSpawned=false;G.spawnT=G.helperT=1e9;G.strikes=[];
+   const out={turn:0};let la=null;for(let i=0;i<60*secs;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}api.joy.dx=Math.cos(i/25);api.joy.dy=Math.sin(i/25);api.update(1/60);P.hp=P.maxHp;
+     const b=G.boss;if(b){if(la!==null&&!b.hidden)out.turn=Math.max(out.turn,Math.abs(api.angDiff(la,b.a))*60);la=b.a;fn(b,out);}if(i%30===0)api.render();}
+   return out;};
+ const kv=fight(1,10,(b,o)=>{o.type=b.type;o.shell=o.shell||G.strikes.some(s_=>s_.flat&&!s_.rk);o.tu=o.tu||(b.tu!==undefined);});
+ assert.ok(kv.type==='drillhog'&&kv.shell&&kv.tu,'KV-2 traverses its turret and fires HE '+JSON.stringify(kv));
+ assert.ok(kv.turn<=1.0,'KV-2 hull turns no faster than its tracks allow: '+kv.turn.toFixed(2)+' rad/s');
+ const pw=fight(2,12,(b,o)=>{o.type=b.type;o.rk=Math.max(o.rk||0,G.strikes.filter(s_=>s_.rk).length);});
+ assert.ok(pw.type==='hoover'&&pw.rk>=4,'Panzerwerfer ripples off a rocket salvo '+JSON.stringify(pw));
+ const ka=fight(3,10,(b,o)=>{o.type=b.type;o.big=o.big||G.strikes.some(s_=>s_.big);});
+ assert.ok(ka.type==='mortar'&&ka.big&&ka.turn<=0.65,'Karl-Gerät lobs a 60 cm shell and barely turns '+JSON.stringify(ka));
+ const ma=fight(4,6,(b,o)=>{o.type=b.type;o.armor=!!b.d.armorFront;});
+ assert.ok(ma.type==='citadel'&&ma.armor&&ma.turn<=0.7,'Maus: thick front armor, slow hull '+JSON.stringify(ma));
+ // an enemy tank can't spin on the spot either
+ api.setMode('play');G.ents=G.ents.filter(e=>e.d.neutral);G.boss=null;G.bossSpawned=true;const tk=api.addEnt('tank',P.x+200,P.y);tk.a=0;let mt=0,la=0;
+ for(let i=0;i<60*4;i++){api.joy.dx=Math.cos(i/20);api.joy.dy=Math.sin(i/20);api.update(1/60);P.hp=P.maxHp;if(tk.dead)break;mt=Math.max(mt,Math.abs(api.angDiff(la,tk.a))*60);la=tk.a;}
+ assert.ok(mt<=3.3,'enemy tank turn rate capped: '+mt.toFixed(2));
+ console.log('greenvale bosses ok:',JSON.stringify({kv,pw,ka,ma}),'tank turn',mt.toFixed(2));api.setMode('play');api.endRun('quit');}
+// --- Side SMGs: Spray Fire sweeps both guns left and right ---
+{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.ents=G.ents.filter(e=>e.d.neutral);G.crew='';for(const k in P.modules)P.modules[k]=null;
+ const m=P.modules.side=api.mkMod('broadside');assert.strictEqual(api.MODS.broadside.name,'Side SMGs');
+ assert.ok(api.useAbility('side'),'Spray Fire casts with no target');let lo=0,hi=0,shots=0;
+ for(let i=0;i<60*1.5;i++){const n=G.pb.length;api.update(1/60);shots+=Math.max(0,G.pb.length-n);P.hp=P.maxHp;lo=Math.min(lo,m.aim[1]);hi=Math.max(hi,m.aim[1]);}
+ assert.ok(lo<-0.6&&hi>0.6&&shots>40,'guns sweep both ways and spray: '+JSON.stringify({lo,hi,shots}));
+ api.render();api.endRun('quit');console.log('side SMGs ok',shots);}
 // --- Ironfield: Foundry enemies spawn (with some Greenvale ones) and every boss mechanic works ---
 {api.SAVE.selMap='iron';api.startRun();const G=api.G,P=G.p;const seen={};
  for(let i=0;i<60*60;i++){if(api.mode==='play'){api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);api.update(1/60);P.hp=P.maxHp;for(const e of G.ents)seen[e.type]=1;if(i%30===0)api.render();}else api.pick(0);}
@@ -290,10 +317,10 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
    return out;};
  const ox=fight(1,12,(b,o)=>{o.type=b.type;o.fire=o.fire||b.st==='fire';o.pools=Math.max(o.pools||0,G.hazards.length);});
  assert.ok(ox.type==='ox'&&ox.fire&&ox.pools>3,'Furnace Ox breathes fire and leaves molten pools '+JSON.stringify(ox));
- const cr=fight(2,16,(b,o)=>{o.type=b.type;o.swing=o.swing||b.st==='swing';o.seen=o.seen||new Set();G.ents.forEach(e=>{if(!e.d.neutral&&!e.d.boss)o.seen.add(e);});o.adds=o.seen.size;}); // every add it dropped, even ones your guns killed at once
- assert.ok(cr.type==='crane'&&cr.swing&&cr.adds>=3,'Crane Queen swings and drops reinforcements '+JSON.stringify(cr));
- const an=fight(3,8,(b,o)=>{o.type=b.type;o.waves=Math.max(o.waves||0,G.waves.length);});
- assert.ok(an.type==='anvil'&&an.waves>=1,'The Anvil sends shockwaves '+JSON.stringify(an));
+ const cr=fight(2,16,(b,o)=>{o.type=b.type;o.flail=o.flail||b.st==='flail';o.seen=o.seen||new Set();G.ents.forEach(e=>{if(!e.d.neutral&&!e.d.boss)o.seen.add(e);});o.adds=o.seen.size;}); // every add it dropped, even ones your guns killed at once
+ assert.ok(cr.type==='crane'&&cr.flail&&cr.adds>=3,'Sherman Crab charges with its flail and brings support '+JSON.stringify(cr));
+ const an=fight(3,16,(b,o)=>{o.type=b.type;o.waves=Math.max(o.waves||0,G.waves.length);o.rk=o.rk||G.strikes.some(s_=>s_.rk);o.reload=o.reload||b.st==='reload';});
+ assert.ok(an.type==='anvil'&&an.rk&&an.reload&&an.waves>=1,'Sturmtiger fires its rocket (blast wave), then reloads '+JSON.stringify(an));
  {const w={x:P.x+300,y:P.y,r:300-1,spd:0,max:999,gaps:[Math.PI],gw:0.8,dmg:22,hit:false};G.waves=[w];P.iframes=0;api.update(1/60);assert.ok(!w.hit,'standing in a gap is safe');
   w.gaps=[0];api.update(1/60);assert.ok(w.hit,'outside a gap the ring hits');G.waves=[];}
  const du=fight(4,3,(b,o)=>{o.type=b.type;o.shielded=b.shielded;o.cars=(b.cars||[]).length;});
@@ -315,20 +342,20 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  W.hidden=false;const hw=W.hp;api.hurt(W.segs[2],100);assert.ok(Math.abs((hw-W.hp)-60)<1,'segment relays 60% to the head');
  W.hidden=true;const hh=W.hp;api.hurt(W,100);assert.strictEqual(W.hp,hh,'burrowed wyrm takes no damage');W.hidden=false;
  api.hurt(W,1e9);tick(90);assert.ok(W.segs.every(s=>s.dead),'segments go down with the head');
- // Ash Prophet: the mirror reflects shots and blocks damage
- let Pr=reset(2);assert.strictEqual(Pr.type,'prophet');Pr.st='mirror';Pr.pt=3;Pr.x=P.x+100;Pr.y=P.y;api.update(1/60);
- const ph=Pr.hp;api.hurt(Pr,500);assert.strictEqual(Pr.hp,ph,'mirror blocks damage');
- G.pb.push({x:Pr.x-Pr.r-2,y:Pr.y,vx:300,vy:0,dmg:20,life:1,r:5,pierce:0,hits:[],col:'#fff'});const eb0=G.eb.length;api.update(1/60);
- assert.ok(G.eb.length>eb0,'mirror reflects a shot back');api.hurt(Pr,1e9);api.update(1/60);
+ // Tortoise: thick front armor, so shots into its nose do less than shots into its rear
+ let Pr=reset(2);assert.strictEqual(Pr.type,'prophet');const mods_=Object.assign({},P.modules),crew_=G.crew;for(const k in P.modules)P.modules[k]=null;G.crew='';
+ const hit=front=>{Pr.x=P.x+300;Pr.y=P.y;Pr.a=0;G.pb.length=0;const h0=Pr.hp;G.pb.push({x:Pr.x+(front?1:-1)*(Pr.r+2),y:Pr.y,vx:front?-300:300,vy:0,dmg:20,life:1,r:5,pierce:0,hits:[],col:'#fff'});api.update(1/60);return h0-Pr.hp;};
+ const fr=hit(true),rr=hit(false);assert.ok(fr>0&&rr>0&&fr<rr*0.75,'front armor: nose '+fr+' rear '+rr);
+ Object.assign(P.modules,mods_);G.crew=crew_;api.hurt(Pr,1e9);api.update(1/60);
  for(let i=0;i<120&&api.mode==='play';i++)api.update(1/60);if(api.mode!=='play')api.pick(0);
  // Twin Kilns: two at once; the first kill enrages the other, the second ends the fight
  let K=reset(3);assert.strictEqual(K.type,'kiln');const K2=K.twin;assert.ok(K2&&K2.type==='kiln'&&K2.twin===K,'two kilns');
  tick(60*3);const kills0=G.bossKills;api.hurt(K,1e9);api.update(1/60);
  assert.ok(K2.enraged&&G.boss===K2&&G.bossKills===kills0,'other kiln enraged, fight goes on');api.hurt(K2,1e9);
  for(let i=0;i<120&&api.mode==='play';i++)api.update(1/60);assert.strictEqual(G.bossKills,kills0+1,'both down ends the fight');if(api.mode!=='play')api.pick(0);
- // The Caldera: vents shield it; meteor showers and lava rings
+ // Schwerer Gustav: flak wagons shield it; its huge shells land with a blast wave
  let C=reset(4);assert.strictEqual(C.type,'caldera');let sawWave=false,sawStrike=false;tick(60*9,()=>{if(G.waves.length)sawWave=true;if(G.strikes.length)sawStrike=true;});
- assert.ok(C.vents.length===4&&sawWave&&sawStrike,'caldera vents, rings and meteors');
+ assert.ok(C.vents.length===4&&sawWave&&sawStrike,'Gustav: 4 flak wagons, shells and blast waves');
  const alive=C.vents.filter(v=>!v.dead).length,ch=C.hp;api.hurt(C,400);assert.ok(alive>0&&Math.abs((ch-C.hp)-400*(1-alive/4*0.75))<1,'each living vent blocks 18.75% ('+alive+' alive)');C.vents.forEach(v=>api.hurt(v,1e9));api.update(1/60);
  const ch2=C.hp;api.hurt(C,400);assert.ok(Math.abs((ch2-C.hp)-400)<1,'no vents, full damage');
  // Obsidian Spire: warning line, then a sweeping beam that hurts
