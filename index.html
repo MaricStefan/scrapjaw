@@ -217,6 +217,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bi .o{inset:3px;background:#d9c39a;color:#2c2416;display:flex;align-items:center;justify-content:center}.bi .o svg{width:30px;height:30px}
 .bi.sel .r{background:var(--gold)}.bi.view:not(.sel) .r{background:#fff}
 .bi.lock .o{background:#6d6455;color:#2a2430}
+.bi.fl{height:66px}.bi.fl .r,.bi.fl .o{clip-path:none;border-radius:4px}.bi.fl .r{width:60px;height:42px;margin-left:-30px}.bi.fl .o{border-radius:2px;background-size:100% 100%;background-color:#4a4c40}.bi.fl.lock .o{filter:brightness(.88)}.bi.fl small{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgrps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;position:sticky;top:0;z-index:2;padding:2px 0 6px;background:#303226}.bgrps button{font:700 14px 'Barlow Condensed',sans-serif;color:#c9c3b0;background:#23251c;border:2px solid #15130e;border-radius:5px;padding:5px 7px;min-height:32px}.bgrps button.on{background:var(--gold);color:#2c2416}
 .bi small{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:13px;line-height:14px;font-weight:700;color:#d9e1ea;text-shadow:0 1px 0 #000}.bi small.q{color:var(--gold)}
 .bdesc{flex:1;min-height:0;overflow-y:auto;font-size:16px;line-height:1.2;touch-action:pan-y}.bdesc p{margin:0 0 5px}.bdesc p.m{color:var(--muted)}.bdesc p.g{color:var(--teal)}
 .bbuy{flex:none;border:3px solid #15130e;border-radius:6px;padding:6px;font-weight:700;background:var(--gold);color:#2b2416;font-size:18px}.bbuy:disabled{background:#4a4640;color:#a59c8a}.bbuy[hidden]{display:none}
@@ -733,6 +735,249 @@ const TANKS={
   conqueror:  {n:'Conqueror',     c:NAT.uk,L:2.6, W:1.1,hw:1.95,hh:.46,gl:.45,sk:1,t:'box', tx:.05,tr:.66,tH:.5, gun:1.9, gt:.19,bu:1,cu:1.8},
 };
 const tankId=p=>{const L=LINES[p.chassis]||LINES.standard;return p.tier&&p.tline?L[p.tline][Math.min(3,p.tier)-1]:L.base;};
+// flags: one line per country, CODE|name|recipe, grouped by region. A recipe is a list of drawing steps on a 30x20 sheet (drawFlag reads them), so no flag is an image file.
+// The list is the 193 UN members plus the two observer states.
+const FLAGS_SRC=`
+@Europe
+AL|Albania|b:r e:k,15,10,8
+AD|Andorra|v:b,y,r k:R,12.6,6.6,4.8,6.6 r:y,14.6,7,.8,5
+AT|Austria|h:r,w,r
+BY|Belarus|b:r r:g,0,13.3,30,6.7 r:w,0,0,3.4,20 s:r,1.7,2.5,1.5,4 s:r,1.7,7.5,1.5,4 s:r,1.7,12.5,1.5,4 s:r,1.7,17.5,1.5,4
+BE|Belgium|v:k,y,r
+BA|Bosnia and Herzegovina|b:N p:y,8,0,23,0,23,20 s:w,5.6,0,1.5 s:w,8.3,3.6,1.5 s:w,11,7.2,1.5 s:w,13.7,10.8,1.5 s:w,16.4,14.4,1.5 s:w,19.1,18,1.5
+BG|Bulgaria|h:w,g,r
+HR|Croatia|h:r,w,b C:r,w,11.5,5.5,7,8,5 r:b,11.5,4,7,1.5
+CY|Cyprus|b:w p:d87c1a,8,9,12,8.5,15,6.5,21.5,3.5,17.5,9.5,14,11.5,10,11.5 l:4a7a3a,.9,10,14,13,16,15,16.4,17,16,20,14
+CZ|Czechia|h:w,r t:b,15
+DK|Denmark|b:r +:w,2.9,11
+EE|Estonia|h:0072ce,k,w
+FI|Finland|b:w +:003580,5,10.5
+FR|France|v:b,w,r
+DE|Germany|h:k,r,y
+GR|Greece|h:b,w,b,w,b,w,b,w,b r:b,0,0,11.1,11.1 r:w,4.4,0,2.2,11.1 r:w,0,4.4,11.1,2.2
+HU|Hungary|h:r,w,g
+IS|Iceland|b:02529c +:w,4.4,10 +:r,2.2,10
+IE|Ireland|v:g,w,o
+IT|Italy|v:g,w,r
+LV|Latvia|h:9e1b34*2,w,9e1b34*2
+LI|Liechtenstein|h:N,r p:y,5,8,4.6,4.5,6.4,6,8,3.5,9.6,6,11.4,4.5,11,8
+LT|Lithuania|h:y,g,r
+LU|Luxembourg|h:r,w,00a1de
+MT|Malta|v:w,r r:9aa0a6,3,1.4,1.3,4.8 r:9aa0a6,1.2,3.1,4.8,1.3
+MD|Moldova|v:b,y,r f:d,15,10,4.4 k:r,13.7,8.6,2.6,3.4
+MC|Monaco|h:r,w
+ME|Montenegro|b:y r:r,1,1,28,18 e:y,15,10,6.5
+NL|Netherlands|h:ae1c28,w,21468b
+MK|North Macedonia|b:r p:y,0,0,4.5,0,25.5,20,30,20 p:y,30,0,25.5,0,4.5,20,0,20 p:y,13,0,17,0,13,20,17,20 p:y,0,8,0,12,30,8,30,12 c:r,15,10,3.9 c:y,15,10,3.2
+NO|Norway|b:r +:w,4.4,10.5 +:00205b,2.2,10.5
+PL|Poland|h:w,dc143c
+PT|Portugal|b:r r:g,0,0,12,20 o:y,12,10,3.8,1 k:r,10.2,7.4,3.6,5.2 k:w,10.9,8,2.2,3.7
+RO|Romania|v:b,y,r
+RU|Russia|h:w,b,r
+SM|San Marino|h:w,l o:y,15,10,3,.7 k:4f8a3a,13.6,8.2,2.8,3.8
+RS|Serbia|h:c6363c,0c4076,w k:r,7.2,4.6,6.4,10 e:w,10.4,9.4,3.7 k:r,9.7,8.5,1.4,2.2 p:y,8.2,4.5,7.7,1.8,9.4,3.1,10.4,1.3,11.4,3.1,13.1,1.8,12.6,4.5
+SK|Slovakia|h:w,b,r k:w,5.4,4.2,9.2,11.6 k:r,6,4.8,8,10.4 r:w,9.5,6,1,6.4 r:w,8,7.2,4,1 r:w,7.4,9.2,5.2,1 c:b,10,13,1.3
+SI|Slovenia|h:w,b,r k:r,5.4,3,5,6.4 k:b,5.9,3.4,4,5.5 p:w,6.2,7.2,7.9,4.8,9.6,7.2
+ES|Spain|h:r,y*2,r k:r,7.2,7.2,4,5.4 k:w,8.4,8.4,1.6,2.6 r:c9ccd0,6,7.2,.8,5 r:c9ccd0,11.6,7.2,.8,5 r:r,8,6.2,2.4,.9
+SE|Sweden|b:006aa7 +:fecc00,4,10.5
+CH|Switzerland|b:r r:w,13,4,4,12 r:w,9,8,12,4
+UA|Ukraine|h:0057b7,ffd700
+GB|United Kingdom|u:30,20
+VA|Vatican City|v:y,w l:a9adb3,1.1,19,6.5,26,14 l:d4a017,1.1,26,6.5,19,14 c:d4a017,22.5,5.4,1.8
+@Asia
+AF|Afghanistan|v:k,r,g o:w,15,10,3.6,.7 r:w,13.4,8.8,3.2,2.8
+AM|Armenia|h:d90012,0033a0,f2a800
+AZ|Azerbaijan|h:00b5e2,ef3340,509e2f m:w,ef3340,14.2,10,2.9,.9,2.4 s:w,17,10,1.6,8,.5
+BH|Bahrain|b:w p:ce1126,30,0,9,0,13,2,9,4,13,6,9,8,13,10,9,12,13,14,9,16,13,18,9,20,30,20
+BD|Bangladesh|b:006a4e c:f42a41,13.5,10,6.6
+BT|Bhutan|b:ff6b1c p:ffd520,0,20,0,0,30,0 l:w,1.9,8,15,11,14.5,12,11.5,15,11,16.5,8,20,7.5,22,4.5
+BN|Brunei|b:f7e017 p:w,0,1.5,0,6,30,16,30,11.5 p:k,0,6,0,10,30,20,30,16 o:r,15,10,2.6,1 r:r,14.5,5,1,9
+KH|Cambodia|h:032ea1,e00025*2,032ea1 r:w,9.5,12.2,11,1.6 r:w,10.5,10.6,9,1.8 p:w,13.6,11,15,6,16.4,11 p:w,10.6,11,11.6,8,12.6,11 p:w,17.4,11,18.4,8,19.4,11
+CN|China|b:ee1c25 s:ffde00,5,5,3.1 s:ffde00,10,2,1.1 s:ffde00,12,4,1.1 s:ffde00,12,7,1.1 s:ffde00,10,9,1.1
+GE|Georgia|b:w +:r,3.6,15 r:r,6,2,1.2,4.4 r:r,4.4,3.6,4.4,1.2 r:r,22.8,2,1.2,4.4 r:r,21.2,3.6,4.4,1.2 r:r,6,13.6,1.2,4.4 r:r,4.4,15.2,4.4,1.2 r:r,22.8,13.6,1.2,4.4 r:r,21.2,15.2,4.4,1.2
+IN|India|h:ff9933,w,138808 o:000080,15,10,2.7,.5 s:000080,15,10,2.6,12,.15
+ID|Indonesia|h:e70011,w
+IR|Iran|h:239f40,w,da0000 o:da0000,15,10,1.7,.6 r:da0000,14.7,7.5,.6,4.9
+IQ|Iraq|h:ce1126,w,k A:007a3d,15,10,5.4,19,الله_أكبر
+IL|Israel|b:w r:0038b8,0,2,30,3 r:0038b8,0,15,30,3 l:0038b8,.7,15,6.3,18.2,11.8,11.8,11.8,15,6.3 l:0038b8,.7,15,13.7,18.2,8.2,11.8,8.2,15,13.7
+JP|Japan|b:w c:bc002d,15,10,6
+JO|Jordan|h:k,w,007a3d t:ce1126,15 s:w,5,10,1.7,7,.5
+KZ|Kazakhstan|b:00afca s:fec50c,15,8.3,4.4,24,.75 f:fec50c,15,14.4,5 r:fec50c,1,1,1,18
+KW|Kuwait|h:007a3d,w,ce1126 p:k,0,0,7.5,6.67,7.5,13.33,0,20
+KG|Kyrgyzstan|b:e8112d s:ffef00,15,10,6,28,.72 c:e8112d,15,10,3.4 o:ffef00,15,10,2.8,.6 l:ffef00,.6,12.6,9,17.4,11 l:ffef00,.6,12.6,11,17.4,9
+LA|Laos|h:ce1126,002868*2,ce1126 c:w,15,10,4
+LB|Lebanon|h:ee161f,w*2,ee161f p:00a651,15,5.3,18,9,17,9,19.5,12,15.6,12,15.6,14.4,14.4,14.4,14.4,12,10.5,12,13,9,12,9
+MY|Malaysia|h:cc0001,w,cc0001,w,cc0001,w,cc0001,w,cc0001,w,cc0001,w,cc0001,w r:010066,0,0,15,11.43 m:ffcc00,010066,6,5.7,3.9,1.3,3.4 s:ffcc00,10.2,5.7,3.1,14,.55
+MV|Maldives|b:d21034 r:007e3a,5,5,20,10 m:w,007e3a,15.6,10,3.4,1.4,3.2
+MN|Mongolia|v:da2032,0066b3,da2032 r:ffd900,2.5,9,1,7 r:ffd900,6.5,9,1,7 r:ffd900,4,9,2,1 r:ffd900,4,15,2,1 c:ffd900,5,12.5,1.3 c:ffd900,5,6.6,1.2 p:ffd900,4,4.8,5,2.6,6,4.8
+MM|Myanmar|h:fecb00,34b233,ea2839 s:w,15,10.6,7
+NP|Nepal|p:003893,0,0,17,11.2,7.2,11.2,17,20,0,20 p:dc143c,1,1.9,13.6,10.2,4.6,10.2,14.4,19,1,19 c:w,5,7.2,1.9 c:dc143c,5,6.2,1.8 s:w,5.2,14.8,2.5,12,.6
+KP|North Korea|b:ed1c27 r:024fa2,0,0,30,3.3 r:024fa2,0,16.7,30,3.3 r:w,0,3.3,30,.8 r:w,0,15.9,30,.8 c:w,10,10,4.4 s:ed1c27,10,10,4.2
+OM|Oman|h:w,db161b,008000 r:db161b,0,0,7.5,20 l:w,.7,2.4,2.5,5.2,5.3 l:w,.7,5.2,2.5,2.4,5.3
+PK|Pakistan|b:01411c r:w,0,0,7.5,20 m:w,01411c,18.3,10.5,5,1.4,4.5,-1.2 s:w,21.6,6.8,1.7
+PS|Palestine|h:k,w,007a3d t:ce1126,10
+PH|Philippines|h:0038a8,ce1126 t:w,17.3 s:fcd116,5.8,10,3,8,.55 s:fcd116,1.6,2.8,1.1 s:fcd116,1.6,17.2,1.1 s:fcd116,14.4,10,1.1
+QA|Qatar|b:8a1538 p:w,0,0,8.5,0,11.5,1.1,8.5,2.2,11.5,3.3,8.5,4.4,11.5,5.6,8.5,6.7,11.5,7.8,8.5,8.9,11.5,10,8.5,11.1,11.5,12.2,8.5,13.3,11.5,14.4,8.5,15.6,11.5,16.7,8.5,17.8,11.5,18.9,8.5,20,0,20
+SA|Saudi Arabia|b:005430 A:w,15,8.6,4.6,23,لا_إله_إلا_الله_محمد_رسول_الله r:w,8,14.6,14,.7 r:w,19.6,13.5,.7,2.9
+SG|Singapore|h:ee2536,w m:w,ee2536,6.5,5,3.6,1.5,3.4 a:w,5,9.8,5,2,.8
+KR|South Korea|b:w T:cd2e3a,0047a0,15,10,5 G:6.8,4.6,-56,111 G:23.2,4.6,56,010 G:6.8,15.4,56,101 G:23.2,15.4,-56,000
+LK|Sri Lanka|b:ffbe29 r:00534e,1.2,1.2,4.6,17.6 r:eb7400,5.8,1.2,4.6,17.6 r:8d153a,11.4,1.2,17.4,17.6 l:ffbe29,2,16,11.6,22.4,11,23.4,8 l:ffbe29,1.1,16,12,15.4,16 l:ffbe29,1.1,18,12,18.4,16 l:ffbe29,1.1,22,12,22.6,16 l:ffbe29,.9,16,11.6,14.2,10,15,6.4 l:ffbe29,.7,24.6,12,25.4,4.6 c:ffbe29,13,2.8,.8 c:ffbe29,27.2,2.8,.8 c:ffbe29,13,17.2,.8 c:ffbe29,27.2,17.2,.8
+SY|Syria|h:007a3d,w,k s:ce1126,7.5,10.2,2.4 s:ce1126,15,10.2,2.4 s:ce1126,22.5,10.2,2.4
+TJ|Tajikistan|h:cc0000,w*1.4,006600 p:f8c300,12.8,12.4,12.4,9.7,14,10.8,15,8.8,16,10.8,17.6,9.7,17.2,12.4 a:f8c300,7,15,11,4,.5,180,30
+TH|Thailand|h:a51931,w,2d2a4a*2,w,a51931
+TL|Timor-Leste|b:dc241f t:ffc726,15 t:k,10 s:w,3.6,10,2.4,5,.4,-20
+TR|Turkey|b:e30a17 m:w,e30a17,10.5,10,5,1.25,4 s:w,16.2,10,2.5,5,.4,-18
+TM|Turkmenistan|b:00843d r:ca3745,3,0,5,20 c:ffc72c,5.5,2.4,1.4 c:ffc72c,5.5,6.2,1.4 c:ffc72c,5.5,10,1.4 c:ffc72c,5.5,13.8,1.4 c:ffc72c,5.5,17.6,1.4 m:w,00843d,13,5,3,1.1,2.6 a:w,5,17,5,1.9,.7
+AE|United Arab Emirates|h:00732f,w,k r:ff0000,0,0,7.5,20
+UZ|Uzbekistan|h:0099b5,w,1eb53a r:ce1126,0,6.4,30,.6 r:ce1126,0,13,30,.6 m:w,0099b5,4.3,3.3,2.2,.9,2 s:w,10.6,1.4,.6 s:w,12.4,1.4,.6 s:w,14.2,1.4,.6 s:w,8.8,3.3,.6 s:w,10.6,3.3,.6 s:w,12.4,3.3,.6 s:w,14.2,3.3,.6 s:w,7,5.1,.6 s:w,8.8,5.1,.6 s:w,10.6,5.1,.6 s:w,12.4,5.1,.6 s:w,14.2,5.1,.6
+VN|Vietnam|b:da251d s:ffff00,15,10.5,6
+YE|Yemen|h:ce1126,w,k
+@Africa
+DZ|Algeria|v:006233,w m:d21034,w,14.6,10,5,1.3,4 s:d21034,17,10,2.4,5,.4,-18
+AO|Angola|h:cc092f,k o:ffcb00,14.6,10,4,1 p:cc092f,8,3,16,3,12,10,8,10 l:ffcb00,1.1,11,14.4,18.4,8 s:ffcb00,14,7.6,1.8
+BJ|Benin|h:y,e8112d r:008751,0,0,12,20
+BW|Botswana|b:75aadb r:w,0,7.3,30,5.4 r:k,0,8.1,30,3.8
+BF|Burkina Faso|h:ef2b2d,009e49 s:y,15,10.4,3.8
+BI|Burundi|b:ce1126 p:1eb53a,0,0,15,10,0,20 p:1eb53a,30,0,15,10,30,20 x:w,3 c:w,15,10,5.4 s:ce1126,15,7.4,1.5,6,.58 s:ce1126,12.5,11.6,1.5,6,.58 s:ce1126,17.5,11.6,1.5,6,.58
+CV|Cabo Verde|b:003893 r:w,0,10,30,5 r:cf2027,0,11.7,30,1.7 a:f7d116,10,11.2,12.5,4.8,1
+CM|Cameroon|v:007a5e,ce1126,y s:y,15,10.4,3
+CF|Central African Republic|h:003082,w,289728,ffce00 r:d21034,12.7,0,4.6,20 s:ffce00,4,2.6,2
+TD|Chad|v:002664,fecb00,c60c30
+KM|Comoros|h:ffc61e,w,ce1126,3a75c4 t:3d8e33,15 m:w,3d8e33,5.4,10,3.8,1.6,3.7 s:w,6.4,7.2,.7 s:w,6.4,9.1,.7 s:w,6.4,11,.7 s:w,6.4,12.9,.7
+CG|Congo|b:fbde4a p:009543,0,0,20,0,0,20 p:dc241f,30,20,10,20,30,0
+CD|DR Congo|b:007fff p:f7d618,0,20,0,14.5,21.8,0,30,0,30,5.5,8.2,20 p:ce1021,0,20,0,16,24,0,30,0,30,4,6,20 s:f7d618,5,5,3.4
+CI|Ivory Coast|v:f77f00,w,009e60
+DJ|Djibouti|h:6ab2e7,12ad2b t:w,16 s:d7141a,5.4,10.2,2.4
+EG|Egypt|h:ce1126,w,k f:c09300,15,10,4 k:c09300,14.1,8.7,1.8,3
+GQ|Equatorial Guinea|h:3e9a00,w,e32118 t:0073ce,8 k:b9c0c6,12.8,7.6,4.4,4.8 r:d,14.7,9.6,.7,2 c:3e9a00,15,9.3,1.3
+ER|Eritrea|h:12ad2b,4189dd p:ea0437,0,0,30,10,0,20 o:ffc726,8.5,10,3.6,.7 r:ffc726,8.1,7,.8,6
+SZ|Eswatini|h:3e5eb9*2,ffd900,b10c0c*6,ffd900,3e5eb9*2 r:ffd900,5,9.6,20,.5 p:w,7.6,10,11,6.8,19,6.8,22.4,10,19,13.2,11,13.2 p:k,7.6,10,11,6.8,14,6.8,14,13.2,11,13.2 r:k,17,6.8,2,6.4
+ET|Ethiopia|h:078930,fcdd09,da121a c:0f47af,15,10,5.2 s:fcdd09,15,10.2,4,5,.4 s:0f47af,15,10.2,2.6,5,.4
+GA|Gabon|h:009e60,fcd116,3a75c4
+GM|Gambia|h:ce1126*6,w,0c1c8c*4,w,3a7728*6
+GH|Ghana|h:ce1126,fcd116,006b3f s:k,15,10.4,3.3
+GN|Guinea|v:ce1126,fcd116,009460
+GW|Guinea-Bissau|h:fcd116,009e49 r:ce1126,0,0,10,20 s:k,5,10.3,3
+KE|Kenya|h:k*6,w,bb0000*6,w,006600*6 l:w,.6,11.4,4,18.6,16 l:w,.6,18.6,4,11.4,16 p:bb0000,15,3.6,17.8,7,17.8,13,15,16.4,12.2,13,12.2,7 p:k,12.2,7.4,13.6,10,12.2,12.6 p:k,17.8,7.4,16.4,10,17.8,12.6 r:w,14.7,6,.6,8
+LS|Lesotho|h:00209f*3,w*4,009543*3 p:k,15,6.8,18.4,12,16,12.8,14,12.8,11.6,12 r:k,14.6,5.8,.8,2
+LR|Liberia|h:bf0a30,w,bf0a30,w,bf0a30,w,bf0a30,w,bf0a30,w,bf0a30 r:002868,0,0,9.1,9.1 s:w,4.5,4.8,3.2
+LY|Libya|h:e70013,k*2,239e46 m:w,k,14.2,10,2.9,.9,2.5 s:w,17.4,10,1.5,5,.4,-18
+MG|Madagascar|h:fc3d32,007e3a r:w,0,0,10,20
+MW|Malawi|h:k,ce1126,339e35 s:ce1126,15,6.7,4.4,24,.7 r:ce1126,0,6.67,30,5
+ML|Mali|v:14b53a,fcd116,ce1126
+MR|Mauritania|b:00a95c r:d01c1f,0,0,30,3.4 r:d01c1f,0,16.6,30,3.4 c:ffd700,15,9,5 c:00a95c,15,7.2,5.1 s:ffd700,15,6.7,1.9
+MU|Mauritius|h:ea2839,1a206d,ffd500,00a551
+MA|Morocco|b:c1272d S:006233,15,10.6,5,.8
+MZ|Mozambique|h:007168*6,w,k*6,w,fce100*6 t:d21034,12.5 s:fce100,4.4,10.2,3.2 l:k,.7,2.4,12.4,6.6,8 l:k,.7,2.4,8,6.6,12.4
+NA|Namibia|b:009543 p:003580,0,0,30,0,0,20 p:w,0,20,0,13.4,20,0,30,0,30,6.6,10,20 p:d21034,0,20,0,15,22.5,0,30,0,30,5,7.5,20 s:ffce00,6,5,3.4,12,.62
+NE|Niger|h:e05206,w,0db02b c:e05206,15,10,2.7
+NG|Nigeria|v:008751,w,008751
+RW|Rwanda|h:00a1de*2,fad201,20603d s:fad201,24,4.6,3,24,.62
+ST|Sao Tome and Principe|h:12ad2b*2,ffce00*3,12ad2b*2 t:d21034,8 s:k,15,10.3,2.6 s:k,23,10.3,2.6
+SN|Senegal|v:00853f,fdef42,e31b23 s:00853f,15,10.4,3.3
+SC|Seychelles|b:007a3d p:003f87,0,20,0,0,10,0 p:fcd856,0,20,10,0,20,0 p:d62828,0,20,20,0,30,0,30,6.7 p:w,0,20,30,6.7,30,13.3
+SL|Sierra Leone|h:1eb53a,w,0072c6
+SO|Somalia|b:4189dd s:w,15,10.6,5
+ZA|South Africa|h:de3831,002395 p:w,0,0,3.6,0,13.6,6.7,30,6.7,30,13.3,13.6,13.3,3.6,20,0,20 p:007a4d,0,0,1.4,0,12.6,8,30,8,30,12,12.6,12,1.4,20,0,20 p:ffb612,0,2.6,11,10,0,17.4 p:k,0,4.6,8.2,10,0,15.4
+SS|South Sudan|h:k*6,w,da121a*6,w,078930*6 t:0f47af,14 s:fcdd09,4.8,10.2,3.1,5,.4,-18
+SD|Sudan|h:d21034,w,k t:007229,10
+TZ|Tanzania|b:00a3dd p:1eb53a,0,20,0,0,30,0 p:fcd116,0,20,0,12.6,18.9,0,30,0,30,7.4,11.1,20 p:k,0,20,0,14.6,21.9,0,30,0,30,5.4,8.1,20
+TG|Togo|h:006a4e,ffce00,006a4e,ffce00,006a4e r:d21034,0,0,12,12 s:w,6,6.4,3.8
+TN|Tunisia|b:e70013 c:w,15,10,5 m:e70013,w,14.8,10,3.7,1.2,3 s:e70013,16.4,10,1.9,5,.4,-18
+UG|Uganda|h:k,fcdc04,d90000,k,fcdc04,d90000 c:w,15,10,3.2 l:707070,.9,15.6,12.4,15,10.4,14,9.4,15.4,8 c:d90000,15.6,7.8,.7
+ZM|Zambia|b:198a00 r:de2010,20.4,7.4,3.2,12.6 r:k,23.6,7.4,3.2,12.6 r:ef7d00,26.8,7.4,3.2,12.6 f:ef7d00,25.2,4,3.6
+ZW|Zimbabwe|h:006400,ffd200,d40000,k,d40000,ffd200,006400 p:k,0,0,2,0,14,10,2,20,0,20 p:w,0,.6,12.4,10,0,19.4 s:d40000,4.4,10.3,3.2 l:e8b53a,1.2,4.4,12,4.2,9.6,5.4,8
+@Americas
+AG|Antigua and Barbuda|b:ce1126 p:k,0,0,30,0,15,20 s:fcd116,15,8.2,4.6,16,.6 p:0072c6,6.2,8.2,23.8,8.2,20.2,13,9.8,13 p:w,9.8,13,20.2,13,15,20
+AR|Argentina|h:74acdf,w,74acdf s:f6b40e,15,10,2.6,16,.6
+BS|Bahamas|h:00778b,ffc72c,00778b t:k,15
+BB|Barbados|v:00267f,ffc726,00267f l:k,1,15,14.6,15,5 l:k,1,11.6,6,12.4,11,17.6,11,18.4,6 p:k,14,6.4,15,4,16,6.4
+BZ|Belize|b:003f87 r:ce1126,0,0,30,2 r:ce1126,0,18,30,2 c:w,15,10,6 o:009a44,15,10,5.2,.8 k:003f87,13,7.6,4,5.4 r:d,14.5,5.8,1,3 c:009a44,15,6.4,1.6
+BO|Bolivia|h:d52b1e,f9e300,007934 o:d52b1e,15,10,2.4,.6 c:7ab8d9,15,10,2 f:d,15,7.6,2
+BR|Brazil|b:009c3b p:ffdf00,15,1.8,27.6,10,15,18.2,2.4,10 c:002776,15,10,4.8 l:w,.9,10.4,9.2,13,8.8,16.4,9.8,19.4,11.8
+CA|Canada|v:d80621,w*2,d80621 p:d80621,15,3.4,16.6,6.2,18,5.6,17.4,9.4,19,7.8,19.5,8.8,21.6,8.6,20.8,10.8,21.6,11.4,17.8,14,18,15.2,15.3,14.8,15.3,17,14.7,17,14.7,14.8,12,15.2,12.2,14,8.4,11.4,9.2,10.8,8.4,8.6,10.5,8.8,11,7.8,12.6,9.4,12,5.6,13.4,6.2
+CL|Chile|h:w,d52b1e r:0039a6,0,0,10,10 s:w,5,5.2,2.7
+CO|Colombia|h:fcd116*2,003893,ce1126
+CR|Costa Rica|h:002b7f,w,ce1126*2,w,002b7f
+CU|Cuba|h:002a8f,w,002a8f,w,002a8f t:cf142b,17.3 s:w,5.8,10.3,3.2
+DM|Dominica|b:006b3f r:fcd116,0,7.6,30,1.6 r:k,0,9.2,30,1.6 r:w,0,10.8,30,1.6 r:fcd116,12.6,0,1.6,20 r:k,14.2,0,1.6,20 r:w,15.8,0,1.6,20 c:d41c30,15,10,5 a:006b3f,10,15,10,4.1,.7 l:5b2a86,1.8,15,12.4,15,9 c:006b3f,15,7.8,1.2
+DO|Dominican Republic|b:w r:002d62,0,0,13,8 r:ce1126,17,0,13,8 r:ce1126,0,12,13,8 r:002d62,17,12,13,8 k:002d62,13.8,8.4,2.4,3.2
+EC|Ecuador|h:ffdd00*2,034ea2,ed1c24 k:7ab8d9,13,7.4,4,5.6 f:d,15,6,3.2
+SV|El Salvador|h:0f47af,w,0f47af o:009a44,15,10,2.6,.6 p:ffcd00,13.4,11,15,8.4,16.6,11
+GD|Grenada|b:ce1126 p:007a5e,3,3,27,3,3,17,27,17 p:fcd116,3,3,27,3,15,10 p:fcd116,3,17,27,17,15,10 c:ce1126,15,10,2.8 s:fcd116,15,10.2,2.4 s:fcd116,7,1.5,1 s:fcd116,15,1.5,1 s:fcd116,23,1.5,1 s:fcd116,7,18.5,1 s:fcd116,15,18.5,1 s:fcd116,23,18.5,1
+GT|Guatemala|v:4997d0,w,4997d0 o:4f8a3a,15,10,3,.7 r:e9dfc0,13.6,8.8,2.8,2.6 c:1a8a3f,15,7.8,1
+GY|Guyana|b:009e49 p:w,0,0,30,10,0,20 p:fcd116,0,1.2,26.6,10,0,18.8 p:k,0,0,15.4,10,0,20 p:ce1126,0,1.4,13.2,10,0,18.6
+HT|Haiti|h:00209f,d21034 r:w,11,6.4,8,7.2 r:4f8a3a,12,11.4,6,1.4 l:4f8a3a,.9,15,11.6,15,8 c:4f8a3a,15,8,1.3
+HN|Honduras|h:0073cf,w,0073cf s:0073cf,15,10,1.1 s:0073cf,12,8.4,1.1 s:0073cf,18,8.4,1.1 s:0073cf,12,11.8,1.1 s:0073cf,18,11.8,1.1
+JM|Jamaica|b:009b3a p:k,0,0,15,10,0,20 p:k,30,0,15,10,30,20 x:fed100,3.4
+MX|Mexico|v:006847,w,ce1126 f:d,15,9,3.8 l:4f8a3a,.8,12.4,11,13.6,12.8,16.4,12.8,17.6,11
+NI|Nicaragua|h:0067c6,w,0067c6 o:c8a600,15,10,2.7,.5 p:5aa9e6,13.4,11,15,8.2,16.6,11
+PA|Panama|b:w r:da121a,15,0,15,10 r:072357,0,10,15,10 s:072357,7.5,5.2,2.8 s:da121a,22.5,15.2,2.8
+PY|Paraguay|h:d52b1e,w,0038a8 o:4f8a3a,15,10,2.5,.6 s:fedf00,15,10.1,1.4
+PE|Peru|v:d91023,w,d91023
+KN|Saint Kitts and Nevis|b:ce1126 p:009e49,0,20,0,0,30,0 p:fcd116,0,20,0,12.2,18.3,0,30,0,30,7.8,11.7,20 p:k,0,20,0,13.8,20.7,0,30,0,30,6.2,9.3,20 s:w,9.6,13.8,2.4,5,.4,-34 s:w,20.4,6.2,2.4,5,.4,-34
+LC|Saint Lucia|b:65cfff p:w,15,2.6,21.4,17.4,8.6,17.4 p:k,15,4.8,20.4,17.4,9.6,17.4 p:fcd116,15,10,21.4,17.4,8.6,17.4
+VC|Saint Vincent and the Grenadines|v:0072c6,fcd116*2,009e60 p:009e60,12.4,5,14.6,8.4,12.4,11.8,10.2,8.4 p:009e60,17.6,5,19.8,8.4,17.6,11.8,15.4,8.4 p:009e60,15,9.2,17.2,12.6,15,16,12.8,12.6
+SR|Suriname|h:377e3f*2,w,b40a2d*4,w,377e3f*2 s:ecc81d,15,10.4,3.8
+TT|Trinidad and Tobago|b:da1a35 p:w,0,0,9,0,30,20,21,20 p:k,1.6,0,7.4,0,28.4,20,22.6,20
+US|United States|h:b22234,w,b22234,w,b22234,w,b22234,w,b22234,w,b22234,w,b22234 r:3c3b6e,0,0,12.4,10.8 D:w,12.4,10.8
+UY|Uruguay|h:w,0038a8,w,0038a8,w,0038a8,w,0038a8,w r:w,0,0,11.1,11.1 s:fcd116,5.5,5.5,4,16,.55
+VE|Venezuela|h:ffcc00,00247d,cf142b a:w,8,15,13.6,5.6,.9,200,20
+@Oceania
+AU|Australia|b:00008b u:15,10 s:w,7.5,15,2.4,7,.5 s:w,22.5,16.4,1.4,7,.5 s:w,18.6,9,1.4,7,.5 s:w,22.5,3.8,1.4,7,.5 s:w,26,8,1.4,7,.5 s:w,24,11,.9
+FJ|Fiji|b:68bfe5 u:15,10 k:w,19.4,5.4,6.4,8.6 r:ce1126,19.4,5.4,6.4,2.2 r:ce1126,22,7,1.2,6
+KI|Kiribati|h:ce1126,003f87 s:fcd116,15,9,4.8,18,.65 r:003f87,0,10,30,10 l:w,1.2,0,11.8,3,10.8,6,11.8,9,10.8,12,11.8,15,10.8,18,11.8,21,10.8,24,11.8,27,10.8,30,11.8 l:w,1.2,0,14.8,3,13.8,6,14.8,9,13.8,12,14.8,15,13.8,18,14.8,21,13.8,24,14.8,27,13.8,30,14.8 l:w,1.2,0,17.8,3,16.8,6,17.8,9,16.8,12,17.8,15,16.8,18,17.8,21,16.8,24,17.8,27,16.8,30,17.8 f:fcd116,15,2.6,3
+MH|Marshall Islands|b:003893 p:dd7500,0,18.6,30,1.6,30,5 p:w,0,19.6,30,5,30,8.6 s:w,6.6,6,4.4,24,.4
+FM|Micronesia|b:75b2dd s:w,15,4.6,1.8 s:w,15,15.6,1.8 s:w,9,10.2,1.8 s:w,21,10.2,1.8
+NR|Nauru|b:002b7f r:ffc61e,0,9.2,30,1.6 s:w,7.6,14.8,3,12,.5
+NZ|New Zealand|b:00247d u:15,10 s:w,22.5,16,1.9 s:cc142b,22.5,16,1.3 s:w,19,8.4,1.8 s:cc142b,19,8.4,1.2 s:w,22.5,4,1.8 s:cc142b,22.5,4,1.2 s:w,25.8,7.6,1.6 s:cc142b,25.8,7.6,1
+PW|Palau|b:4aadd6 c:ffde00,13,10,5.6
+PG|Papua New Guinea|b:k p:ce1126,0,0,30,0,30,20 f:fcd116,21,6.4,5 s:w,7.5,16.4,1.3 s:w,7.5,7.6,1.3 s:w,4.4,11.4,1.3 s:w,10.6,10.6,1.3 s:w,9,13,.8
+WS|Samoa|b:ce1126 r:002b7f,0,0,15,10 s:w,7.5,2,1.2 s:w,7.5,8,1.4 s:w,5,4.6,1.2 s:w,10,4.2,1.2 s:w,8.8,5.8,.8
+SB|Solomon Islands|b:215b33 p:0051ba,0,20,0,0,30,0 l:fcd116,1.3,0,20,30,0 s:w,3,3,1.3 s:w,9,3,1.3 s:w,6,5.4,1.3 s:w,3,7.8,1.3 s:w,9,7.8,1.3
+TO|Tonga|b:c10000 r:w,0,0,12.6,9.4 r:c10000,5.2,1.6,2.2,6.2 r:c10000,3.2,3.6,6.2,2.2
+TV|Tuvalu|b:5b97b1 u:15,10 s:fff40d,27,3.4,1.2 s:fff40d,27,8,1.2 s:fff40d,24,6,1.2 s:fff40d,24,11,1.2 s:fff40d,21.4,13.4,1.2 s:fff40d,21.4,8.8,1.2 s:fff40d,18.6,14.6,1.2 s:fff40d,18.6,18,1.2 s:fff40d,16.4,16.4,1.2
+VU|Vanuatu|h:d21034,009543 p:k,0,0,2.4,0,13.4,7.4,30,7.4,30,12.6,13.4,12.6,2.4,20,0,20 p:fdce12,0,0,1.4,0,13.6,8.8,30,8.8,30,11.2,13.6,11.2,1.4,20,0,20 p:k,0,1.6,11.6,10,0,18.4 o:fdce12,4.2,10,2.2,.7`;
+const FLAG_COL={r:'#d21f2d',R:'#a51931',w:'#ffffff',b:'#1f4fa3',N:'#0b2a7a',l:'#5aa9e6',g:'#1a8a3f',y:'#fcd116',o:'#ff8a1f',k:'#111111',d:'#7a4a21'};
+const TAIL=c=>'p:'+c+',0,0,30,0,23,10,30,20,0,20'; // plain colors are swallow-tailed
+const FLAG_ITEMS=(()=>{const L=[['pred','Red Flag','d2262f'],['porange','Orange Flag','f28021'],['pyellow','Yellow Flag','f7dc2e'],['pgreen','Green Flag','2f9e44'],['pblue','Blue Flag','2673d9'],['pindigo','Indigo Flag','3b2f94'],['pviolet','Violet Flag','8a3fc0']]
+    .map(([id,name,c])=>({id,name,cost:200,flag:TAIL(c),grp:'Colors',desc:'Flies from the turret.',icon:'flag'}));
+  L.push({id:'pgold',name:'Gold Flag',cost:300,flag:TAIL('d9a21b')+' l:fff0b0,.9,1.6,1.8,26,1.8 l:fff0b0,.9,1.6,18.2,26,18.2',grp:'Colors',desc:'For commanders who like being seen.',icon:'flag'},
+    {id:'pskull',name:'Skull Flag',cost:400,flag:TAIL('17150f')+' l:f2ecdc,1.5,5,16.6,17,11.4 l:f2ecdc,1.5,17,16.6,5,11.4 c:f2ecdc,11,8,4.7 r:f2ecdc,8.7,10.6,4.6,3.6 c:17150f,9.2,8.2,1.3 c:17150f,12.8,8.2,1.3 p:17150f,10.4,10.9,11,9.7,11.6,10.9 r:17150f,10,12.6,.5,1.6 r:17150f,11.5,12.6,.5,1.6',grp:'Colors',desc:'Black, with a skull. Subtle.',icon:'skull'});
+  let grp='';for(const ln of FLAGS_SRC.trim().split('\n')){if(ln[0]==='@'){grp=ln.slice(1).trim();continue;}const [code,name,spec]=ln.trim().split('|');L.push({id:'f_'+code.toLowerCase(),name,cost:250,flag:spec,grp,desc:'The flag of '+(/^(Bahamas|Central|Comoros|DR |Dominican|Gambia|Maldives|Marshall|Netherlands|Philippines|Seychelles|Solomon|United)/.test(name)?'the ':'')+name+'.',icon:'flag'});}
+  return L;})();
+const FLAG_GRP=['Colors','Europe','Asia','Africa','Americas','Oceania'];
+function drawFlag(spec){
+  const cv=document.createElement('canvas');cv.width=150;cv.height=100;const x=cv.getContext('2d');x.scale(5,5);x.lineJoin=x.lineCap='round';
+  const col=c=>FLAG_COL[c]||'#'+c,poly=(c,P)=>{x.fillStyle=col(c);x.beginPath();for(let i=0;i<P.length;i+=2)x[i?'lineTo':'moveTo'](P[i],P[i+1]);x.closePath();x.fill();},rect=(c,a,b,w,h)=>{x.fillStyle=col(c);x.fillRect(a,b,w,h);},
+    disc=(c,a,b,r)=>{x.fillStyle=col(c);x.beginPath();x.arc(a,b,r,0,TAU);x.fill();},line=(c,w,P)=>{x.strokeStyle=col(c);x.lineWidth=w;x.beginPath();for(let i=0;i<P.length;i+=2)x[i?'lineTo':'moveTo'](P[i],P[i+1]);x.stroke();},
+    star=(c,a,b,r,n,q,rot)=>{n=n||5;q=q||.4;const P=[];for(let i=0;i<n*2;i++){const t=-HALF_+(rot||0)*TAU/360+i*Math.PI/n,k=i%2?r*q:r;P.push(a+Math.cos(t)*k,b+Math.sin(t)*k);}poly(c,P);},HALF_=Math.PI/2,
+    shield=(c,a,b,w,h)=>{x.fillStyle=col(c);x.beginPath();x.moveTo(a,b);x.lineTo(a+w,b);x.lineTo(a+w,b+h*.55);x.quadraticCurveTo(a+w,b+h*.85,a+w/2,b+h);x.quadraticCurveTo(a,b+h*.85,a,b+h*.55);x.closePath();x.fill();},
+    mir=(c,a,b,z,P)=>{const Q=[];for(let i=0;i<P.length;i+=2)Q.push(a+P[i]*z,b+P[i+1]*z);for(let i=P.length-2;i>=0;i-=2)Q.push(a-P[i]*z,b+P[i+1]*z);poly(c,Q);};
+  for(const step of spec.split(' ')){const o=step[0],A=step.slice(2).split(','),c=A[0],n=A.slice(1).map(Number);
+    if(o==='b')rect(c,0,0,30,20);
+    else if(o==='h'||o==='v'){const L=A.map(q=>q.split('*')),S=L.reduce((s_,q)=>s_+(+q[1]||1),0);let p=0;for(const q of L){const k=(+q[1]||1)/S;o==='h'?rect(q[0],0,p*20,30,k*20+.1):rect(q[0],p*30,0,k*30+.1,20);p+=k;}}
+    else if(o==='r')rect(c,...n);else if(o==='c')disc(c,...n);else if(o==='p')poly(c,n);else if(o==='s')star(c,...n);else if(o==='k')shield(c,...n);
+    else if(o==='l')line(c,n[0],n.slice(1));else if(o==='t')poly(c,[0,0,n[0],10,0,20]);
+    else if(o==='x'){line(c,n[0],[-3,-2,33,22]);line(c,n[0],[33,-2,-3,22]);}
+    else if(o==='+'){rect(c,0,10-n[0]/2,30,n[0]);rect(c,n[1]-n[0]/2,0,n[0],20);}
+    else if(o==='o'){x.strokeStyle=col(c);x.lineWidth=n[3];x.beginPath();x.arc(n[0],n[1],n[2],0,TAU);x.stroke();}
+    else if(o==='m'){disc(c,n[1],n[2],n[3]);disc(A[1],n[1]+n[4],n[2]+(n[6]||0),n[5]);} // crescent: a disc with a second one cut out of it
+    else if(o==='a')for(let i=0;i<n[0];i++){const t=n[5]===undefined?-HALF_+i*TAU/n[0]:(n[5]+i*n[6])*TAU/360;star(c,n[1]+Math.cos(t)*n[3],n[2]+Math.sin(t)*n[3],n[4]);}
+    else if(o==='S'){const P=[];for(let i=0;i<6;i++){const t=-HALF_+i*2*TAU/5;P.push(n[0]+Math.cos(t)*n[2],n[1]+Math.sin(t)*n[2]);}line(c,n[3],P);}
+    else if(o==='C'){const [,,a,b,w,h,k]=[0,0].concat(A.slice(2).map(Number));for(let i=0;i<k;i++)for(let j=0;j<k;j++)rect((i+j)%2?A[1]:c,a+i*w/k,b+j*h/k,w/k+.05,h/k+.05);}
+    else if(o==='D')for(let j=0;j<5;j++)for(let i=0;i<6;i++)disc(c,1.3+i*(n[0]-2.6)/5,1.3+j*(n[1]-2.6)/4,.52);
+    else if(o==='e')mir(c,n[0],n[1],n[2],[0,-.35,.12,-.8,.3,-.95,.5,-.78,.3,-.68,.26,-.4,.55,-.6,1,-.72,.95,-.3,.98,.05,.72,.2,.4,.2,.55,.6,.3,.55,.18,.95,0,1]); // two-headed eagle
+    else if(o==='f')mir(c,n[0],n[1],n[2],[0,-.55,.12,-.5,.14,-.25,.5,-.5,1,-.55,.8,-.1,.45,.1,.18,.15,.22,.5,0,.62]); // bird with spread wings
+    else if(o==='T'){const [a,b,r]=n.slice(1);x.save();x.translate(a,b);x.rotate(.59);x.fillStyle=col(c);x.beginPath();x.arc(0,0,r,Math.PI,0);x.fill();x.fillStyle=col(A[1]);x.beginPath();x.arc(0,0,r,0,Math.PI);x.fill();x.fillStyle=col(c);x.beginPath();x.arc(-r/2,0,r/2,0,TAU);x.fill();x.fillStyle=col(A[1]);x.beginPath();x.arc(r/2,0,r/2,0,TAU);x.fill();x.restore();}
+    else if(o==='G'){x.save();x.translate(+A[0],+A[1]);x.rotate(A[2]*TAU/360);x.fillStyle='#111';for(let i=0;i<3;i++){const y=(i-1)*1.25-.42;if(A[3][i]==='1')x.fillRect(-2.5,y,5,.84);else{x.fillRect(-2.5,y,2.25,.84);x.fillRect(.25,y,2.25,.84);}}x.restore();}
+    else if(o==='A'){x.fillStyle=col(c);x.font='700 '+n[2]+'px "Noto Naskh Arabic","Geeza Pro","Segoe UI",sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText(A[5].replace(/_/g,' '),n[0],n[1],n[3]);} // real script, set in the device's own Arabic font
+    else if(o==='u'){const w=+A[0],h=+A[1];x.save();x.beginPath();x.rect(0,0,w,h);x.clip();x.scale(w/30,h/20);rect('012169',0,0,30,20);x.lineCap='butt';line('w',4,[0,0,30,20]);line('w',4,[30,0,0,20]);line('c8102e',1.5,[0,0,30,20]);line('c8102e',1.5,[30,0,0,20]);rect('w',12,0,6,20);rect('w',0,7,30,6);rect('c8102e',13.2,0,3.6,20);rect('c8102e',0,8.2,30,3.6);x.restore();x.lineCap='round';}}
+  x.lineJoin='miter';if(/^[bhvu]/.test(spec)){x.strokeStyle='#17130e';x.lineWidth=1.1;x.strokeRect(.35,.35,29.3,19.3);}else{const P=spec.startsWith('p:003893')?[.3,.3,17,11.2,7.2,11.2,17,19.7,.3,19.7,.3,.3]:[.4,.4,29.2,.4,22.6,10,29.2,19.6,.4,19.6,.4,.4];line('17130e',.9,P);}
+  return cv;}
+const flagCache=new Map();
+const flagPic=it=>{let f=flagCache.get(it.id);if(!f){f={cv:drawFlag(it.flag)};flagCache.set(it.id,f);}return f;};
+const flagURL=it=>{const f=flagPic(it);return f.url||(f.url=f.cv.toDataURL());};
 // decorations change how the tank looks and nothing else
 const DECOR={
   paint:{name:'Paint',none:'Factory finish',items:[
@@ -743,15 +988,10 @@ const DECOR={
     {id:'shark',name:'Shark Jaw',cost:500,desc:'Teeth painted across the front plate.',icon:'tooth'},
     {id:'redstar',name:'Red Star',cost:400,desc:'A red star on the front plate.',icon:'star'},
     {id:'ace',name:'Ace of Spades',cost:500,desc:'A lucky card on the front plate.',icon:'coin'}]},
-  pennant:{name:'Pennant',none:'No pennant',items:[
-    {id:'pred',name:'Red Pennant',c:'#b8332a',cost:200,desc:'Flies from the turret.',icon:'flag'},
-    {id:'pgold',name:'Gold Pennant',c:'#e8ad2c',cost:300,desc:'For commanders who like being seen.',icon:'flag'},
-    {id:'pskull',name:'Skull Pennant',c:'#1d1a12',skull:1,cost:400,desc:'Black, with a skull. Subtle.',icon:'skull'}]},
-  mascot:{name:'Mascot',none:'No mascot',items:[
-    {id:'dog',name:'Tank Dog',cost:600,desc:'Rides on the fender. A very good boy.',icon:'paw'},
-    {id:'crow',name:'Scrap Crow',cost:600,desc:'Steals bolts. Nobody minds.',icon:'paw'},
-    {id:'goat',name:'Regimental Goat',cost:800,desc:'Holds the rank of corporal.',icon:'paw'}]},
+  pennant:{name:'Flag',none:'No flag',items:FLAG_ITEMS},
 };
+// the pets were removed: a save that bought any gets that silver back once (loadSave)
+const PET_REFUND={dog:600,crow:600,goat:800};
 const decItem=id=>{for(const k in DECOR){const it=DECOR[k].items.find(i=>i.id===id);if(it)return it;}return null;};
 const paintOf=(base,dec)=>{const it=dec&&decItem(dec.paint);return it?it.c:base;};
 const hasCrew=id=>!!(G&&G.crew===id);
@@ -795,7 +1035,9 @@ const MILESTONES=[
 DAILY.forEach(q=>q.daily=1);
 function loadSave(){const s=store.get();s.silver=s.silver||0;s.mods=s.mods||[];s.caps=s.caps||['sarge'];s.maps=s.maps||['dust'];
   s.cleared=s.cleared||{};MAPS.forEach(m=>{if(m.req&&s.cleared[m.req]&&!s.maps.includes(m.id))s.maps.push(m.id);});
-  s.decOwn=Array.isArray(s.decOwn)?s.decOwn:[];s.decor=Object.assign({paint:'',emblem:'',pennant:'',mascot:''},s.decor||{});for(const k in s.decor)if(!s.decOwn.includes(s.decor[k]))s.decor[k]='';
+  s.decOwn=Array.isArray(s.decOwn)?s.decOwn:[];s.decor=Object.assign({paint:'',emblem:'',pennant:''},s.decor||{});delete s.decor.mascot;
+  {const r=s.decOwn.reduce((a,id)=>a+(PET_REFUND[id]||0),0);if(r){s.silver+=r;s.refunded=(s.refunded||0)+r;s.decOwn=s.decOwn.filter(id=>!PET_REFUND[id]);}}
+  for(const k in s.decor)if(!s.decOwn.includes(s.decor[k]))s.decor[k]='';
   s.settings=Object.assign({sound:true,music:true,haptic:true,autoAb:false},s.settings||{});s.selMap=s.maps.includes(s.selMap)?s.selMap:'dust';s.selCap=s.caps.includes(s.selCap)?s.selCap:'sarge';
   s.runs=s.runs||0;s.stage=s.stage||0;s.level=s.level||0;s.wins=s.wins||0;
   s.best=Object.assign({time:0,gold:0,bosses:0},s.best||{});
@@ -1694,7 +1936,7 @@ Object.assign(ICONS,{
   radio:'<rect x="5" y="10" width="14" height="10" rx="1.500"/><path d="M8 10 17 3"/><circle cx="9.500" cy="15" r="2"/><path d="M14 13h3M14 16h3"/>',
   paint:'<path d="M4 5h13v5H4zM17 7h3v5h-8v3"/><rect x="10.500" y="15" width="3" height="6" rx="1"/>',
   star:'<path d="M12 3l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/>',
-  paw:'<circle cx="7" cy="11" r="1.800"/><circle cx="11" cy="7" r="1.800"/><circle cx="16" cy="8" r="1.800"/><circle cx="19" cy="12" r="1.800"/><path d="M8 18c0-4 3-6 5-6s5 3 5 6-3 2-5 2-5 1-5-2z"/>',
+
 });
 const svgIcon=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[id]||'')+'</svg>';
 const r1=v=>String(Math.round(v)),s1=v=>(Math.round(v*100)/100)+'s';
@@ -1892,8 +2134,8 @@ function fillPicker(el,key,rows,shown,label){
   el.onclick=()=>{gOpen[key]=false;}; // a pick or a purchase re-renders after this, closed
 }
 // the build screen: a tab of icons, a card for the item in view, and the tank in the depot. Locked items can be tapped to try them on the tank
-let gTab='chassis',gView=null,gDecor=false;
-const G_TAB={chassis:'Chassis',cap:'Captain',crew:'Crew',mod:'Module',kit:'Kit',paint:'Paint',emblem:'Emblem',pennant:'Pennant',mascot:'Mascot'};
+let gTab='chassis',gView=null,gDecor=false,gGrp='';
+const G_TAB={chassis:'Chassis',cap:'Captain',crew:'Crew',mod:'Module',kit:'Kit',paint:'Paint',emblem:'Emblem',pennant:'Flag'};
 const CAP_ICON={sarge:'chev',greta:'cannon',rolf:'ram',sid:'coin',ida:'armor',lou:'dice',lars:'tree',rosa:'nitro',hank:'hp',marta:'medic',cass:'flamer',kat:'escort',tess:'autocannon',tomo:'engine',nell:'moon',ozzy:'clock'};
 const CREW_ICON={'':'x',mechanic:'repair',loader:'shell',spotter:'scope',cook:'pot',scrounger:'coin',riflemen:'troops',mortar:'howitzer',bazooka:'missiles',marksman:'scope',radio:'radio'};
 function gItems(tab){
@@ -1910,7 +2152,7 @@ function gItems(tab){
   if(tab==='kit')return [''].concat(Object.keys(ARTIFACTS)).map(id=>{const A=ARTIFACTS[id];
     return {id,name:id?A.name:'No kit',icon:id?A.icon:'x',own:!id||S.kit.includes(id),price:id?A.cost:0,sel:S.selKit===id,pick:()=>{S.selKit=id;},buy:buy(S.kit,id),lines:[id?A.desc:'Artifacts only from supply chests.']};});
   const D=DECOR[tab];
-  return [{id:'',name:D.none,desc:'',icon:'x'}].concat(D.items).map(it=>({id:it.id,name:it.name,icon:it.icon,own:!it.id||S.decOwn.includes(it.id),price:it.cost,sel:S.decor[tab]===it.id,tint:it.c,pick:()=>{S.decor[tab]=it.id;},buy:buy(S.decOwn,it.id),lines:[it.desc||'Looks only.',['m','Looks only: no effect on stats.']]}));
+  return [{id:'',name:D.none,desc:'',icon:'x'}].concat(D.items).map(it=>({id:it.id,name:it.name,icon:it.icon,own:!it.id||S.decOwn.includes(it.id),price:it.cost,sel:S.decor[tab]===it.id,tint:it.c,flag:it.flag&&it,grp:it.grp,pick:()=>{S.decor[tab]=it.id;},buy:buy(S.decOwn,it.id),lines:[it.desc||'Looks only.',['m','Looks only: no effect on stats.']]}));
 }
 function gTap(tab,id){const it=gItems(tab).find(i=>i.id===id);if(!it)return;gTab=tab;gView=id;if(it.own){it.pick();persist();}sfx('click');renderGarage();}
 function gBuy(tab,id){const it=gItems(tab).find(i=>i.id===id);if(!it||it.own||it.quest||SAVE.silver<it.price)return false;SAVE.silver-=it.price;it.buy();it.pick();gView=id;persist();sfx('buy');renderGarage();return true;}
@@ -1919,12 +2161,16 @@ function renderGarage(){
   $('#silverTxt').textContent=SAVE.silver;
   $('#swLoad').classList.toggle('on',!gDecor);$('#swDecor').classList.toggle('on',gDecor);
   const tabs=gDecor?Object.keys(DECOR):['chassis','cap','crew','mod','kit'];
-  const tb=$('#bTabs');tb.innerHTML='';tabs.forEach(t=>{const b=document.createElement('button');b.textContent=G_TAB[t];b.className=t===gTab?'on':'';b.addEventListener('click',()=>{gTab=t;gView=null;sfx('click');renderGarage();});tb.appendChild(b);});
+  const tb=$('#bTabs');tb.innerHTML='';tabs.forEach(t=>{const b=document.createElement('button');b.textContent=G_TAB[t];b.className=t===gTab?'on':'';b.addEventListener('click',()=>{gTab=t;gView=null;gGrp='';sfx('click');renderGarage();});tb.appendChild(b);});
   const items=gItems(gTab),cur=items.find(i=>i.id===gView)||items.find(i=>i.sel)||items[0];
   const box=$('#bGrid'),scroll=box.scrollTop;box.innerHTML='';
-  items.forEach(it=>{const b=document.createElement('button');b.className='bi'+(it.sel?' sel':'')+(it===cur?' view':'')+(it.own?'':' lock');b.setAttribute('aria-label',it.name);
-    const r=document.createElement('span');r.className='r';const o=document.createElement('span');o.className='o';o.innerHTML=svgIcon(it.icon);if(it.tint)o.style.background=it.tint;r.appendChild(o);b.appendChild(r);
-    if(!it.own){const t=document.createElement('small');t.textContent=it.quest?'Quest':it.price;if(it.quest)t.className='q';b.appendChild(t);}
+  let shown=items;
+  if(gTab==='pennant'){if(!gGrp)gGrp=cur.grp||'Colors';shown=items.filter(i=>!i.id||i.grp===gGrp);
+    const fr=document.createElement('div');fr.className='bgrps';FLAG_GRP.forEach(g=>{const b=document.createElement('button');b.textContent=g;b.className=g===gGrp?'on':'';b.addEventListener('click',()=>{gGrp=g;sfx('click');renderGarage();box.scrollTop=0;});fr.appendChild(b);});box.appendChild(fr);}
+  shown.forEach(it=>{const b=document.createElement('button');b.className='bi'+(gTab==='pennant'?' fl':'')+(it.sel?' sel':'')+(it===cur?' view':'')+(it.own?'':' lock');b.setAttribute('aria-label',it.name);
+    const r=document.createElement('span');r.className='r';const o=document.createElement('span');o.className='o';if(it.flag)o.style.backgroundImage='url('+flagURL(it.flag)+')';else o.innerHTML=svgIcon(it.icon);if(it.tint)o.style.background=it.tint;r.appendChild(o);b.appendChild(r);
+    if(gTab==='pennant'){const t=document.createElement('small');t.textContent=it.id?it.name.replace(/ Flag$/,''):'None';b.appendChild(t);}
+    else if(!it.own){const t=document.createElement('small');t.textContent=it.quest?'Quest':it.price;if(it.quest)t.className='q';b.appendChild(t);}
     b.addEventListener('click',()=>gTap(gTab,it.id));box.appendChild(b);});
   box.scrollTop=scroll;
   $('#bName').textContent=cur.name;
@@ -2914,7 +3160,7 @@ function lineMat(w){if(LINES_W[w])return LINES_W[w];const m=new R3.T.MeshBasicMa
   return LINES_W[w]=m;}
 function outlineGroup(g,w){const T=R3.T,by=new Map();g.children.forEach(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.noLine){if(!by.has(o.geometry))by.set(o.geometry,[]);by.get(o.geometry).push(o);}});
   by.forEach((L,geo)=>{const im=new T.InstancedMesh(geo,lineMat(w),L.length);im.frustumCulled=false;L.forEach((o,i)=>{o.updateMatrix();im.setMatrixAt(i,o.matrix);});g.add(im);});}
-function freeGroup(g){g.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.material&&!o.material.userData.keep&&o.material.dispose)o.material.dispose();});}
+function freeGroup(g){g.traverse(o=>{if(o.userData.fw)o.userData.geo.dispose();if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.material&&!o.material.userData.keep&&o.material.dispose)o.material.dispose();});}
 function meshFrom(def,T){
   const mat=def.op?new T.MeshBasicMaterial({color:def.c,transparent:true,opacity:def.op,depthWrite:false}):def.glow?new T.MeshBasicMaterial({color:def.c}):new T.MeshLambertMaterial({color:def.c});
   const m=new T.Mesh(R3.GEO[def.g+'H']||R3.GEO[def.g],mat);if(def.glow||def.op||def.nl||/disc|ring|torus/.test(def.g))m.userData.noLine=true;m.scale.set(...def.s);m.position.set(...def.p);if(def.r)m.rotation.set(...def.r);
@@ -3061,19 +3307,18 @@ function tankMesh3D(S,M,crew,dec,line){
     if(mg){cmd.position.set(-.2,-.02,0);top.add(cmd);}else{cmd.position.set(...cu);turret.add(cmd);add(turret,{g:'cyl',s:[.24,.03,.24],p:[cu[0]-.17,cu[1]+.09,cu[2]],r:[0,0,1.15],c:IRON});}
     cmd.userData.y=cmd.position.y;}
   // decorations: looks only
-  let pnG=null,crewG=null;
-  if(dec){const pt=decItem(dec.paint),em=decItem(dec.emblem),pn=decItem(dec.pennant),ms=decItem(dec.mascot);
+  let flagG=null,crewG=null;
+  if(dec){const pt=decItem(dec.paint),em=decItem(dec.emblem),pn=decItem(dec.pennant);
     if(pt&&pt.stripes)for(let i=0;i<4;i++){const sx=xb+.3+i*(xf-xb-.4)/3;add(root,{g:'box',s:[.13,.012,hw*.92],p:[sx,Y+.008,0],r:[0,.3,0],c:pt.stripes,nl:1});for(const z of [-1,1])add(root,{g:'box',s:[.13,hh*.7,.02],p:[sx,th+.06+hh*.55,z*(hw/2+.012)],r:[0,0,.3],c:pt.stripes,nl:1});}
     if(em){const eg=new T.Group();eg.position.set(xf+gl/2,(Y+ny)/2+.04,0);eg.rotation.z=-ga;root.add(eg);const emb=eg=>{
       if(em.id==='shark'){add(eg,{g:'box',s:[.16,.008,hw*.82],p:[0,0,0],c:'#7a1f1a'});for(let i=-4;i<=4;i++)add(eg,{g:'box',s:[.1,.012,.1],p:[0,.004,i*hw*.09],r:[0,Math.PI/4,0],c:'#f2ecdc'});}
       if(em.id==='redstar'){add(eg,{g:'cyl',s:[.42,.008,.42],p:[0,0,0],c:'#f2ecdc'});for(let k=0;k<5;k++)add(eg,{g:'box',s:[.34,.012,.07],p:[0,.004,0],r:[0,k*Math.PI/5,0],c:'#b8332a'});}
       if(em.id==='ace'){add(eg,{g:'box',s:[.3,.008,.42],p:[0,0,0],c:'#f2ecdc'});add(eg,{g:'box',s:[.13,.012,.13],p:[0,.004,0],r:[0,Math.PI/4,0],c:'#1d1a12'});}};emb(eg);
       const rg=new T.Group();if(em.id==='shark'||S.t==='none'){rg.position.set(xf-.2,Y+.012,0);root.add(rg);}else{rg.position.set(S.t==='osc'?tr*.15:-tr*.2,rY+.016,0);turret.add(rg);}rg.scale.setScalar(1.4);emb(rg);}
-    if(pn){const px=-tr*.8,pz=-tr*.45;add(turret,{g:'cyl',s:[.03,1,.03],p:[px,Y+tH+.45,pz],c:'#2a2624'});pnG=[];let par=turret;for(let i=0;i<3;i++){const g_=new T.Group();g_.position.set(i?-.155:px-.01,i?0:Y+tH+.8,i?0:pz);par.add(g_);add(g_,{g:'box',s:[.16,.24-i*.02,.02],p:[-.078,0,0],c:pn.c});if(pn.skull&&i===1)add(g_,{g:'sph',s:[.1,.1,.05],p:[-.078,0,0],c:'#f2ecdc'});outlineGroup(g_,line*.6);pnG.push(g_);par=g_;}}
-    if(ms){const mg=new T.Group();mg.position.set(L/2-.42,th+.06,-(W-.2));mg.rotation.y=.5;mg.scale.set(1.5,1.5,1.5);root.add(mg);
-      if(ms.id==='dog'){add(mg,{g:'box',s:[.24,.1,.1],p:[0,.13,0],c:'#8a5a3a'});add(mg,{g:'sph',s:[.13,.12,.12],p:[.15,.22,0],c:'#8a5a3a'});for(const z of [-.05,.05]){add(mg,{g:'box',s:[.03,.08,.03],p:[.12,.3,z],c:'#5a3a24'});add(mg,{g:'box',s:[.04,.09,.04],p:[.09,.05,z],c:'#5a3a24'});add(mg,{g:'box',s:[.04,.09,.04],p:[-.09,.05,z],c:'#5a3a24'});}add(mg,{g:'box',s:[.14,.025,.025],p:[-.16,.2,0],r:[0,0,.7],c:'#5a3a24'});}
-      if(ms.id==='crow'){add(mg,{g:'sph',s:[.16,.16,.13],p:[0,.1,0],c:'#23222a'});add(mg,{g:'sph',s:[.1,.1,.1],p:[.09,.2,0],c:'#23222a'});add(mg,{g:'cone',s:[.05,.1,.05],p:[.17,.2,0],r:[0,0,-HALF],c:'#e8ad2c'});add(mg,{g:'box',s:[.16,.02,.05],p:[-.12,.09,0],r:[0,0,.3],c:'#23222a'});}
-      if(ms.id==='goat'){add(mg,{g:'box',s:[.26,.13,.12],p:[0,.15,0],c:'#ece7dc'});add(mg,{g:'box',s:[.1,.12,.1],p:[.16,.26,0],c:'#ece7dc'});for(const z of [-.05,.05]){add(mg,{g:'cone',s:[.03,.13,.03],p:[.13,.37,z],r:[0,0,.4],c:'#6b5a48'});add(mg,{g:'box',s:[.04,.09,.04],p:[.09,.05,z],c:'#c9c2b0'});add(mg,{g:'box',s:[.04,.09,.04],p:[-.09,.05,z],c:'#c9c2b0'});}add(mg,{g:'box',s:[.03,.08,.03],p:[.21,.17,0],c:'#c9c2b0'});}outlineGroup(mg,line*.6);}
+    if(pn&&pn.flag){const px=-tr*.8,pz=-tr*.45,F=flagPic(pn),fw=.96,fh=.64,ph=1.25;add(turret,{g:'cyl',s:[.035,ph,.035],p:[px,Y+tH+ph/2-.05,pz],c:'#2a2624'});add(turret,{g:'sph',s:[.08,.08,.08],p:[px,Y+tH+ph-.03,pz],c:'#e8ad2c',nl:1});
+      if(!F.tex){F.tex=new T.CanvasTexture(F.cv);F.tex.generateMipmaps=false;F.tex.minFilter=T.LinearFilter;}
+      const geo=new T.PlaneGeometry(fw,fh,10,1);geo.translate(fw/2,0,0);const cl=new T.Mesh(geo,new T.MeshLambertMaterial({map:F.tex,side:T.DoubleSide,alphaTest:.5,emissive:0x555555,emissiveMap:F.tex}));cl.castShadow=true;cl.userData.noLine=true;
+      flagG=new T.Group();flagG.position.set(px,Y+tH+ph-.05-fh/2,pz);flagG.add(cl);turret.add(flagG);flagG.userData={tex:F.tex,text:/ A:/.test(pn.flag),geo,fw,par:turret,dir:1,yaw:.2};}
   }
   // fighting crews ride on the deck (beside the engine, away from the drone antenna), in a group so they read at any scale
   const CR=CREW.find(x=>x.id===crew);
@@ -3091,12 +3336,15 @@ function tankMesh3D(S,M,crew,dec,line){
   if(S.t==='none')turret.visible=false;
   if(S.x)S.x({T,add,root,turret,Y,L,W,hw,hh,th,tr,tH,xf,xb,C,IRON,GUN});
   [root,turret,barrels,top].forEach(g_=>outlineGroup(g_,line));
-  return {root,top,barrels,turret:gun?turret:null,hull,flame,stacks,topOnTurret:mg,setPads,sg,whip,cmd,pnG,crewG,muzzle:front+gl_,coil:t&&t.id==='tesla',lamps:[-1,1].map(z=>[xf+gl*.8,Y-dy*.74+.09,z*hw*.37])};
+  return {root,top,barrels,turret:gun?turret:null,hull,flame,stacks,topOnTurret:mg,setPads,sg,whip,cmd,flagG,crewG,muzzle:front+gl_,coil:t&&t.id==='tesla',lamps:[-1,1].map(z=>[xf+gl*.8,Y-dy*.74+.09,z*hw*.37])};
 }
 // the living parts of a tank mesh: antenna whips, pennant ripples, the crewman bobs, looks around and ducks when shots land
 function rigTank(P,v,t,duck,look){
   if(P.whip){P.whip.rotation.z=v.w||0;P.whip.rotation.x=(v.wr||0)+Math.sin(t*2.3)*.03;}
-  if(P.pnG)P.pnG.forEach((g,i)=>{g.rotation.y=Math.sin(t*7-i*1.1)*(.16+i*.1);});
+  if(P.flagG){const g=P.flagG,u=g.userData,h=P.root.rotation.y,sx=Math.cos(h)*(v.sp||0);if(sx>45)u.dir=-1;else if(sx<-45)u.dir=1; // it streams behind the tank, but always turned so the player can read it
+    u.yaw+=((u.dir>0?.2:Math.PI-.2)-u.yaw)*.08;if(u.text){const b=Math.cos(u.yaw)<0;u.tex.repeat.x=b?-1:1;u.tex.offset.x=b?1:0;} // writing never shows mirrored
+    g.rotation.order='YXZ';g.rotation.y=u.yaw-h-u.par.rotation.y;g.rotation.x=(Math.cos(u.yaw)>0?-1:1)*.4;
+    const A=u.geo.attributes.position,am=.05+Math.min(.05,Math.abs(v.sp||0)*.0003);for(let i=0;i<A.count;i++){const q=A.getX(i)/u.fw;A.setZ(i,Math.sin(t*8-q*6.5)*am*(.25+q));}A.needsUpdate=true;}
   if(P.crewG)P.crewG.scale.y=1.7*(1+Math.sin(t*2.6)*.025);
   if(P.cmd){const c=P.cmd,u=c.userData;u.d=(u.d||0)+((duck?1:0)-(u.d||0))*.16;c.position.y=u.y-u.d*.3+Math.sin(t*2.1)*.008;c.rotation.y=look===undefined?Math.sin(t*.7)*.9*Math.sin(t*.23+1):look;}
 }
@@ -3218,7 +3466,7 @@ function openMap(){
   mode='map';releaseJoy();['#title','#over','#pause','#garage','#quests'].forEach(k=>$(k).classList.remove('show'));hideCards();$('#hud').classList.remove('on');
   if(ensureDaily())persist();checkQuests(false);
   newGame(SAVE.selMap,SAVE.selCap);refreshMap();mapInit();$('#worldmap').classList.add('show');$('#mSilver').textContent=SAVE.silver;
-  const nt=$('#mNote');nt.hidden=!SAVE.refunded;if(SAVE.refunded){nt.textContent=SAVE.refunded+' silver refunded for the old Workshop upgrades.';SAVE.refunded=0;persist();}
+  const nt=$('#mNote');nt.hidden=!SAVE.refunded;if(SAVE.refunded){nt.textContent=SAVE.refunded+' silver refunded for items that are no longer in the game.';SAVE.refunded=0;persist();}
   selectPlot(SAVE.selMap,true);
 }
 function mapPan(dx,dy){const k=MAP.S/H;MAP.follow=false;MAP.cx=clamp(MAP.cx-dx*k,MAP.minX,MAP.maxX);MAP.cz=clamp(MAP.cz-dy*k/Math.sin(PITCH),MAP.minZ,MAP.maxZ);}
@@ -3673,7 +3921,7 @@ function frame(now){
 }
 showTitle();
 requestAnimationFrame(frame);
-if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
+if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
 })();
 </script>
 </body>
