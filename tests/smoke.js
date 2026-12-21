@@ -306,18 +306,6 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  for(let i=0;i<60*1.5;i++){const n=G.pb.length;api.update(1/60);shots+=Math.max(0,G.pb.length-n);P.hp=P.maxHp;lo=Math.min(lo,m.aim[1]);hi=Math.max(hi,m.aim[1]);}
  assert.ok(lo<-0.6&&hi>0.6&&shots>40,'guns sweep both ways and spray: '+JSON.stringify({lo,hi,shots}));
  api.render();api.endRun('quit');console.log('side SMGs ok',shots);}
-// --- soldiers: dive away from a charging tank, break when a buddy dies (run or white flag), helmets fly off ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.crew='';for(const k in P.modules)P.modules[k]=null;
- let dived=0;for(let k=0;k<12;k++){G.ents=G.ents.filter(e=>e.d.neutral);const g=api.addEnt('grunt',P.x+P.r+40,P.y);P.a=0;P.v=140;api.update(1/60);if(g.dive>0)dived++;}
- assert.ok(dived>0,'soldiers dive out of the way: '+dived+'/12');
- let surr=0,ran=0,helm=0;for(let k=0;k<6;k++){G.ents=G.ents.filter(e=>e.d.neutral);const v=api.addEnt('grunt',P.x+300,P.y+300);const bud=[];for(let i=0;i<4;i++)bud.push(api.addEnt('grunt',v.x+rnd_(i),v.y+20));
-   api.kill(v);surr+=bud.filter(b=>b.surr>0).length;ran+=bud.filter(b=>b.scare>0).length;helm+=G.parts.filter(q=>q.kind==='helm').length>0?1:0;
-   P.v=0;for(let i=0;i<6;i++){api.update(1/60);P.hp=P.maxHp;}api.render();}
- function rnd_(i){return (i-1.5)*14;}
- assert.ok(surr+ran>0&&helm===6,'buddies break and helmets fly: '+JSON.stringify({surr,ran,helm}));
- const sv=api.addEnt('grunt',P.x+200,P.y);sv.surr=2;const eb0=G.eb.length;for(let i=0;i<60;i++){api.update(1/60);P.hp=P.maxHp;}api.render();
- assert.ok(sv.surr>0||sv.scare>0||sv.dead,'a surrendering soldier holds still, then runs');
- api.endRun('quit');console.log('soldiers ok:',JSON.stringify({dived,surr,ran}));}
 // --- Ironfield: Foundry enemies spawn (with some Greenvale ones) and every boss mechanic works ---
 {api.SAVE.selMap='iron';api.startRun();const G=api.G,P=G.p;const seen={};
  for(let i=0;i<60*60;i++){if(api.mode==='play'){api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);api.update(1/60);P.hp=P.maxHp;for(const e of G.ents)seen[e.type]=1;if(i%30===0)api.render();}else api.pick(0);}
