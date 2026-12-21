@@ -23,7 +23,7 @@ class FakeAC{constructor(){this.state='running';this.sampleRate=100;this.destina
  createGain(){return mkStub()}createOscillator(){return mkStub()}createBiquadFilter(){return mkStub()}createBufferSource(){return mkStub()}createDynamicsCompressor(){return mkStub()}createConvolver(){return mkStub()}
  createBuffer(){return {getChannelData:()=>new Float32Array(200)}}resume(){}}
 let ivs=[];global.setInterval=f=>{ivs.push(f);return ivs.length};global.clearInterval=()=>{};
-const THREE=require('three');class FakeRen{constructor(){this.domElement={style:{},remove(){}};this.shadowMap={};this.calls=0;}setPixelRatio(){}setSize(){}render(s,c){this.calls++;s.updateMatrixWorld();c.updateMatrixWorld();}}
+const THREE=require('three');class FakeRen{constructor(){this.domElement={style:{},remove(){}};this.shadowMap={};this.calls=0;}setPixelRatio(){}setSize(){}setRenderTarget(){}readRenderTargetPixels(){}render(s,c){this.calls++;s.updateMatrixWorld();c.updateMatrixWorld();}}
 THREE.WebGLRenderer=FakeRen;global.screen={width:390,height:800};
 global.window={__SJ_TEST:a=>api=a,AudioContext:FakeAC,THREE,devicePixelRatio:2};
 eval(src);api.audioInit&&api.audioInit();
@@ -248,14 +248,22 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  api.setSave({silver:1000});S=api.SAVE;api.openGarage();api.render();const k0=api.DEPOT.key;
  api.gTap('cap','rosa');assert.strictEqual(S.selCap,'sarge','tapping a locked captain only previews it');api.render();assert.notStrictEqual(api.DEPOT.key,k0,'the preview reaches the depot');
  assert.ok(api.gBuy('cap','rosa')&&S.selCap==='rosa'&&S.silver===500&&S.caps.includes('rosa'),'buying selects it');assert.ok(!api.gBuy('cap','ozzy'),'cannot overspend');assert.ok(!api.gBuy('crew','radio'),'quest items cannot be bought');
- S.silver=99999;for(const slot in api.DECOR)for(const it of api.DECOR[slot].items){assert.ok(api.gBuy(slot,it.id),'buy '+it.id);assert.strictEqual(S.decor[slot],it.id);api.render();
+ S.silver=999999;for(const slot in api.DECOR)for(const it of api.DECOR[slot].items){assert.ok(api.gBuy(slot,it.id),'buy '+it.id);assert.strictEqual(S.decor[slot],it.id);api.render();
    const m=api.tankMesh3D(api.TANKS.t34,{front:api.mkMod('cannon'),side:null,back:null,top:null},'',{[slot]:it.id});assert.ok(m.root.children.length>10,it.id+' builds');}
  api.startRun();api.update(1/60);api.render();api.endRun('quit');
  const again=JSON.parse(JSON.stringify(api.SAVE));api.setSave(again);assert.strictEqual(api.SAVE.decor.pennant,'f_vu','decorations are saved');
  {const F=api.DECOR.pennant.items;assert.strictEqual(F.length,9+195,'9 colors and 195 countries');assert.strictEqual(new Set(F.map(f=>f.id)).size,F.length,'flag ids are unique');assert.ok(F.every(f=>f.name&&f.grp&&f.flag.split(' ').every(q=>/^[a-zA-Z+]:/.test(q)&&!/undefined|NaN|,,/.test(q))),'flag recipes are well formed');}
- for(const slot of ['paint','emblem']){const L=api.DECOR[slot].items;assert.strictEqual(new Set(L.map(i=>i.grp)).size,3,slot+' has three categories');for(const i of L)assert.ok(i.name&&i.desc&&i.cost>0&&i.grp,i.id+' is complete');}
+ for(const slot of ['style','paint','emblem']){const L=api.DECOR[slot].items;assert.strictEqual(new Set(L.map(i=>i.grp)).size,3,slot+' has three categories');for(const i of L)assert.ok(i.name&&i.desc&&i.cost>0&&i.grp,i.id+' is complete');}
  {const ids=Object.values(api.DECOR).flatMap(d=>d.items.map(i=>i.id));assert.strictEqual(new Set(ids).size,ids.length,'decoration ids never clash');for(const id of ['winter','tiger','night','shark','redstar','ace'])assert.ok(ids.includes(id),'old purchase '+id+' still exists');}
- for(const c of api.DECOR.paint.items)for(let i=0;i<60;i++){const u=(i*.137)%1,v=(i*.311)%1,a=c.pat(api.CQ,u,v);assert.ok(a.length===3&&a.every(k=>k>=0&&k<=255),c.id+' gives a color');}
+ // every 3D style fits every player tank with every module, with finite parts, and its moving parts move
+ {const mods=[{},{front:'plow',side:'broadside',back:'mines',top:'turret'},{front:'water',side:'troops',back:'drone',top:'howitzer'},{front:'autocannon',side:'rockets',back:'booster',top:'tesla'}];let n=0;
+  for(const st of api.DECOR.style.items)for(const id of Object.values(api.LINES).flatMap(l=>[l.base,...l.s,...l.a]))for(const [k,q] of mods.entries()){const M={front:api.mkMod('cannon'),side:null,back:null,top:null};for(const s_ in q)M[s_]=api.mkMod(q[s_]);
+   const m=api.tankMesh3D(api.TANKS[id],M,k===1?'mortar':'',{style:st.id,paint:'',emblem:k?'ace':'',pennant:''});api.styleLife(m.fx,3.7);
+   m.root.updateMatrixWorld(true);m.root.traverse(o=>{assert.ok(o.matrixWorld.elements.every(isFinite),st.id+' on '+id+' has a broken part');if(o.isInstancedMesh)assert.ok(o.instanceMatrix.array.every(isFinite),st.id+' on '+id+' has a broken instance');});
+   if(st.id!=='s_sand'&&st.id!=='s_berl')assert.ok(m.fx.length>0,st.id+' moves');n++;}
+  assert.strictEqual(api.LINES.standard.base,'t34');console.log('3D styles ok:',n,'builds');}
+ api.setSave({silver:9000,decOwn:['s_nite','c_nato','winter'],decor:{style:'s_nite',paint:'winter'}});api.openGarage();api.gTap('paint','c_nato');assert.ok(api.SAVE.decor.style===''&&api.SAVE.decor.paint==='c_nato','picking a camouflage takes the style off');api.gTap('style','s_nite');assert.strictEqual(api.SAVE.decor.style,'s_nite');api.render();
+ for(const c of api.DECOR.paint.items.concat(api.DECOR.style.items))for(let i=0;i<60;i++){const u=(i*.137)%1,v=(i*.311)%1,a=c.pat(api.CQ,u,v);assert.ok(a.length===3&&a.every(k=>k>=0&&k<=255),c.id+' gives a color');}
  api.setSave({silver:50,decOwn:['dog','goat','pred'],decor:{mascot:'goat',pennant:'pred'}});assert.ok(api.SAVE.silver===1450&&api.SAVE.refunded===1400&&api.SAVE.decOwn.join()==='pred'&&api.SAVE.decor.pennant==='pred'&&!('mascot' in api.SAVE.decor),'pets are refunded, old flags kept');
  api.setSave(JSON.parse(JSON.stringify(api.SAVE)));assert.strictEqual(api.SAVE.silver,1450,'and only once');
  api.setSave(Object.assign({},again,{decor:{paint:'nope',emblem:'',pennant:''}}));assert.strictEqual(api.SAVE.decor.paint,'','unknown decorations are dropped');
