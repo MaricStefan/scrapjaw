@@ -258,9 +258,9 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  // every 3D style fits every player tank with every module, with finite parts, and its moving parts move
  {const mods=[{},{front:'plow',side:'broadside',back:'mines',top:'turret'},{front:'water',side:'troops',back:'drone',top:'howitzer'},{front:'autocannon',side:'rockets',back:'booster',top:'tesla'}];let n=0;
   for(const st of api.DECOR.style.items)for(const id of Object.values(api.LINES).flatMap(l=>[l.base,...l.s,...l.a]))for(const [k,q] of mods.entries()){const M={front:api.mkMod('cannon'),side:null,back:null,top:null};for(const s_ in q)M[s_]=api.mkMod(q[s_]);
-   const m=api.tankMesh3D(api.TANKS[id],M,k===1?'mortar':'',{style:st.id,paint:'',emblem:k?'ace':'',pennant:''});api.styleLife(m.fx,3.7);
+   const m=api.tankMesh3D(api.TANKS[id],M,k===1?'mortar':'',{style:st.id,paint:'',emblem:k?'ace':'',pennant:''});{const act={};for(let i=0;i<40;i++){Object.assign(act,{od:i*.1,sp:i%30/30,turn:Math.sin(i),fire:i===12?1:0,eat:i===18?1:0,hurt:i===24?.1:0,boost:i>30,low:i>34,kills:i>36?1:0,ab:i===10});api.styleLife(m.fx,api.tankState(m,act,3+i*.03),3+i*.03);}}
    m.root.updateMatrixWorld(true);m.root.traverse(o=>{assert.ok(o.matrixWorld.elements.every(isFinite),st.id+' on '+id+' has a broken part');if(o.isInstancedMesh)assert.ok(o.instanceMatrix.array.every(isFinite),st.id+' on '+id+' has a broken instance');});
-   if(st.id!=='s_sand'&&st.id!=='s_berl')assert.ok(m.fx.length>0,st.id+' moves');n++;}
+   assert.ok(m.fx.length>8&&m.fx.every(f=>f.refs.length),st.id+' has working machinery');{let d=0;m.root.traverse(o=>{if(o.isMesh)d++;});assert.ok(d<140,st.id+' on '+id+' takes too many draw calls: '+d);}n++;}
   assert.strictEqual(api.LINES.standard.base,'t34');console.log('3D styles ok:',n,'builds');}
  api.setSave({silver:9000,decOwn:['s_nite','c_nato','winter'],decor:{style:'s_nite',paint:'winter'}});api.openGarage();api.gTap('paint','c_nato');assert.ok(api.SAVE.decor.style===''&&api.SAVE.decor.paint==='c_nato','picking a camouflage takes the style off');api.gTap('style','s_nite');assert.strictEqual(api.SAVE.decor.style,'s_nite');api.render();
  for(const c of api.DECOR.paint.items.concat(api.DECOR.style.items))for(let i=0;i<60;i++){const u=(i*.137)%1,v=(i*.311)%1,a=c.pat(api.CQ,u,v);assert.ok(a.length===3&&a.every(k=>k>=0&&k<=255),c.id+' gives a color');}
