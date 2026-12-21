@@ -12,6 +12,7 @@ const mkStub=()=>{const f=function(){return mkStub();};return new Proxy(f,{get(t
   return mkStub();},set(t,k,v){t[k]=v;return true;}});};
 const els={};
 global.document={querySelector:s=>els[s]||(els[s]=mkStub()),createElement:()=>mkStub(),createTextNode:()=>mkStub(),addEventListener(){},hidden:false,documentElement:{}};
+global.Path2D=function(){};
 global.getComputedStyle=()=>({getPropertyValue:()=>'#888'});
 global.matchMedia=()=>({addEventListener(){},matches:false});
 global.localStorage={_d:{},getItem(k){return this._d[k]||null},setItem(k,v){this._d[k]=v}};
@@ -252,6 +253,9 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  api.startRun();api.update(1/60);api.render();api.endRun('quit');
  const again=JSON.parse(JSON.stringify(api.SAVE));api.setSave(again);assert.strictEqual(api.SAVE.decor.pennant,'f_vu','decorations are saved');
  {const F=api.DECOR.pennant.items;assert.strictEqual(F.length,9+195,'9 colors and 195 countries');assert.strictEqual(new Set(F.map(f=>f.id)).size,F.length,'flag ids are unique');assert.ok(F.every(f=>f.name&&f.grp&&f.flag.split(' ').every(q=>/^[a-zA-Z+]:/.test(q)&&!/undefined|NaN|,,/.test(q))),'flag recipes are well formed');}
+ for(const slot of ['paint','emblem']){const L=api.DECOR[slot].items;assert.strictEqual(new Set(L.map(i=>i.grp)).size,3,slot+' has three categories');for(const i of L)assert.ok(i.name&&i.desc&&i.cost>0&&i.grp,i.id+' is complete');}
+ {const ids=Object.values(api.DECOR).flatMap(d=>d.items.map(i=>i.id));assert.strictEqual(new Set(ids).size,ids.length,'decoration ids never clash');for(const id of ['winter','tiger','night','shark','redstar','ace'])assert.ok(ids.includes(id),'old purchase '+id+' still exists');}
+ for(const c of api.DECOR.paint.items)for(let i=0;i<60;i++){const u=(i*.137)%1,v=(i*.311)%1,a=c.pat(api.CQ,u,v);assert.ok(a.length===3&&a.every(k=>k>=0&&k<=255),c.id+' gives a color');}
  api.setSave({silver:50,decOwn:['dog','goat','pred'],decor:{mascot:'goat',pennant:'pred'}});assert.ok(api.SAVE.silver===1450&&api.SAVE.refunded===1400&&api.SAVE.decOwn.join()==='pred'&&api.SAVE.decor.pennant==='pred'&&!('mascot' in api.SAVE.decor),'pets are refunded, old flags kept');
  api.setSave(JSON.parse(JSON.stringify(api.SAVE)));assert.strictEqual(api.SAVE.silver,1450,'and only once');
  api.setSave(Object.assign({},again,{decor:{paint:'nope',emblem:'',pennant:''}}));assert.strictEqual(api.SAVE.decor.paint,'','unknown decorations are dropped');
