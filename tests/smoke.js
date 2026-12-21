@@ -483,6 +483,17 @@ if(IN(6)){for(const map of ['dust','iron','ash']){api.SAVE.selMap=map;api.startR
  // left alone, a stage brings its own order, and the four orders of a run all differ
  {const g0=api.setMode;api.SAVE.selMap='dust';api.startRun();const G=api.G,seen=[];G.orderQ=Object.keys(api.ORDERS);for(let st=1;st<=4;st++){G.stage=st;G.stageT=14.9;G.bossSpawned=false;G.order=null;for(let i=0;i<30&&!G.order;i++){G.p.hp=G.p.maxHp;api.update(1/60);}assert.ok(G.order,'stage '+st+' order');seen.push(G.order.k);api.endOrder(false);}assert.strictEqual(new Set(seen).size,4);api.endRun('quit');}
  console.log('battlefield ok: orders, barrels, veterans, rampage, weather, landmarks');}
+// --- scenery: every plot is dressed, keeps the start, roads and water clear, draws clean numbers, and falls over when driven through ---
+if(IN(6)){const R3=api.R3,bad=[];for(const m of api.MAPS){api.SAVE.selMap=m.id;api.startRun();const G=api.G,P=G.p;G.ents=[];G.spawnT=G.helperT=G.neutT=1e9;G.stageT=5;
+ assert.ok(R3.props.length>50&&R3.ponds.length>2,m.id+' has scenery');const kinds=new Set(R3.props.map(q=>q.k));
+ for(const q of R3.props){if(q.k!=='pole'&&Math.hypot(q.x-2100,q.y-2100)<240)bad.push(m.id+' start');for(const w of R3.ponds)if(Math.hypot(q.x-w.x,q.y-w.y)<w.r)bad.push(m.id+' '+q.k+' in water');}
+ for(const t of R3.trees)for(const w of R3.ponds)if(Math.hypot(t.x-w.x,t.z-w.y)<w.r-2)bad.push(m.id+' tree in water');
+ const kills=P.kills,sc=G.score;for(const k of kinds){const q=R3.props.find(q=>q.k===k&&!q.fall);P.x=q.x-60;P.y=q.y;P.a=0;api.setMode('play');for(let i=0;i<4;i++){api.update(1/60);api.render();}P.x=q.x;P.y=q.y;for(let i=0;i<40;i++){P.hp=P.maxHp;G.stageT=5;if(api.mode!=='play')api.setMode('play');api.update(1/60);api.render();}assert.strictEqual(q.fall,1,m.id+' '+k+' falls');}
+ if(R3.fields.length){const f=R3.fields[0];P.x=f.x;P.y=f.y;api.update(1/60);api.render();assert.ok(f.s.some(s=>s.flat)&&f.s.some(s=>!s.flat),'crops lie down only where you drive');}
+ P.x=R3.ponds[0].x;P.y=R3.ponds[0].y;R3.driftT=0;for(let i=0;i<30;i++){P.v=90;api.update(1/60);api.render();}assert.ok(R3.drift,'something drifts by');assert.strictEqual(P.kills,kills);
+ for(const im of [R3.fx.outB,R3.fx.outC,R3.fx.outK,R3.fx.detB])for(let i=0;i<im.count*16;i++)if(!isFinite(im.instanceMatrix.array[i])){bad.push(m.id+' NaN');break;}
+ api.endRun('quit');}
+ assert.deepStrictEqual([...new Set(bad)],[]);console.log('scenery ok: 9 plots');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
