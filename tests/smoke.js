@@ -315,12 +315,19 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  const od=tk.mo.od;api.render();api.render();assert.strictEqual(tk.mo.od,od,'nothing moves while the game clock stands still');
  api.hurt(tk,1e9);api.render();assert.ok(tk.dead&&G.fold.length===1,'a dead unit folds');go(25);assert.strictEqual(G.fold.length,0,'and is gone after a moment');
  const t=R3.trees.find(q=>!q.flat);P.x=t.x;P.y=t.z;go(3);assert.ok(t.flat&&R3.fallT.includes(t)&&t.ft<1,'a tree starts to topple');go(40);assert.ok(t.ft>=1&&!R3.fallT.includes(t),'and comes to rest');
+ // the crewman ducks when hit, wheels turn, a dead boss leaves a wreck whose turret flies off, and birds take off
+ assert.ok(R3.player.cmd&&R3.player.whip,'the tank has a crewman and an antenna');P.hitT=G.t;go(20);assert.ok(R3.player.cmd.userData.d>0.5,'crewman ducks under fire');P.hitT=-9;
+ const bo=api.addEnt('drillhog',P.x+320,P.y);G.boss=bo;G.bossSpawned=true;go(5);const obj=R3.bossObj;api.hurt(bo,1e9);G.pendingBoss=0;go(30);const w=(R3.wrecks||[]).find(q=>q.g===obj);
+ assert.ok(w&&w.tu&&w.tu.position.y>w.p0.y,'the boss turret is thrown up');P.x=G.ents.length?P.x:P.x;go(60*10);assert.strictEqual(R3.wrecks.length,0,'the wreck sinks away');
+ R3.peck=null;R3.peckT=0;P.x=2000;P.y=2000;G.cam.x=2000;G.cam.y=2000;go(2);if(R3.peck){P.x=R3.peck.x;P.y=R3.peck.z;go(3);assert.ok(R3.peck.up>0,'birds take off');}
  for(const k in R3.fx)assert.ok(R3.fx[k].count<=R3.fx[k].userData.cap,k+' within its cap');
+ {const n=api.G.t;api.openMap();for(let i=0;i<40;i++){api.updateMap(1/60);api.render();}const L=R3.ms.live;assert.ok(L.box.count>10&&L.glow.count>0,'the world map moves');for(const k in L)assert.ok(L[k].count<=L[k].userData.cap,'map '+k+' within its cap');api.startRun();}
  api.setMode('play');api.endRun('quit');console.log('motion ok');}
 // --- Ironfield: Foundry enemies spawn (with some Greenvale ones) and every boss mechanic works ---
-{api.SAVE.selMap='iron';api.startRun();const G=api.G,P=G.p;const seen={};
- for(let i=0;i<60*60;i++){if(api.mode==='play'){api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);api.update(1/60);P.hp=P.maxHp;for(const e of G.ents)seen[e.type]=1;if(i%30===0)api.render();}else api.pick(0);}
- for(const t of ['rivet','spark','crawler','shed','orecart'])assert.ok(seen[t],'Ironfield spawns '+t);
+{api.SAVE.selMap='iron';api.startRun();const G=api.G,P=G.p;const seen={},want=['rivet','spark','crawler','shed','orecart'];
+ for(let i=0;i<60*60||i<60*180&&want.some(t=>!seen[t]);i++){ // spawns are random: play on for up to 3 minutes until every type has shown up
+ if(api.mode==='play'){api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);api.update(1/60);P.hp=P.maxHp;for(const e of G.ents)seen[e.type]=1;if(i%30===0)api.render();}else api.pick(0);}
+ for(const t of want)assert.ok(seen[t],'Ironfield spawns '+t);
  assert.ok(seen.grunt||seen.biker||seen.tank,'some Greenvale enemies still mix in');
  assert.ok(!seen.hut&&!seen.truck,'neutrals are always reskinned');
  const fight=(stage,secs,fn)=>{api.setMode('play');G.ents=G.ents.filter(e=>e.d.neutral);G.boss=null;G.stage=stage;G.stageT=74.9;G.bossSpawned=false;G.spawnT=G.helperT=1e9;
