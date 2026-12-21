@@ -306,6 +306,17 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  for(let i=0;i<60*1.5;i++){const n=G.pb.length;api.update(1/60);shots+=Math.max(0,G.pb.length-n);P.hp=P.maxHp;lo=Math.min(lo,m.aim[1]);hi=Math.max(hi,m.aim[1]);}
  assert.ok(lo<-0.6&&hi>0.6&&shots>40,'guns sweep both ways and spray: '+JSON.stringify({lo,hi,shots}));
  api.render();api.endRun('quit');console.log('side SMGs ok',shots);}
+// --- looks-only motion: guns kick, tracks roll, dead units fold away, trees topple, and pausing freezes it all ---
+{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p,R3=api.R3;G.spawnT=G.helperT=G.neutT=1e9;G.ents=[];
+ const go=n=>{for(let i=0;i<n;i++){P.hp=P.maxHp;P.iframes=9;if(api.mode!=='play')api.setMode('play');api.update(1/60);api.render();}};
+ const tk=api.addEnt('tank',P.x+150,P.y),gr=api.addEnt('grunt',P.x-120,P.y);tk.hp=tk.max=gr.hp=gr.max=1e6;tk.t=0.3;let kick=0;for(let i=0;i<40;i++){go(1);kick=Math.max(kick,tk.rc||0);}
+ assert.ok(kick>0.5,'enemy gun kicks when it fires '+kick);assert.ok(Math.abs(tk.mo.od)>3&&gr.mo.od>3,'driving and walking distance drive the animation');
+ assert.ok(R3.fx.pad.count>=10&&R3.fx.leg.count===2&&R3.fx.detB.count>5,'track pads, legs and details are drawn');
+ const od=tk.mo.od;api.render();api.render();assert.strictEqual(tk.mo.od,od,'nothing moves while the game clock stands still');
+ api.hurt(tk,1e9);api.render();assert.ok(tk.dead&&G.fold.length===1,'a dead unit folds');go(25);assert.strictEqual(G.fold.length,0,'and is gone after a moment');
+ const t=R3.trees.find(q=>!q.flat);P.x=t.x;P.y=t.z;go(3);assert.ok(t.flat&&R3.fallT.includes(t)&&t.ft<1,'a tree starts to topple');go(40);assert.ok(t.ft>=1&&!R3.fallT.includes(t),'and comes to rest');
+ for(const k in R3.fx)assert.ok(R3.fx[k].count<=R3.fx[k].userData.cap,k+' within its cap');
+ api.setMode('play');api.endRun('quit');console.log('motion ok');}
 // --- Ironfield: Foundry enemies spawn (with some Greenvale ones) and every boss mechanic works ---
 {api.SAVE.selMap='iron';api.startRun();const G=api.G,P=G.p;const seen={};
  for(let i=0;i<60*60;i++){if(api.mode==='play'){api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);api.update(1/60);P.hp=P.maxHp;for(const e of G.ents)seen[e.type]=1;if(i%30===0)api.render();}else api.pick(0);}
