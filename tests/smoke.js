@@ -89,6 +89,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  const slotOf=Object.fromEntries(Object.entries(api.MODS).map(([k,d])=>[k,d.slot]));
  api.setMode('play');assert.ok(!api.useAbility('front')&&!api.upgradePool().some(c=>c.t==='Main Gun'&&/ability/.test(JSON.stringify(c.s(1)))),'Main Gun has no ability');
  for(const id in api.AB){if(api.AB[id].none)continue;
+   G.arts=[]; // a chest opened along the way may shorten cooldowns
    api.setMode('play');const slot=slotOf[id];P.modules[slot]=api.mkMod(id,P.wdm);
    let foe=G.ents.find(e=>!e.d.neutral&&!e.d.boss&&!e.dead);
    if(!foe){foe={type:'tank',d:{hp:9999,r:16,spd:0,stat:1,contact:0},hp:9999,max:9999,r:16,a:0,ta:0,t:99,slow:0,hit:0,flash:0,dead:false,st:'walk',pt:2,spin:0,t2:0,t3:0};G.ents.push(foe);} // every ability needs something to hit
@@ -135,7 +136,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
 // --- artifacts: a chest per stage, a choice of two, and each one works ---
 {api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.chestT=0.01;api.update(1/60);
  assert.strictEqual(G.chests.length,1,'a chest spawns');const c=G.chests[0];P.x=c.x;P.y=c.y;api.update(1/60);assert.strictEqual(api.mode,'play','a chest still in the air cannot be opened');
- G.spawnT=1e9;for(let i=0;i<60*6&&c.drop>0;i++){P.x=c.x;P.y=c.y;P.hp=P.maxHp;G.lvQ=[];P.xp=0;api.update(1/60);api.render();}assert.ok(!(c.drop>0),'the parachute lands');P.x=c.x;P.y=c.y;api.update(1/60);
+ G.spawnT=1e9;for(let i=0;i<60*6&&c.drop>0;i++){G.ents=[];G.pick=[];P.x=c.x;P.y=c.y;P.hp=P.maxHp;G.lvQ=[];P.xp=0;api.update(1/60);api.render();}assert.ok(!(c.drop>0),'the parachute lands');P.x=c.x;P.y=c.y;api.update(1/60);
  assert.strictEqual(api.mode,'level','chest offers a choice');api.pick(0);assert.strictEqual(G.arts.length,1,'artifact taken');api.setMode('play');
  G.arts=Object.keys(api.ARTIFACTS);for(const id of G.arts){const A=api.ARTIFACTS[id];if(A.ap)A.ap(P);}
  P.modules.side=api.mkMod('broadside',P.wdm);P.modules.back=api.mkMod('mines',P.wdm);
@@ -346,7 +347,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
   w.gaps=[0];api.update(1/60);assert.ok(w.hit,'outside a gap the ring hits');G.waves=[];}
  const du=fight(4,3,(b,o)=>{o.type=b.type;o.shielded=b.shielded;o.cars=(b.cars||[]).length;});
  assert.ok(du.type==='duke'&&du.shielded&&du.cars===4,'Iron Duke starts shielded with 4 cars '+JSON.stringify(du));
- const B=G.boss;const hp0=B.hp;api.hurt(B,500);assert.strictEqual(B.hp,hp0,'shield blocks damage');
+ const B=G.boss;G.arts=[];const hp0=B.hp;api.hurt(B,500);assert.strictEqual(B.hp,hp0,'shield blocks damage');
  api.hurt(B.cars[0],1e9);api.hurt(B.cars[1],1e9);api.update(1/60);assert.strictEqual(B.shield,0.5,'each car takes a quarter off');const h1=B.hp;api.hurt(B,400);assert.ok(Math.abs((h1-B.hp)-200)<1,'half shield halves damage');
  B.cars.forEach(c=>api.hurt(c,1e9));api.update(1/60);assert.ok(!B.shielded,'shield gone with the cars');const h2=B.hp;api.hurt(B,500);assert.ok(Math.abs((h2-B.hp)-500)<1,'full damage');
  api.hurt(B,1e9);for(let i=0;i<120&&api.mode==='play';i++)api.update(1/60);assert.ok(G.bossKills>=1);
