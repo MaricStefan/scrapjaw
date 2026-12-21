@@ -1,5 +1,11 @@
 // Headless smoke test: runs full game runs with stubbed DOM/WebGL and real three.js math.
 // Usage: npm install && npm test
+// The suite runs as independent parts in parallel: npm test starts them all, SJ_PART=n runs one alone.
+const PARTS=6,PART=+process.env.SJ_PART||0,IN=n=>PART===n;
+if(!PART){const {spawn}=require('child_process');let left=PARTS,bad=0;
+ for(let n=1;n<=PARTS;n++){let out='';const c=spawn(process.execPath,[__filename],{env:{...process.env,SJ_PART:n}});c.stdout.on('data',d=>out+=d);c.stderr.on('data',d=>out+=d);
+  c.on('close',code=>{console.log('=== part '+n+(code?' FAILED':' ok')+'\n'+out.trimEnd());if(code)bad++;if(!--left){console.log(bad?bad+' part(s) FAILED':'all '+PARTS+' parts ok');process.exitCode=bad?1:0;}});}
+ return;}
 const fs=require('fs');const assert=require('assert');
 const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
 const src='(()=>{'+html.split(/<script>\r?\n\(\(\)=>\{/)[1].split('</script>')[0];
@@ -62,15 +68,19 @@ function run(map,cap,god){
   console.log(map,cap,'t',t.toFixed(0),'stage',G.stage,'bosses',G.bossKills,'lvl',G.p.level,'silver',api.SAVE.silver,'maps',api.SAVE.maps.join('/'));
 }
 // natural difficulty (no god) on dustbowl, autopilot circles
-for(let k=0;k<6;k++)run('dust','sarge',false);
+if(IN(1))for(let k=0;k<6;k++)run('dust','sarge',false);
 // god runs to test unlock flow
-run('dust','sarge',true);
+if(IN(2))run('dust','sarge',true);
 api.SAVE.silver=5000;
 for(const c of ['greta','rolf','sid','ida','lou'])api.SAVE.caps.push(c);
 api.SAVE.mods.push('plow','flamer','drone','tesla','layer');
-run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','greta',false);
+if(IN(2))run('iron','lou',true);if(IN(5))run('ash','ida',true);if(IN(1))run('ash','sid',false);if(IN(1))run('iron','greta',false);
+if(!IN(1)&&!IN(2)&&!IN(5)){api.SAVE.maps=api.MAPS.map(m=>m.id);api.SAVE.runs=api.SAVE.runs||1;}
+// the checks below set up exact situations, so they start on a calm field: no barrels, orders, weather or rampage unless a test asks for them
+{const go=api.startRun;api.startRun=()=>{go();calm();};}
+function calm(){const G=api.G;G.barrels=[];G.marks=[];G.orderQ=[];G.wxAt=G.barT=G.rageCd=1e9;}
 // --- quests complete, pay out and unlock the Turret Layer ---
-{const S=api.SAVE;const silver0=S.silver;
+if(IN(3)){const S=api.SAVE;const silver0=S.silver;
  api.SAVE.selMap='dust';api.startRun();const G=api.G;
  S.ms.done.m_mines=false;S.ms.prog.m_mines=0;S.mods=S.mods.filter(m=>m!=='layer');G.p.modules.back={...G.p.modules.back,id:'mines',lvl:10}; // earlier random runs may have finished it already
  const got=api.checkQuests(true);assert.ok(got.some(q=>q.id==='m_mines'),'mine dropper milestone');assert.ok(S.mods.includes('layer'));
@@ -79,13 +89,13 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  // done quests never pay twice
  api.startRun();api.checkQuests(true);assert.ok(!api.G.qDone.some(q=>q.id==='m_mines'));api.endRun('quit');assert.strictEqual(S.runs,runs+1);}
 // --- the Turret Layer plants sentries that shoot ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G;const P=G.p;
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G;const P=G.p;
  P.modules.back={id:'layer',lvl:1,dmg:9,cd:5,range:300,radius:0,shots:1,extra:1,t:0,act:0,ab:{cd:14,t:0,pow:0}};
  let shots=0,maxS=0;for(let i=0;i<60*40;i++){if(api.mode==='play'){api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);const n=G.pb.length;api.update(1/60);maxS=Math.max(maxS,G.sentries.length);if(G.pb.length>n)shots++;P.hp=P.maxHp;if(i%30===0)api.render();}else if(api.mode==='level'||api.mode==='boss')api.pick(0);}
  assert.ok(maxS>=2&&maxS<=P.modules.back.extra+1,'sentry cap '+maxS);assert.ok(shots>0);api.render();
  console.log('turret layer: max sentries',maxS,'fx',api.R3.fx.sentry.count);api.endRun('quit');}
 // --- module abilities: every one fires, goes on cooldown, and its cards apply ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;
  for(let i=0;i<60*25;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0.3;api.update(1/60);P.hp=P.maxHp;}else api.pick(0);}
  const slotOf=Object.fromEntries(Object.entries(api.MODS).map(([k,d])=>[k,d.slot]));
  api.setMode('play');assert.ok(!api.useAbility('front')&&!api.upgradePool().some(c=>c.t==='Main Gun'&&/ability/.test(JSON.stringify(c.s(1)))),'Main Gun has no ability');
@@ -106,7 +116,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  }
  console.log('abilities ok:',Object.keys(api.AB).join(' '));api.endRun('quit');}
 // --- garrisons burst open when you drive close; the Swarm rushes weak enemies before the boss ---
-{api.SAVE.selMap='dust';api.startRun();for(let k=0;k<6&&!api.G.ents.some(e=>e.garrison);k++)api.startRun(); // about 1 run in 18 starts with no garrison
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();for(let k=0;k<6&&!api.G.ents.some(e=>e.garrison);k++)api.startRun(); // about 1 run in 18 starts with no garrison
  const G=api.G,P=G.p;G.t=10;
  const hut=G.ents.find(e=>e.type==='hut');assert.ok(G.ents.some(e=>e.garrison),'some buildings are garrisoned');
  hut.garrison=5;hut.x=P.x+150;hut.y=P.y;const before=G.ents.filter(e=>!e.d.neutral).length;api.update(1/60);
@@ -117,16 +127,16 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  assert.ok(sawSwarm&&!G.swarm,'swarm starts and ends');assert.ok(spawned>=20,'swarm spawns lots of enemies: '+spawned);
  console.log('garrison + swarm ok: swarm spawned',spawned);api.endRun('quit');}
 // --- health crates heal a flat amount that grows per boss killed ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;const heal=()=>{P.hp=1;G.crates=[{x:P.x,y:P.y}];api.update(1/60);return Math.round(P.hp-1);};
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;const heal=()=>{P.hp=1;G.crates=[{x:P.x,y:P.y}];api.update(1/60);return Math.round(P.hp-1);};
  const h0=heal();G.bossKills=2;P.maxHp=500;const h2=heal();assert.strictEqual(h0,30);assert.strictEqual(h2,80,'crate heals 30 + 25 per boss');console.log('crates ok:',h0,h2);api.endRun('quit');}
 // --- bulk: upgrades make the tank bigger and slower; engine sheds bulk ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;api.update(1/60);const r0=P.r;
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;api.update(1/60);const r0=P.r;
  for(let i=0;i<10;i++){G.lvQ.push(P.level+1+i);}api.update(1/60);let picks=0;while(api.mode==='level'&&picks<20){api.pick(0);picks++;}
  api.setMode('play');api.update(1/60);assert.ok(P.bulk>0&&P.r>r0,'upgrades add bulk: '+P.bulk.toFixed(2)+' r '+P.r.toFixed(1));
  const b0=P.bulk;P.bulk=10;api.update(1/60);const rBig=P.r;P.bulk=b0;assert.ok(rBig>r0+5,'bulk grows the hull');
  console.log('bulk ok: bulk',P.bulk.toFixed(2),'radius',r0,'->',P.r.toFixed(1));api.endRun('quit');}
 // --- garage: old Workshop perks are refunded once; modules are bought and picked in one list ---
-{const saved=JSON.parse(JSON.stringify(api.SAVE));
+if(IN(3)){const saved=JSON.parse(JSON.stringify(api.SAVE));
  api.setSave(Object.assign({},saved,{perks:['hardened','riveted','secondwind'],silver:100,refunded:0}));
  assert.ok(api.SAVE.silver===100+200+200+900&&api.SAVE.perks.length===0&&api.SAVE.refunded===1300,'perks refunded once: '+api.SAVE.silver);
  api.setSave(Object.assign({},api.SAVE));assert.strictEqual(api.SAVE.silver,1400,'no second refund');
@@ -135,7 +145,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  assert.strictEqual(api.G.p.modules.side.id,'rockets','a bought module starts fitted');api.endRun('quit');
  api.setSave(saved);console.log('garage ok');}
 // --- artifacts: a chest per stage, a choice of two, and each one works ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.chestT=0.01;api.update(1/60);
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.chestT=0.01;api.update(1/60);
  assert.strictEqual(G.chests.length,1,'a chest spawns');const c=G.chests[0];P.x=c.x;P.y=c.y;api.update(1/60);assert.strictEqual(api.mode,'play','a chest still in the air cannot be opened');
  G.spawnT=1e9;for(let i=0;i<60*6&&c.drop>0;i++){G.ents=[];G.pick=[];P.x=c.x;P.y=c.y;P.hp=P.maxHp;G.lvQ=[];P.xp=0;api.update(1/60);api.render();}assert.ok(!(c.drop>0),'the parachute lands');P.x=c.x;P.y=c.y;api.update(1/60);
  assert.strictEqual(api.mode,'level','chest offers a choice');api.pick(0);assert.strictEqual(G.arts.length,1,'artifact taken');api.setMode('play');
@@ -147,7 +157,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  assert.ok(G.ents.some(e=>e.burnDps>0),'incendiary sets things burning');
  console.log('artifacts ok:',G.arts.length);api.endRun('quit');}
 // --- crew and chassis: perks apply, scout is small and fast, bulwark big and tough, mechanic repairs ---
-{const S=api.SAVE,saved={crew:S.crew.slice(),selCrew:S.selCrew,chassis:S.chassis.slice(),selChassis:S.selChassis,perks:S.perks.slice()};S.perks=[];
+if(IN(3)){const S=api.SAVE,saved={crew:S.crew.slice(),selCrew:S.selCrew,chassis:S.chassis.slice(),selChassis:S.selChassis,perks:S.perks.slice()};S.perks=[];
  S.selCap='sarge';S.selMap='dust';S.chassis=['standard','scout','bulwark'];S.crew=['mechanic','loader','spotter','cook','scrounger'];
  const run=(ch,crew)=>{S.selChassis=ch;S.selCrew=crew;api.startRun();api.update(1/60);return api.G.p;};
  const std=run('standard','');const r0=std.r,hp0=std.maxHp,cd0=std.modules.front.cd,rg0=std.modules.front.range;api.endRun('quit');
@@ -157,7 +167,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  assert.ok(me.hp>20,'mechanic repairs when not hit');api.endRun('quit');
  Object.assign(S,saved);console.log('crew + chassis ok');}
 // --- tank lines: each boss pick moves the tank up its chassis's speed or armor line, and every model builds ---
-{const S=api.SAVE,saved={chassis:S.chassis.slice(),selChassis:S.selChassis,selMap:S.selMap};S.chassis=['standard','scout','bulwark'];S.selMap='dust';
+if(IN(3)){const S=api.SAVE,saved={chassis:S.chassis.slice(),selChassis:S.selChassis,selMap:S.selMap};S.chassis=['standard','scout','bulwark'];S.selMap='dust';
  for(const ch of S.chassis){S.selChassis=ch;api.startRun();const G=api.G,P=G.p,L=api.LINES[ch];
    assert.ok(api.tankId(P)===L.base,ch+' starts as '+L.base);api.render();
    const boss=(card,stage)=>{G.stage=stage;api.openBossReward();assert.ok(api.mode==='boss','boss reward open');api.pick(card);};
@@ -171,7 +181,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  for(const id of all)for(const M of [full,bare]){const m=api.tankMesh3D(api.TANKS[id],M);assert.ok(m.root.children.length>10&&m.hull&&m.stacks.length,id+' builds');}
  Object.assign(S,saved);console.log('tank lines ok:',all.length,'tanks');}
 // --- captains: every one plays a short run, and each special effect works ---
-{const S=api.SAVE,saved={caps:S.caps.slice(),selCap:S.selCap,selMap:S.selMap};S.caps=api.CAPS.map(c=>c.id);S.selMap='dust';
+if(IN(3)){const S=api.SAVE,saved={caps:S.caps.slice(),selCap:S.selCap,selMap:S.selMap};S.caps=api.CAPS.map(c=>c.id);S.selMap='dust';
  for(const c of api.CAPS){S.selCap=c.id;api.startRun();const G=api.G,P=G.p;
    for(let i=0;i<60*40;i++){if(api.mode==='play'){api.joy.dx=Math.cos(i/80);api.joy.dy=Math.sin(i/60);if(i%300===0)api.tryNitro();api.frame(1/60);P.hp=Math.max(P.hp,P.maxHp*0.5);if(i%120===0)api.render();}else api.pick(0);}
    assert.ok(isFinite(P.hp)&&isFinite(P.x)&&G.t>30,c.id+' plays a run');api.endRun('quit');}
@@ -194,7 +204,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  assert.ok(n===8&&P.nitroCd<=0,'Lars: 8 trees refill Boost');api.endRun('quit');
  Object.assign(S,saved);console.log('captains ok:',api.CAPS.length);}
 // --- fighting crews: each one hurts a target on its own (no modules fitted), and Destroy 100 tanks unlocks the Radio Operator ---
-{const S=api.SAVE,saved={crew:S.crew.slice(),selCrew:S.selCrew,selMap:S.selMap,done:S.ms.done.m_tanks,prog:S.ms.prog.m_tanks};S.selMap='dust';
+if(IN(3)){const S=api.SAVE,saved={crew:S.crew.slice(),selCrew:S.selCrew,selMap:S.selMap,done:S.ms.done.m_tanks,prog:S.ms.prog.m_tanks};S.selMap='dust';
  const fight=api.CREW.filter(c=>c.fight).map(c=>c.id);assert.strictEqual(fight.length,5,'five fighting crews');S.crew=fight.slice();const res={};
  for(const id of fight){S.selCrew=id;api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.ents=G.ents.filter(e=>e.d.neutral);
    for(const k in P.modules)P.modules[k]=null;
@@ -206,7 +216,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  S.crew=saved.crew;S.selCrew=saved.selCrew;S.selMap=saved.selMap;S.ms.done.m_tanks=saved.done;S.ms.prog.m_tanks=saved.prog;
  console.log('fighting crews ok:',JSON.stringify(res));}
 // --- round 2 modules: smoke eats shots, troops and escorts fight, missiles home in, the water jet pushes ---
-{api.SAVE.selMap='dust';api.SAVE.selCrew='';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.ents=G.ents.filter(e=>e.d.neutral);
+if(IN(3)){api.SAVE.selMap='dust';api.SAVE.selCrew='';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.ents=G.ents.filter(e=>e.d.neutral);
  const dummy=(x,y)=>{const e=api.addEnt('tank',x,y);e.hp=e.max=1e6;e.d=Object.assign({},e.d,{spd:0,shoot:null,contact:0,lob:null});return e;};
  const volley=n=>{for(let i=0;i<n;i++){const a=i*TAU_/n;G.eb.push({x:P.x+Math.cos(a)*160,y:P.y+Math.sin(a)*160,vx:-Math.cos(a)*300,vy:-Math.sin(a)*300,dmg:1,r:5,life:2,col:'#fff'});}
    let lost=0;for(let i=0;i<60;i++){const h=P.hp;P.iframes=0;api.update(1/60);lost+=h-P.hp;P.hp=P.maxHp;}return Math.round(lost*10)/10;};
@@ -228,7 +238,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  assert.ok(d3.x>x0+8&&d3.hp<1e6,'water jet pushes and hurts '+(d3.x-x0).toFixed(0));
  api.render();api.endRun('quit');console.log('round 2 modules ok:',JSON.stringify({bare,thin,screen}));}
 // --- loadout: Starting module and Starting kit apply at run start; a few new artifacts ---
-{const S=api.SAVE,saved={mods:S.mods.slice(),kit:(S.kit||[]).slice(),selKit:S.selKit,selMod:S.selMod};
+if(IN(3)){const S=api.SAVE,saved={mods:S.mods.slice(),kit:(S.kit||[]).slice(),selKit:S.selKit,selMod:S.selMod};
  if(!S.mods.includes('rockets'))S.mods.push('rockets');S.selMod='rockets';S.kit=['heavy'];S.selKit='heavy';S.selMap='dust';api.startRun();let G=api.G,P=G.p;
  assert.ok(P.modules.side&&P.modules.side.id==='rockets'&&P.modules.front.id==='cannon','starting module fitted');
  assert.ok(G.arts.includes('heavy')&&Math.abs(P.wdm-1.25)<0.01,'starting kit applied');api.endRun('quit');
@@ -238,7 +248,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  G.arts=['wrench'];G.lvQ=[2];api.openLevel();assert.strictEqual(api.mode,'level','a level-up opens with the wrench in the kit');
  api.setMode('play');api.endRun('quit');S.mods=saved.mods;S.kit=saved.kit;S.selKit=saved.selKit;S.selMod=saved.selMod;console.log('loadout ok');}
 // --- world map: nine plots, branching unlocks, old saves; build screen: try before you buy, decorations ---
-{const saved=JSON.parse(JSON.stringify(api.SAVE));
+if(IN(3)){const saved=JSON.parse(JSON.stringify(api.SAVE));
  api.setSave({silver:5000});let S=api.SAVE;assert.strictEqual(api.MAPS.length,9,'nine plots');assert.ok(api.MAPS.every(m=>m.pal&&m.rank>=1&&m.reg>=0&&m.tier>=0&&(m.req===null||api.MAPS.some(x=>x.id===m.req))),'every plot is placed and reachable');
  api.openMap();assert.strictEqual(api.mode,'map');for(let i=0;i<30;i++){api.updateMap(1/60);api.render();}
  api.selectPlot('rift');assert.strictEqual(S.selMap,'dust','a locked plot cannot be selected');
@@ -271,19 +281,19 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  api.R3.on=false;api.openMap();api.render();api.openGarage();api.render();api.R3.on=true;
  api.setSave(saved);console.log('world map + build screen ok');}
 // --- mines leave the rack in an arc, bounce, and only arm after they land ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.ents=G.ents.filter(e=>e.d.neutral);G.mines=[];P.x=P.y=1500;G.crew='';for(const k in P.modules)P.modules[k]=null;
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.ents=G.ents.filter(e=>e.d.neutral);G.mines=[];P.x=P.y=1500;G.crew='';for(const k in P.modules)P.modules[k]=null;
  api.throwMine({arm:0,dmg:9,rad:40,life:9},P.x,P.y,P.x+150,P.y+60);const m=G.mines[0];let up=0;const near_=api.addEnt('tank',P.x+150,P.y+60);near_.hp=near_.max=1e6;near_.d=Object.assign({},near_.d,{spd:0,shoot:null,contact:0});
  let landed=false;for(let i=0;i<60*2&&G.mines.length;i++){api.update(1/60);P.hp=P.maxHp;if(m.fl<1){up=Math.max(up,m.h);assert.strictEqual(near_.hp,1e6,'a mine in the air does not go off');}else landed=true;api.render();}
  assert.ok(up>20&&landed,'the mine arcs and lands '+up);assert.ok(near_.hp<1e6,'it goes off once it has landed');
  const b=[];P.modules.back=api.mkMod('mines');G.mines=[];for(let i=0;i<8;i++){P.modules.back.t=0;P.v=120;api.update(1/60);P.hp=P.maxHp;if(G.mines.length)b.push(G.mines[G.mines.length-1].tx);G.mines=[];}
  assert.ok(new Set(b.map(x=>Math.round(x))).size>1,'drops land in different spots');api.endRun('quit');console.log('bouncing mines ok');}
 // --- ranged and static enemies can't pile up (per-type caps) ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.stage=2;let maxT=0,maxW=0;
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.stage=2;let maxT=0,maxW=0;
  for(let i=0;i<60*120;i++){if(api.mode==='play'){api.joy.dx=0;api.joy.dy=0;api.update(1/60);P.hp=P.maxHp;if(G.boss)G.boss=null,G.bossSpawned=true;
    const c=r=>G.ents.filter(e=>!e.dead&&(e.d.base||e.type)===r).length;maxT=Math.max(maxT,c('tank'));maxW=Math.max(maxW,c('tower'));}else api.pick(0);}
  assert.ok(maxT<=4&&maxW<=2,'Greenvale caps: tanks '+maxT+' towers '+maxW);console.log('type caps ok: tanks',maxT,'towers',maxW);api.endRun('quit');}
 // --- Main Gun turret tracks 360° and fires when it's on target ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;P.modules.front=api.mkMod('cannon',1);
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;P.modules.front=api.mkMod('cannon',1);
  const test=(deg,frames=90)=>{G.ents=G.ents.filter(e=>e.d.neutral);G.spawnT=G.helperT=1e9;G.pb.length=0;P.gunO=0;P.v=0;P.a=0;P.modules.front.t=0;
    api.joy.dx=api.joy.dy=0;
    api.update(0);api.G.ents.push(Object.assign(Object.create(null),{type:'tank',d:{hp:9999,r:16,spd:0,stat:1,contact:0},x:P.x+Math.cos(deg*Math.PI/180)*250,y:P.y+Math.sin(deg*Math.PI/180)*250,hp:9999,max:9999,r:16,a:0,ta:0,t:99,slow:0,hit:0,flash:0,dead:false,st:'walk',pt:2,spin:0,t2:0,t3:0}));
@@ -296,7 +306,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  assert.ok(r180.shots>0&&Math.abs(Math.abs(r180.gun)-180)<=4,'turret reaches 180° '+JSON.stringify(r180));
  console.log('gun traverse ok:',JSON.stringify({r35,rm35,r90,r180}));api.render();api.endRun('quit');}
 // --- Greenvale bosses: each uses its real weapon, and they drive like vehicles (no spinning on the spot) ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;
+if(IN(4)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;
  const fight=(stage,secs,fn)=>{api.setMode('play');G.ents=G.ents.filter(e=>e.d.neutral);G.boss=null;G.stage=stage;G.stageT=74.99;G.bossSpawned=false;G.spawnT=G.helperT=1e9;G.strikes=[];
    const out={turn:0};let la=null;for(let i=0;i<60*secs;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}api.joy.dx=Math.cos(i/25);api.joy.dy=Math.sin(i/25);api.update(1/60);P.hp=P.maxHp;
      const b=G.boss;if(b){if(la!==null&&!b.hidden)out.turn=Math.max(out.turn,Math.abs(api.angDiff(la,b.a))*60);la=b.a;fn(b,out);}if(i%30===0)api.render();}
@@ -316,14 +326,14 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  assert.ok(mt<=3.3,'enemy tank turn rate capped: '+mt.toFixed(2));
  console.log('greenvale bosses ok:',JSON.stringify({kv,pw,ka,ma}),'tank turn',mt.toFixed(2));api.setMode('play');api.endRun('quit');}
 // --- Side SMGs: Spray Fire sweeps both guns left and right ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.ents=G.ents.filter(e=>e.d.neutral);G.crew='';for(const k in P.modules)P.modules[k]=null;
+if(IN(4)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.ents=G.ents.filter(e=>e.d.neutral);G.crew='';for(const k in P.modules)P.modules[k]=null;
  const m=P.modules.side=api.mkMod('broadside');assert.strictEqual(api.MODS.broadside.name,'Side SMGs');
  assert.ok(api.useAbility('side'),'Spray Fire casts with no target');let lo=0,hi=0,shots=0;
  for(let i=0;i<60*1.5;i++){const n=G.pb.length;api.update(1/60);shots+=Math.max(0,G.pb.length-n);P.hp=P.maxHp;lo=Math.min(lo,m.aim[1]);hi=Math.max(hi,m.aim[1]);}
  assert.ok(lo<-0.6&&hi>0.6&&shots>40,'guns sweep both ways and spray: '+JSON.stringify({lo,hi,shots}));
  api.render();api.endRun('quit');console.log('side SMGs ok',shots);}
 // --- looks-only motion: guns kick, tracks roll, dead units fold away, trees topple, and pausing freezes it all ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p,R3=api.R3;G.spawnT=G.helperT=G.neutT=1e9;G.ents=[];
+if(IN(4)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p,R3=api.R3;G.spawnT=G.helperT=G.neutT=1e9;G.ents=[];
  const go=n=>{for(let i=0;i<n;i++){P.hp=P.maxHp;P.iframes=9;if(api.mode!=='play')api.setMode('play');api.update(1/60);api.render();}};
  const tk=api.addEnt('tank',P.x+150,P.y),gr=api.addEnt('grunt',P.x-120,P.y);tk.hp=tk.max=gr.hp=gr.max=1e6;tk.t=0.3;let kick=0;for(let i=0;i<40;i++){go(1);kick=Math.max(kick,tk.rc||0);}
  assert.ok(kick>0.5,'enemy gun kicks when it fires '+kick);assert.ok(Math.abs(tk.mo.od)>3&&gr.mo.od>3,'driving and walking distance drive the animation');
@@ -340,7 +350,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  {const n=api.G.t;api.openMap();for(let i=0;i<40;i++){api.updateMap(1/60);api.render();}const L=R3.ms.live;assert.ok(L.box.count>10&&L.glow.count>0,'the world map moves');for(const k in L)assert.ok(L[k].count<=L[k].userData.cap,'map '+k+' within its cap');api.startRun();}
  api.setMode('play');api.endRun('quit');console.log('motion ok');}
 // --- Ironfield: Foundry enemies spawn (with some Greenvale ones) and every boss mechanic works ---
-{api.SAVE.selMap='iron';api.startRun();const G=api.G,P=G.p;const seen={},want=['rivet','spark','crawler','shed','orecart'];
+if(IN(4)){api.SAVE.selMap='iron';api.startRun();const G=api.G,P=G.p;const seen={},want=['rivet','spark','crawler','shed','orecart'];
  for(let i=0;i<60*60||i<60*180&&want.some(t=>!seen[t]);i++){ // spawns are random: play on for up to 3 minutes until every type has shown up
  if(api.mode==='play'){api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);api.update(1/60);P.hp=P.maxHp;for(const e of G.ents)seen[e.type]=1;if(i%30===0)api.render();}else api.pick(0);}
  for(const t of want)assert.ok(seen[t],'Ironfield spawns '+t);
@@ -365,7 +375,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  api.hurt(B,1e9);for(let i=0;i<120&&api.mode==='play';i++)api.update(1/60);assert.ok(G.bossKills>=1);
  console.log('ironfield ok:',JSON.stringify({ox,cr,an,du}));api.setMode('play');api.endRun('quit');}
 // --- Ashlands: the Cinder Clans spawn, and every boss mechanic works ---
-{api.SAVE.selMap='ash';api.startRun();const G=api.G,P=G.p;const seen={};
+if(IN(4)){api.SAVE.selMap='ash';api.startRun();const G=api.G,P=G.p;const seen={};
  for(let i=0;i<60*50;i++){if(api.mode==='play'){api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);api.update(1/60);P.hp=P.maxHp;for(const e of G.ents)seen[e.type]=1;if(i%30===0)api.render();}else api.pick(0);}
  for(const t of ['ashwalker','cinderbike','ashhut','scrapwagon'])assert.ok(seen[t],'Ashlands spawns '+t);
  const reset=(stage)=>{api.setMode('play');G.ents=G.ents.filter(e=>e.d.neutral);G.boss=null;G.stage=stage;G.stageT=74.99;G.bossSpawned=false;G.spawnT=G.helperT=1e9;G.eb=[];G.strikes=[];G.waves=[];api.update(1/60);return G.boss;};
@@ -399,7 +409,7 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  assert.ok(aimed&&fired&&dmg>0,'spire warns, then its beam hurts: '+dmg.toFixed(1));
  console.log('ashlands ok: wyrm, prophet, twin kilns, caldera');api.setMode('play');api.endRun('quit');}
 // --- mastery: at level 8 every module offers a passive or ability capstone, and each one works ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;
+if(IN(4)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;
  const slotOf=Object.fromEntries(Object.entries(api.MODS).map(([k,d])=>[k,d.slot]));
  const dummy=(x,y)=>{const e={type:'tank',d:{hp:1e6,r:16,spd:0,stat:1,contact:0},hp:1e6,max:1e6,r:16,a:0,ta:0,t:99,slow:0,hit:0,flash:0,dead:false,st:'walk',pt:2,spin:0,t2:0,t3:0,x,y};G.ents.push(e);return e;};
  const res={};
@@ -433,17 +443,46 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
 function toChoice(){api.SAVE.selMap='dust';api.startRun();const G=api.G;G.stage=4;G.stageT=74;G.p.rank=3;
   for(let i=0;i<60*30&&(api.mode==='play'||api.mode==='level');i++){if(api.mode==='level'){api.pick(0);continue;}api.update(1/60);G.p.hp=G.p.maxHp;if(G.boss)api.hurt(G.boss,1e9);}
   assert.strictEqual(api.mode,'boss','choice after the last boss');assert.ok(G.cleared&&api.SAVE.cleared.dust);return G;}
-{const wins=api.SAVE.wins,runs=api.SAVE.runs;const G=toChoice();assert.strictEqual(api.SAVE.wins,wins+1,'clear counted before choosing');
+if(IN(4)){const wins=api.SAVE.wins,runs=api.SAVE.runs;const G=toChoice();assert.strictEqual(api.SAVE.wins,wins+1,'clear counted before choosing');
  api.pick(0);assert.strictEqual(api.mode,'over');assert.ok(!G.overtime);assert.strictEqual(api.SAVE.runs,runs+1);}
-{const wins=api.SAVE.wins,silver0=api.SAVE.silver;const G=toChoice();api.pick(1);
+if(IN(4)){const wins=api.SAVE.wins,silver0=api.SAVE.silver;const G=toChoice();api.pick(1);
  assert.strictEqual(api.mode,'play');assert.ok(G.overtime&&!G.boss);
  for(let i=0;i<60*65;i++){api.joy.dx=Math.cos(i/80);api.joy.dy=Math.sin(i/60);api.update(1/60);G.p.hp=G.p.maxHp;if(api.mode==='level')api.pick(0);}
  assert.ok(G.otSilver>0&&G.otT>=60,'overtime pays silver');assert.ok(!G.bossSpawned||!G.boss,'no boss in overtime');
  G.p.hp=1;G.p.iframes=0;api.endRun(false);assert.strictEqual(api.SAVE.wins,wins+1,'dying in overtime is still one win');assert.ok(api.SAVE.silver>=silver0+G.otSilver);
  console.log('overtime ok: lasted',Math.round(G.otT),'s, bonus',G.otSilver);}
 // --- no screen shake: the camera stays put even after big explosions ---
-{api.SAVE.selMap='dust';api.startRun();const G=api.G;G.shake=18;api.render();const c1=api.R3.cam.position.clone();G.shake=18;api.render();const c2=api.R3.cam.position;
+if(IN(4)){api.SAVE.selMap='dust';api.startRun();const G=api.G;G.shake=18;api.render();const c1=api.R3.cam.position.clone();G.shake=18;api.render();const c2=api.R3.cam.position;
  assert.ok(c1.distanceTo(c2)<1e-6,'camera does not shake');console.log('no shake ok');api.endRun('quit');}
+// --- battlefield: every order can be won and lost, barrels roll and chain, veterans pay, rampage and weather work ---
+if(IN(6)){for(const map of ['dust','iron','ash']){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=G.neutT=G.crateT=G.chestT=1e9;G.ents=[];G.stageT=5;
+ const step=(n,fn)=>{for(let i=0;i<n;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}G.stageT=5;P.hp=P.maxHp;api.update(1/60);if(fn&&fn(i))return i;if(i%15===0){api.render();if(i%60===0){api.R3.on=false;api.render();api.R3.on=true;}}}return -1;};
+ for(const k in api.ORDERS){ // won
+  G.ents=[];P.x=P.y=2100;P.v=0;const done=G.rs.orders||0,sv=G.bonusSilver||0,al=G.allies.length;api.startOrder(k);const o=G.order;step(20);
+  if(k==='radio'||k==='rescue'){P.x=o.x;P.y=o.y;}
+  step(60*12,()=>{if(k==='convoy'||k==='battery')for(const e of G.ents)if(e.order===o&&!e.dead)api.hurt(e,60);return !G.order;});
+  assert.ok(!G.order&&(G.rs.orders||0)===done+1&&G.bonusSilver>sv,map+' '+k+' can be completed');if(k==='rescue')assert.ok(G.allies.length>=al+4,'the squad joins');
+  if(k==='radio'){assert.ok(G.air,'planes come');for(let i=0;i<6;i++)api.addEnt('grunt',P.x+150,P.y+i*20);}step(60*4);G.allies=[];}
+ for(const k in api.ORDERS){G.ents=[];P.x=P.y=2100;const done=G.rs.orders;api.startOrder(k);const o=G.order;o.t=.5;if(k==='convoy'||k==='battery')step(5);step(90,()=>!G.order);assert.ok(!G.order&&G.rs.orders===done,map+' '+k+' can be missed');}
+ step(120);
+ // a pushed barrel tips over, rolls and blows up on an enemy; a stack goes off together
+ G.ents=[];P.x=P.y=2100;P.a=0;P.v=150;P.modules={front:null,side:null,back:null,top:null};G.pb=[];G.barrels=[{x:2100+P.r+10,y:2100,vx:0,vy:0,a:0,od:0,lie:0,fuse:0,c:0}];const B=G.barrels[0],foe=api.addEnt('tank',2420,2100);foe.d=Object.assign({},foe.d,{spd:0,stat:1,shoot:null});foe.hp=foe.max=1e5;
+ api.joy.dx=1;step(150,()=>foe.hp<foe.max);api.joy.dx=0;assert.ok(B.lie>.9&&B.od>60&&foe.hp<foe.max&&!G.barrels.includes(B),map+' barrel rolls into the enemy');
+ G.ents=[];api.addBarrels(2500,2100);api.lightBarrel(G.barrels[0]);step(90);assert.strictEqual(G.barrels.length,0,'the whole stack goes');
+ // veterans
+ for(const v in api.VETS){const s0=G.bonusSilver,n0=G.rs.vets||0,e=api.addEnt('tank',P.x+300,P.y),h=e.hp;api.vetUp(e,v);assert.ok(e.hp>h);step(20);api.hurt(e,1e7);assert.ok(G.rs.vets===n0+1&&G.bonusSilver>s0,v+' veteran pays');}
+ // rampage: fills, speeds you up, runs out, then rests
+ G.rageCd=0;for(let i=0;i<30;i++)api.rageUp(1);assert.ok(G.rageT>0);step(60*7);assert.ok(G.rageT<=0&&G.rageCd>0&&G.rage===0);api.rageUp(50);assert.ok(G.rageT<=0,'no rampage while resting');
+ // weather: lightning hurts enemies, dust shortens their reach, ash slows them; it always ends
+ G.ents=[];api.startWeather({dust:'rain',iron:'dust',ash:'ash'}[map]);const t=api.addEnt('tank',P.x+200,P.y);t.hp=t.max=1e5;t.d=Object.assign({},t.d,{shoot:null});step(60*10);if(map==='dust')assert.ok(t.hp<t.max,'lightning strikes');assert.ok(api.R3.fx.rain.count>10,'weather is drawn');step(60*20);assert.ok(!G.wx,'weather passes');
+ G.marks=[{k:['windmill','pump','vent'][['dust','iron','ash'].indexOf(map)],x:P.x+5,y:P.y,r:20,ph:0,fall:0}];const n=G.pick.length;step(2);assert.ok(G.marks[0].fall>0,'landmark falls');step(120);assert.strictEqual(G.marks.length,0);
+ api.endRun('quit');}
+ // driving far away doesn't delete an order's targets, and three trucks out of four are enough when time runs out
+ {api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.stageT=5;P.x=P.y=600;api.startOrder('battery');P.x=P.y=3900;for(let i=0;i<30;i++){P.hp=P.maxHp;api.update(1/60);}assert.strictEqual(G.ents.filter(e=>e.order===G.order&&!e.dead).length,3,'guns stay');api.endOrder(false);
+  api.startOrder('convoy');const n=G.rs.orders||0;G.order.down=3;G.order.t=.01;api.update(1/60);assert.ok(!G.order&&G.rs.orders===n+1);api.endRun('quit');}
+ // left alone, a stage brings its own order, and the four orders of a run all differ
+ {const g0=api.setMode;api.SAVE.selMap='dust';api.startRun();const G=api.G,seen=[];G.orderQ=Object.keys(api.ORDERS);for(let st=1;st<=4;st++){G.stage=st;G.stageT=14.9;G.bossSpawned=false;G.order=null;for(let i=0;i<30&&!G.order;i++){G.p.hp=G.p.maxHp;api.update(1/60);}assert.ok(G.order,'stage '+st+' order');seen.push(G.order.k);api.endOrder(false);}assert.strictEqual(new Set(seen).size,4);api.endRun('quit');}
+ console.log('battlefield ok: orders, barrels, veterans, rampage, weather, landmarks');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
