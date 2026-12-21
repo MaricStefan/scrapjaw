@@ -249,9 +249,12 @@ run('iron','lou',true);run('ash','ida',true);run('ash','sid',false);run('iron','
  S.silver=99999;for(const slot in api.DECOR)for(const it of api.DECOR[slot].items){assert.ok(api.gBuy(slot,it.id),'buy '+it.id);assert.strictEqual(S.decor[slot],it.id);api.render();
    const m=api.tankMesh3D(api.TANKS.t34,{front:api.mkMod('cannon'),side:null,back:null,top:null},'',{[slot]:it.id});assert.ok(m.root.children.length>10,it.id+' builds');}
  api.startRun();api.update(1/60);api.render();api.endRun('quit');
- const again=JSON.parse(JSON.stringify(api.SAVE));api.setSave(again);assert.strictEqual(api.SAVE.decor.mascot,'goat','decorations are saved');
- api.setSave(Object.assign({},again,{decor:{paint:'nope',emblem:'',pennant:'',mascot:''}}));assert.strictEqual(api.SAVE.decor.paint,'','unknown decorations are dropped');
- for(const t of ['chassis','cap','crew','mod','kit','paint','emblem','pennant','mascot']){const L=api.gItems(t);assert.ok(L.length&&L.every(i=>i.name&&i.icon),t+' items are complete');}
+ const again=JSON.parse(JSON.stringify(api.SAVE));api.setSave(again);assert.strictEqual(api.SAVE.decor.pennant,'f_vu','decorations are saved');
+ {const F=api.DECOR.pennant.items;assert.strictEqual(F.length,9+195,'9 colors and 195 countries');assert.strictEqual(new Set(F.map(f=>f.id)).size,F.length,'flag ids are unique');assert.ok(F.every(f=>f.name&&f.grp&&f.flag.split(' ').every(q=>/^[a-zA-Z+]:/.test(q)&&!/undefined|NaN|,,/.test(q))),'flag recipes are well formed');}
+ api.setSave({silver:50,decOwn:['dog','goat','pred'],decor:{mascot:'goat',pennant:'pred'}});assert.ok(api.SAVE.silver===1450&&api.SAVE.refunded===1400&&api.SAVE.decOwn.join()==='pred'&&api.SAVE.decor.pennant==='pred'&&!('mascot' in api.SAVE.decor),'pets are refunded, old flags kept');
+ api.setSave(JSON.parse(JSON.stringify(api.SAVE)));assert.strictEqual(api.SAVE.silver,1450,'and only once');
+ api.setSave(Object.assign({},again,{decor:{paint:'nope',emblem:'',pennant:''}}));assert.strictEqual(api.SAVE.decor.paint,'','unknown decorations are dropped');
+ for(const t of ['chassis','cap','crew','mod','kit','paint','emblem','pennant']){const L=api.gItems(t);assert.ok(L.length&&L.every(i=>i.name&&i.icon),t+' items are complete');}
  api.R3.on=false;api.openMap();api.render();api.openGarage();api.render();api.R3.on=true;
  api.setSave(saved);console.log('world map + build screen ok');}
 // --- mines leave the rack in an arc, bounce, and only arm after they land ---

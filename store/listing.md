@@ -48,7 +48,7 @@ TWELVE BOSS FIGHTS AGAINST REAL WAR MACHINES
 Each region ends in giant historic vehicles with their own attacks: the KV-2, the Maus and the Karl-Gerät mortar, the Sherman Crab and the Sturmtiger, an armored train, twin T-35s and the Schwerer Gustav railway gun.
 
 YOUR LOADOUT, YOUR STYLE
-Before each run, pick your chassis, one of 16 captains with a perk and a drawback, a crew that rides on your deck and fights beside you (riflemen, a mortar team, a marksman and more), a starting module and a starting kit. Then paint your tank, add an emblem and a pennant, and bring a mascot.
+Before each run, pick your chassis, one of 16 captains with a perk and a drawback, a crew that rides on your deck and fights beside you (riflemen, a mortar team, a marksman and more), a starting module and a starting kit. Then paint your tank, add an emblem, and fly a flag from the turret: plain colors, a skull or any of 195 country flags.
 
 NINE BATTLEFIELDS IN THREE REGIONS
 Drive across a world map of green farmland, a smoking iron foundry and burning ashlands. Each region has its own enemies and hazards, from steam vents and shockwaves to lava pools and sweeping lasers, and three battlefields that get tougher and pay better.
