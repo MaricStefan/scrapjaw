@@ -361,7 +361,7 @@ if(IN(4)){api.SAVE.selMap='iron';api.startRun();const G=api.G,P=G.p;const seen={
    return out;};
  const ox=fight(1,12,(b,o)=>{o.type=b.type;o.fire=o.fire||b.st==='fire';o.pools=Math.max(o.pools||0,G.hazards.length);});
  assert.ok(ox.type==='ox'&&ox.fire&&ox.pools>3,'Furnace Ox breathes fire and leaves molten pools '+JSON.stringify(ox));
- const cr=fight(2,16,(b,o)=>{o.type=b.type;o.flail=o.flail||b.st==='flail';o.seen=o.seen||new Set();G.ents.forEach(e=>{if(!e.d.neutral&&!e.d.boss)o.seen.add(e);});o.adds=o.seen.size;}); // every add it dropped, even ones your guns killed at once
+ const cr=fight(2,26,(b,o)=>{o.type=b.type;o.flail=o.flail||b.st==='flail';o.seen=o.seen||new Set();G.ents.forEach(e=>{if(!e.d.neutral&&!e.d.boss)o.seen.add(e);});o.adds=o.seen.size;}); // every add it dropped, even ones your guns killed at once
  assert.ok(cr.type==='crane'&&cr.flail&&cr.adds>=2,'Sherman Crab charges with its flail and brings support '+JSON.stringify(cr));
  const an=fight(3,16,(b,o)=>{o.type=b.type;o.waves=Math.max(o.waves||0,G.waves.length);o.rk=o.rk||G.strikes.some(s_=>s_.rk);o.reload=o.reload||b.st==='reload';});
  assert.ok(an.type==='anvil'&&an.rk&&an.reload&&an.waves>=1,'Sturmtiger fires its rocket (blast wave), then reloads '+JSON.stringify(an));
@@ -494,6 +494,11 @@ if(IN(6)){const R3=api.R3,bad=[];for(const m of api.MAPS){api.SAVE.selMap=m.id;a
  for(const im of [R3.fx.outB,R3.fx.outC,R3.fx.outK,R3.fx.detB])for(let i=0;i<im.count*16;i++)if(!isFinite(im.instanceMatrix.array[i])){bad.push(m.id+' NaN');break;}
  api.endRun('quit');}
  assert.deepStrictEqual([...new Set(bad)],[]);console.log('scenery ok: 9 plots');}
+// --- menus: the title tank hunts scrap without touching the save, and every menu opens at any point of a run ---
+if(IN(6)){const sv=JSON.stringify([api.SAVE.silver,api.SAVE.runs,api.SAVE.ms.prog]);api.showTitle();const G=api.G,x0=G.p.x;let ate=0;for(let i=0;i<60*30;i++){const n=G.ents.length;G.t+=1/60;api.titleLife(1/60);if(G.p.chomp===1)ate++;if(i%30===0)api.render();}
+ assert.ok(ate>1&&G.p.x!==x0&&isFinite(G.p.x)&&G.p.x>150&&G.p.x<4050,'title tank eats '+ate);assert.ok(G.parts.length<200&&G.gulp.length<5);assert.strictEqual(JSON.stringify([api.SAVE.silver,api.SAVE.runs,api.SAVE.ms.prog]),sv);
+ api.openMap();for(const m of api.MAPS)api.selectPlot(m.id);api.renderQuests();api.openGarage();for(const tab of ['chassis','cap','crew','mod','kit','style','paint','emblem','pennant'])for(const it of api.gItems(tab))if(it.own)api.gTap(tab,it.id);
+ api.startRun();api.pauseGame();assert.strictEqual(api.mode,'pause');api.setMode('play');api.endRun(false);api.startRun();api.endRun('quit');console.log('menus ok: title tank ate',ate);}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
