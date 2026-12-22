@@ -5,7 +5,9 @@
       "namespace": "android_app",
       "package_name": "com.koderium.scrapjaw",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_PLAY_APP_SIGNING_SHA256",
+        "3B:7B:F7:77:7F:BD:96:22:81:CF:7D:A3:06:A0:B6:0B:6C:81:3A:0A:0D:63:DA:D0:78:E7:BB:F8:85:02:73:C0",
+        "4B:96:16:BB:92:72:4B:65:BB:1D:35:E7:80:B1:0B:78:A5:39:59:97:1E:70:11:B8:DA:6E:F9:B2:6F:36:63:AE",
+        "CD:F8:D1:79:50:10:69:41:2F:47:1E:B3:A9:6C:53:AE:69:80:FC:84:21:96:44:9C:38:F8:78:EB:95:5B:5A:E9",
         "91:FE:C3:79:94:0C:3F:CB:66:3E:73:48:91:01:61:91:E5:CA:47:09:E2:BA:95:30:CD:E5:B9:34:88:C3:69:63"
       ]
     }
