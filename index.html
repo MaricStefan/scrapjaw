@@ -1799,10 +1799,12 @@ function sfx(name,k){
   try{SFX[name](now+0.005,k||1);}catch(e){}
 }
 const CAN_BUZZ=typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';
-let lastBuzz=0;
+// Phone motors can't play very short pulses, so every pulse gets at least 38 ms, and a strong one may cut off a weak one
+let buzzEnd=0,buzzPow=0;
 function buzz(pat){
-  if(!CAN_BUZZ||!SAVE.settings.haptic)return;const n=performance.now();if(n-lastBuzz<90)return;lastBuzz=n;
-  try{navigator.vibrate(pat);}catch(e){}
+  if(!CAN_BUZZ||!SAVE.settings.haptic)return;const L=(Array.isArray(pat)?pat:[pat]).map((v,i)=>i%2?Math.max(30,v):Math.round(clamp(28+v*1.15,38,260)));
+  const n=performance.now(),pow=Math.max(...L.filter((v,i)=>!(i%2)));if(n<buzzEnd&&pow<=buzzPow)return;
+  buzzPow=pow;buzzEnd=n+L.reduce((s,v)=>s+v,0)+60;try{navigator.vibrate(L);}catch(e){}
 }
 // procedural music. Notes are semitones from A4 (440 Hz). Each track: tempo, chords per bar, and a step function for one 16th note
 const nf=n=>440*Math.pow(2,n/12);
@@ -1867,7 +1869,7 @@ function renderToggles(el){
   const opts=[['sound','Sound'],['music','Music']];if(CAN_BUZZ)opts.push(['haptic','Vibration']);
   opts.forEach(([k,label])=>{const b=document.createElement('button');b.className='tog';b.innerHTML=svgIcon({sound:'sound',music:'music',haptic:'buzz'}[k]);b.appendChild(document.createTextNode(label));
     b.setAttribute('aria-pressed',String(!!SAVE.settings[k]));
-    b.addEventListener('click',()=>{audioInit();SAVE.settings[k]=!SAVE.settings[k];persist();b.setAttribute('aria-pressed',String(SAVE.settings[k]));if(k==='haptic'&&SAVE.settings[k])buzz(30);});
+    b.addEventListener('click',()=>{audioInit();SAVE.settings[k]=!SAVE.settings[k];persist();b.setAttribute('aria-pressed',String(SAVE.settings[k]));if(k==='haptic'&&SAVE.settings[k]){buzzEnd=0;buzz([90,60,140]);}});
     el.appendChild(b);});
 }
 document.addEventListener('pointerdown',audioInit,true);
@@ -2989,6 +2991,7 @@ function update(dt){
       if(mx||my)e.a=Math.atan2(my,mx);}
       if(d.armorFront&&!d.trail){e.ha=e.ha===undefined?e.a:e.ha;e.ha+=clamp(angDiff(e.ha,e.ta),-0.8*dt,0.8*dt);e.a=e.ha;}
     }
+    if(!d.neutral&&!e.hidden){const m=Math.max(44,e.r),x=clamp(e.x,m,WORLD-m),y=clamp(e.y,m,WORLD-m);if(x!==e.x||y!==e.y){e.x=x;e.y=y;if(d.boss&&G.t-(e.wallT||-9)>2){e.wallT=G.t;e.side=-(e.side||1);}}} // nobody fights from outside the fence
     if(d.trail&&(!e.lt||Math.hypot(e.x-e.lt.x,e.y-e.lt.y)>e.r*0.9)){e.lt={x:e.x,y:e.y};G.tracks.push({x:e.x,y:e.y,a:e.a,r:e.r,life:25});if(G.tracks.length>600)G.tracks.shift();}
     e.ta=Math.atan2(dy,dx);
     if(d.shoot&&dist<d.shoot.range*(G.wx&&G.wx.k==='dust'&&!d.boss?.72:1)&&!(e.stun>0)){e.t-=dt*(e.vet==='fury'?1.5:1);if(e.t<=0){e.rc=1;e.t=d.shoot.cd*rnd(0.85,1.2);const n=d.shoot.n+(G.stage>=3?1:0); // later stages fire more and wider shots rather than much harder ones

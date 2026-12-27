@@ -36,7 +36,7 @@ async def main():
         await pg.evaluate("""()=>{const a=__api,G=a.G;G.stage=4;G.stageT=74;for(let i=0;i<60*20&&(a.mode==='play'||a.mode==='level');i++){if(a.mode==='level'){a.pick(0);continue;}a.update(1/60);G.p.hp=G.p.maxHp;if(G.boss)a.hurt(G.boss,1e9);}}""")
         await pg.wait_for_timeout(500);await pg.screenshot(path=str(ROOT/'shots/clear_choice.png'))
         await pg.evaluate("()=>{__api.pick(1);__ff(40);__api.setMode('play');}");await pg.wait_for_timeout(1200);await pg.screenshot(path=str(ROOT/'shots/overtime.png'))
-        await pg.evaluate("()=>{if(__api.mode!=='play'){__api.setMode('play');}__api.endRun(false);}");await pg.wait_for_timeout(1300);await pg.screenshot(path=str(ROOT/'shots/over.png'))
+        await pg.evaluate("()=>{if(__api.mode!=='play'){__api.setMode('play');}__api.endRun(false);__api.endCine();}");await pg.wait_for_timeout(1300);await pg.screenshot(path=str(ROOT/'shots/over.png'))
         # Ironfield: the Foundry family, then each boss mid-fight
         await pg.evaluate("()=>{const a=__api;a.SAVE.maps.push('iron');a.SAVE.selMap='iron';a.startRun();__ff(45);a.setMode('play');}")
         await pg.wait_for_timeout(400);await pg.screenshot(path=str(ROOT/'shots/iron_play.png'))
