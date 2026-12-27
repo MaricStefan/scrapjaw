@@ -499,6 +499,13 @@ if(IN(6)){const sv=JSON.stringify([api.SAVE.silver,api.SAVE.runs,api.SAVE.ms.pro
  assert.ok(ate>1&&G.p.x!==x0&&isFinite(G.p.x)&&G.p.x>150&&G.p.x<4050,'title tank eats '+ate);assert.ok(G.parts.length<200&&G.gulp.length<5);assert.strictEqual(JSON.stringify([api.SAVE.silver,api.SAVE.runs,api.SAVE.ms.prog]),sv);
  api.openMap();for(const m of api.MAPS)api.selectPlot(m.id);api.renderQuests();api.openGarage();for(const tab of ['chassis','cap','crew','mod','kit','style','paint','emblem','pennant'])for(const it of api.gItems(tab))if(it.own)api.gTap(tab,it.id);
  api.startRun();api.pauseGame();assert.strictEqual(api.mode,'pause');api.setMode('play');api.endRun(false);api.startRun();api.endRun('quit');console.log('menus ok: title tank ate',ate);}
+// --- big moments: every scene runs to its end, puts everything back and never touches the save ---
+if(IN(6)){for(const map of ['dust','iron','ash'])for(let st=1;st<=4;st++){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p;G.ents.length=0;G.stage=st;G.stageT=74.99;G.spawnT=1e9;api.update(1/60);const B=G.boss;assert.ok(G.cine&&G.cine.b===B,'boss scene '+map+st);
+  const x=G.cine.b.in.x,y=G.cine.b.in.y,hp=P.hp;for(let i=0;i<200&&G.cine;i++){api.updateCine(1/60);if(i%8===0)api.render();}
+  assert.ok(!G.cine&&G.zoom===1&&B.x===x&&B.y===y&&!B.lift&&P.hp===hp,'the boss ends where it spawned '+B.type);for(let i=0;i<60;i++)api.update(1/60);api.render();}
+ const G=api.G,P=G.p,sv=JSON.stringify(api.SAVE);P.rank=2;P.tier=2;P.tline='a';api.rankScene('x');assert.ok(G.cine);for(let i=0;i<200&&G.cine;i++){api.updateCine(1/60);if(i%6===0)api.render();}assert.ok(!G.cine&&api.R3.player.tg.position.y===0);
+ for(const f of ['winScene','loseScene']){let d=0;api.setMode('over');api[f](()=>d++);for(let i=0;i<240&&G.cine;i++){api.updateCine(1/60);if(i%6===0)api.render();}assert.strictEqual(d,1,f+' ends once');api.setMode('play');}
+ assert.strictEqual(JSON.stringify(api.SAVE),sv);api.render();assert.ok(!api.R3.player.dead,'the burnt tank is rebuilt');console.log('big moments ok');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
