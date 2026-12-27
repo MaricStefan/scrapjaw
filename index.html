@@ -647,7 +647,15 @@ const EN={
   magnetcart:{hp:120,r:15,spd:88,xp:5,edible:-1,flee:1,trail:1,helper:'magnet'},
   repaircart:{hp:100,r:15,spd:88,xp:5,edible:-1,flee:1,trail:1,helper:'repair'},
   convoy:{hp:85,r:15,spd:74, xp:10,edible:1, trail:1,convoy:1,base:'truck'}, // supply trucks of the convoy order
+  // special encounters (section: encounters)
+  trainloco:{hp:620,r:26,spd:0,xp:40,edible:-1,contact:16,stat:1,base:'truck',train:1},
+  traincar:{hp:240,r:23,spd:0,xp:18,edible:-1,contact:12,stat:1,base:'truck',train:1},
+  goldtruck:{hp:200,r:15,spd:138,xp:20,edible:0,neutral:1,flee:1,trail:1,base:'truck',keep_:1},
+  rally:   {hp:900,r:25,spd:70,xp:60,edible:-1,contact:16,keep:240,trail:1,base:'heavy',mini:1,name:'Rally Carrier',tip:'It shields every enemy inside its ring. Destroy it first!',shoot:{cd:2.6,dmg:8,spd:250,range:400,n:2}},
+  ramdozer:{hp:1000,r:27,spd:62,xp:60,edible:-1,contact:22,trail:1,base:'heavy',mini:1,armorFront:1,name:'Ram Dozer',tip:'Dodge its charge, then hit it while it is stuck!'},
+  firecall:{hp:900,r:25,spd:64,xp:60,edible:-1,contact:16,keep:230,trail:1,base:'heavy',mini:1,name:'Fire Caller',tip:'It sends out rings of fire. Slip through the gaps!'},
   fieldgun:{hp:150,r:15,spd:0,xp:14,edible:2,contact:8,stat:1,base:'tower',lob:{cd:3.4,dmg:8,r:46,range:900}}, // the battery order
+  traincarS:{hp:240,r:23,spd:0,xp:18,edible:0,contact:0,stat:1,base:'truck'}, // a wagon once the train has stopped
   drillhog:{hp:1500,r:42,spd:65, edible:-1,contact:24,boss:1,trail:1,name:'KV-2',turn:0.9,tip:'Its 152 mm turret turns slowly. Circle it!'},
   hoover:  {hp:2400,r:48,spd:60, edible:-1,contact:30,boss:1,trail:1,name:'Panzerwerfer 42',turn:1.2,tip:'Rocket salvos land in a wide pattern. Keep moving!'},
   mortar:  {hp:4600,r:48,spd:75, edible:-1,contact:18,boss:1,trail:1,name:'Karl-Gerät',tip:'A 60 cm siege mortar. Get out of the red ring!'},
@@ -1439,6 +1447,9 @@ const MILESTONES=[
   {id:'m_broadside',m:'broadside',n:10,run:1, t:'Get Side SMGs to level 10 in one run',mod:'smoke'},
   {id:'m_turret',  m:'turret',    n:10,run:1, t:'Get Auto Turret to level 10 in one run',mod:'missiles'},
   {id:'m_orders',  m:'orders',    n:25,       t:'Complete 25 orders',silver:400},
+  {id:'m_trains',  m:'trains',    n:5,        t:'Stop 5 supply trains',silver:300},
+  {id:'m_minis',   m:'minis',     n:12,       t:'Destroy 12 mini-bosses',silver:350},
+  {id:'m_golds',   m:'golds',     n:5,        t:'Catch 5 golden trucks',silver:250},
   {id:'m_kills5k', m:'kills',     n:5000,     t:'Destroy 5,000 enemies',mod:'escort'},
 ];
 DAILY.forEach(q=>q.daily=1);
@@ -1479,7 +1490,7 @@ const qStore=q=>q.daily?SAVE.daily:SAVE.ms;
 function runStats(){ // this run's numbers, zeros outside a run
   if(!G||!G.rs||!G.rs.on)return ZR;
   const e=G.rs.eat,k=G.rs.kill,p=G.p,b=p.modules.back,c=(o,...ts)=>ts.reduce((s,t)=>s+(o[t]||0),0);
-  return {orders:G.rs.orders||0,vets:G.rs.vets||0,barrels:G.rs.barrels||0,soldiers:c(e,'grunt','biker'),scrap:c(e,'scrap'),huts:c(e,'hut'),trucks:c(e,'truck'),kills:p.kills,tanks:c(k,'tank','heavy')+c(e,'tank'),
+  return {trains:G.rs.trains||0,minis:G.rs.minis||0,golds:G.rs.golds||0,orders:G.rs.orders||0,vets:G.rs.vets||0,barrels:G.rs.barrels||0,soldiers:c(e,'grunt','biker'),scrap:c(e,'scrap'),huts:c(e,'hut'),trucks:c(e,'truck'),kills:p.kills,tanks:c(k,'tank','heavy')+c(e,'tank'),
     carts:c(k,'magnetcart','repaircart'),bosses:G.bossKills,gold:Math.floor(p.totalXp),time:Math.floor(G.t),level:p.level,mines:b&&b.id==='mines'?b.lvl:0,flamer:p.modules.side&&p.modules.side.id==='flamer'?p.modules.side.lvl:0,
     broadside:p.modules.side&&p.modules.side.id==='broadside'?p.modules.side.lvl:0,turret:p.modules.top&&p.modules.top.id==='turret'?p.modules.top.lvl:0};
 }
@@ -1555,7 +1566,7 @@ function addEnt(type,x,y){
   const sc=d.boss?G.mapDef.hp:d.neutral?1:(1+((G.stage-1)+escT()/120)*(G.mapDef.esc||0.55))*G.mapDef.hp; // esc = how fast enemies toughen per stage
   const e={type,d,x:clamp(x,40,WORLD-40),y:clamp(y,40,WORLD-40),hp:d.hp*sc,max:0,r:d.r,a:Math.random()*TAU,ta:0,
     t:d.shoot?rnd(0.5,d.shoot.cd):0,slow:0,hit:0,flash:0,dead:false,st:'walk',pt:2,spin:0,t2:0,t3:0};
-  e.max=e.hp;G.ents.push(e);return e;
+  e.max=e.hp;G.ents.push(e);if(d.stat&&!d.boss&&!d.part&&!d.train)offRail(e);return e;
 }
 // solid things never stand in a pond: push them to its shore
 function outOfWater(e){for(const q of R3.ponds||[]){const dx=e.x-q.x,dy=e.y-q.y,d=Math.hypot(dx,dy)||1,m=q.r+e.r+8;if(d<m){e.x=q.x+dx/d*m;e.y=q.y+dy/d*m;}}return e;}
@@ -1704,6 +1715,45 @@ function updateField(dt){
 const paceOf=e=>(e.vet==='fury'?1.4:1)*(G.wx&&G.wx.k==='ash'&&!e.d.boss?.85:1);
 const wxPow=()=>{const w=G&&G.wx;return w?Math.min(1,w.t/3,Math.max(0,(w.T-w.t)/3)):0;};
 
+/* ---------- encounters ---------- */
+// Rare events on top of the waves: a supply train on plots with a railway, one mini-boss per region, a golden truck.
+const RAIL={ridge:[.35,420],iron:[-.3,-400],slag:[1.15,380],cinder:[.85,-420]}; // angle and distance from the middle of the map
+const MINI=['rally','ramdozer','firecall'],RALLY_R=230,TRAIN_V=118,CAR_GAP=62;
+function railOf(md){const q=RAIL[md.id];if(!q)return null;if(md.rail)return md.rail;const ux=Math.cos(q[0]),uy=Math.sin(q[0]),x0=WORLD/2-uy*q[1],y0=WORLD/2+ux*q[1],m=70;let a=0,b=0;const ok=s=>{const x=x0+ux*s,y=y0+uy*s;return x>m&&y>m&&x<WORLD-m&&y<WORLD-m;};while(ok(a-10))a-=10;while(ok(b+10))b+=10;return md.rail={a:q[0],ux,uy,x0,y0,s0:a,s1:b};}
+const railD=(L,x,y)=>(x-L.x0)*-L.uy+(y-L.y0)*L.ux; // signed distance to the line
+function offRail(e){const L=railOf(G.mapDef);if(!L)return;const d=railD(L,e.x,e.y),m=e.r+34;if(Math.abs(d)<m){const k=(d<0?-m:m)-d;e.x-=L.uy*k;e.y+=L.ux*k;}}
+const evSilver=n=>{const s=Math.round(n*G.mapDef.silver*(1+.25*(G.stage-1)));G.bonusSilver=(G.bonusSilver||0)+s;return s;};
+function startTrain(){const L=railOf(G.mapDef);if(!L||G.train)return;const dir=Math.random()<.5?1:-1,T=G.train={dir,s:dir>0?L.s0:L.s1,v:TRAIN_V,cars:[],on:true};
+  for(let i=0;i<4;i++){const e=addEnt(i?'traincar':'trainloco',L.x0+L.ux*T.s,L.y0+L.uy*T.s);e.a=dir>0?L.a:L.a+Math.PI;e.keep=1;e.hidden=true;e.ci=i;T.cars.push(e);}
+  banner('Supply train','Destroy the engine to stop it, then eat the wagons.');sfx('whistle');buzz([40,40,90]);}
+function stopTrain(){const T=G.train;if(!T||!T.on)return;T.on=false;G.rs.trains=(G.rs.trains||0)+1;const sv=evSilver(10);banner('Train stopped!','+'+sv+' silver. Take the wagons!');sfx('quest');buzz([30,30,80]);
+  for(const e of T.cars)if(!e.dead&&e.ci){e.d=EN.traincarS;if(e.hidden)e.dead=e.gone=true;}}
+function startMini(k){const [x,y]=fieldSpot(480,620),e=addEnt(k||MINI[G.mapDef.reg||0],x,y);e.keep=1;e.t2=1;e.at=3;G.mini=e;banner(e.d.name,e.d.tip);sfx('alarm');buzz([30,40,60]);return e;}
+function startGold(){const [x,y]=fieldSpot(420,560),e=addEnt('goldtruck',x,y);e.keep=1;e.life=38;G.gold=e;banner('Golden truck!','Catch it before it gets away.');sfx('quest');return e;}
+function evDown(e){const d=e.d,big=n=>{for(let i=0;i<n;i++)G.pick.push({x:e.x+rnd(-36,36),y:e.y+rnd(-36,36),v:4+G.stage*1.6,big:true});};
+  if(e.type==='trainloco'){explode(e.x,e.y,110,0,false,false);big(6);stopTrain();}
+  else if(e.type==='traincar'){const s=evSilver(6);addText(e.x,e.y-e.r-8,'+'+s+' silver','#ffd25a');big(3);}
+  else if(e.type==='goldtruck'){const s=evSilver(22);G.rs.golds=(G.rs.golds||0)+1;banner('Golden truck caught!','+'+s+' silver');big(8);parts(e.x,e.y,26,'#ffd25a',280,6,.8);sfx('quest');buzz([30,20,30,20,90]);}
+  else if(d.mini){const s=evSilver(12);G.rs.minis=(G.rs.minis||0)+1;explode(e.x,e.y,120,0,false,false);banner(d.name+' destroyed','+'+s+' silver');big(9);if(G.crates.length<3)G.crates.push({x:clamp(e.x,80,WORLD-80),y:clamp(e.y,80,WORLD-80)});sfx('quest');buzz([30,30,90]);}}
+function updateEncounters(dt){
+  const p=G.p;if(!G.ev)G.ev={st:0};const E=G.ev;
+  if(E.st!==G.stage&&!G.overtime){E.st=G.stage;const r=!!railOf(G.mapDef);E.train=r&&G.stage%2===0?4:1e9;E.mini=G.stage>2||G.stage===2&&!r?29:1e9;E.gold=Math.random()<.22?rnd(8,42):1e9;}
+  if(!G.bossSpawned&&!G.overtime){if(G.stageT>E.train){E.train=1e9;startTrain();}if(G.stageT>E.mini){E.mini=1e9;startMini();}if(G.stageT>E.gold){E.gold=1e9;startGold();}}
+  const T=G.train;if(T){const L=railOf(G.mapDef);if(!T.on)T.v=Math.max(0,T.v-dt*70);T.s+=T.v*T.dir*dt;let alive=0;
+    for(const e of T.cars){if(e.dead)continue;const s=T.s-e.ci*CAR_GAP*T.dir,out=T.dir>0?s>L.s1:s<L.s0;if(out){e.dead=e.gone=true;continue;}alive++;e.hidden=T.dir>0?s<L.s0:s>L.s1;const c=clamp(s,L.s0,L.s1);e.x=L.x0+L.ux*c;e.y=L.y0+L.uy*c;
+      if(T.v>40&&!e.hidden)for(const q of G.ents)if(q!==e&&!q.dead&&!q.d.boss&&!q.d.part&&!q.d.train&&!q.keep&&!q.hidden&&!q.order&&Math.abs(q.x-e.x)<60&&Math.hypot(q.x-e.x,q.y-e.y)<e.r+q.r){if(q.r<12)kill(q);else{const m=railD(L,q.x,q.y)<0?-1:1;q.x-=L.uy*m*dt*160;q.y+=L.ux*m*dt*160;}}}
+    if(!alive){if(T.on)banner('','The train got away.');G.train=null;}}
+  const g=G.gold;if(g){g.life-=dt;if(g.dead)G.gold=null;else if(g.life<=0){g.keep=0;if(Math.hypot(g.x-p.x,g.y-p.y)>500){g.dead=g.gone=true;banner('','The golden truck got away.');G.gold=null;}}}
+  const e=G.mini;if(e){if(e.dead)G.mini=null;else{const dx=p.x-e.x,dy=p.y-e.y,dist=Math.hypot(dx,dy);
+    if(e.type==='rally'){for(const q of G.ents)if(q!==e&&!q.dead&&!q.d.neutral&&!q.d.boss&&!q.d.part&&!q.d.train&&Math.hypot(q.x-e.x,q.y-e.y)<RALLY_R)q.guard=G.t+.25;}
+    else if(!(e.stun>0)){e.at-=dt;
+      if(e.type==='firecall'){if(e.at<=0&&dist<520){e.at=5.2;const a=rnd(0,TAU);G.waves.push({x:e.x,y:e.y,r:e.r,spd:185,max:370,gaps:[a,a+TAU/3,a+2*TAU/3],gw:.62,dmg:11,hit:false});G.fires.push({x:e.x,y:e.y,r:60,life:.4,ml:.4});sfx('boom',.7);}}
+      else if(e.type==='ramdozer'){if(!e.ch&&e.at<=0&&dist<430&&dist>70){e.ch='aim';e.at=.95;e.ca=Math.atan2(dy,dx);sfx('alarm');}
+        else if(e.ch==='aim'&&e.at<=0){e.ch='go';e.at=1.15;}
+        else if(e.ch==='go'){e.x+=Math.cos(e.a)*400*dt;e.y+=Math.sin(e.a)*400*dt;if(Math.random()<dt*20)puff(e.x-Math.cos(e.a)*e.r,e.y-Math.sin(e.a)*e.r,4,'#c9b48a',8,.8);
+          const wall=e.x<62||e.y<62||e.x>WORLD-62||e.y>WORLD-62;if(e.at<=0||wall||dist<p.r+e.r+4){e.ch='';e.at=4.4;e.stun=wall?2.8:1.9;smoke(e.x,e.y,3,e.r);sfx('land');}}}}}}
+}
+
 /* ---------- fx ---------- */
 function parts(x,y,n,col,spd,size,life){
   if(G.parts.length>450)n=Math.min(n,3);
@@ -1780,6 +1830,7 @@ const SFX={
   whistle:t=>{synth(t,'sine',900,.9,.05,{f0:2600,f1:1800,a:.05,r:.4,slide:-500,vib:18,wet:.3});noise(t,.5,.05,'bandpass',1800,900,0,.2);},
   card:t=>{noise(t,.14,.1,'bandpass',600,2600,0,.2,1.2);tone(t+.05,'triangle',660,990,.08,.05);},
   buy:t=>{[1319,1760,2349].forEach((f,i)=>tone(t+i*.05,'sine',f,0,.16,.07,0,.25));noise(t,.05,.08,'highpass',6000);},
+  whistle:t=>{for(const f of [523,659,784])for(const d of [0,.42])synth(t+d,'square',f,d?.9:.28,.028,{f0:900,f1:2600,a:.05,r:.25,wet:.5});noise(t,.9,.05,'highpass',3000);},
   boss:t=>{[[110,0],[165,0],[220,.02]].forEach(([f,d])=>synth(t+d,'sawtooth',f,1.4,.09,{f0:300,f1:1400,ft:.5,a:.08,r:.5,det:[-10,10],wet:.4}));synth(t+.7,'sawtooth',104,1.2,.09,{f0:300,f1:1100,a:.05,r:.5,det:[-10,10],wet:.4});tone(t,'sine',70,40,.6,.4,0,.3);},
   bossdie:t=>{SFX.boom(t,2.2);[392,523,659,784,1047].forEach((f,i)=>synth(t+.35+i*.09,'sawtooth',f,.5,.06,{f0:700,f1:3000,ft:.15,det:[-7,7],wet:.35}));},
   nitro:t=>{noise(t,.65,.35,'bandpass',300,2800,0,.15,1.5);synth(t,'sawtooth',55,.6,.1,{f0:200,f1:900,a:.05,r:.3,slide:90});},
@@ -1883,6 +1934,7 @@ function hurt(e,dmg){
   if(e.dead||e.hidden)return;
   if(hasArt('firststrike')&&!e.d.neutral&&e.hp>=e.max)dmg*=1.5;
   if(e.d.relay){if(e.owner&&!e.owner.dead){e.flash=0.07;hurt(e.owner,dmg*0.6);}return;} // wyrm segments pass damage to the head
+  if(e.guard>G.t){dmg*=.4;if(Math.random()<.4)parts(e.x,e.y,2,'#8fd0ff',130,3,.25);}
   if(e.shield>0){if(Math.random()<0.3)parts(e.x+rnd(-e.r,e.r)*.6,e.y+rnd(-e.r,e.r)*.6,2,'#cfd6e0',160,3,0.2);if(e.shield>=1){e.flash=0.05;return;}dmg*=1-e.shield;}
   e.hp-=dmg;e.flash=0.07;
   if(dmg>=6&&Math.random()<0.6)addText(e.x+rnd(-8,8),e.y-e.r,Math.round(dmg),'#fff');
@@ -1903,7 +1955,7 @@ function kill(e){
       explode(e.x,e.y,120,0,false,false);for(let i=0;i<8;i++)G.pick.push({x:e.x+rnd(-50,50),y:e.y+rnd(-50,50),v:6+G.stage*2,big:true});
       banner('','The other kiln is enraged!');sfx('bossdie');return;}
     bossDown(e);return;}
-  if(!e.d.neutral)rageUp(e.r>=14?2:1);if(e.vet)vetDown(e);
+  if(!e.d.neutral)rageUp(e.r>=14?2:1);if(e.vet)vetDown(e);evDown(e);
   if(!e.d.neutral){p.kills++;if(e.r>=14){G.fires.push({x:e.x,y:e.y,r:e.r*1.7,life:0.38,ml:0.38});if(G.fires.length>30)G.fires.shift();G.rings.push({x:e.x,y:e.y,r:e.r*0.5,max:e.r*2.6,life:0.3,ml:0.3});smoke(e.x,e.y,3,e.r*1.5);debris(e.x,e.y,4,200);sfx('boom',0.45);}else sfx('pop');}else sfx('pop');
   if(e.d.helper){G.drops.push({x:e.x,y:e.y,kind:e.d.helper,life:25});sfx('heal');}
   bailOut(e);if(e.d.bomb)bombPop(e,0.6,false);
@@ -3023,7 +3075,7 @@ function update(dt){
     const a=Math.random()*TAU,r=spawnDist(a);addEnt(type,p.x+Math.cos(a)*r,p.y+Math.sin(a)*r);
     banner('',type==='magnetcart'?'A magnet cart is nearby. Destroy it!':'A repair cart is nearby. Destroy it!');}
 
-  updateField(dt);updateModules(G.rageT>0?dt*1.35:dt);updateCrew(dt);updateAllies(dt);
+  updateField(dt);updateEncounters(dt);updateModules(G.rageT>0?dt*1.35:dt);updateCrew(dt);updateAllies(dt);
   if(SAVE.settings.autoAb){G.autoT=(G.autoT||0)-dt;if(G.autoT<=0){G.autoT=.35;if(nearest(p.x,p.y,440))for(const k of abSlots()){const m=p.modules[k];if(m&&m.ab.t<=0&&useAbility(k,true))break;}}}
 
   // entities
@@ -3036,6 +3088,7 @@ function update(dt){
     const dx=p.x-e.x,dy=p.y-e.y,dist=Math.hypot(dx,dy)||1;
     if(e.garrison&&dist<GARRISON_R&&G.t>6)openGarrison(e);
     if(d.boss)bossAI(e,dt,dx,dy,dist,sm);
+    else if(e.ch){if(!(e.stun>0)&&e.ch==='aim'){e.ca+=clamp(angDiff(e.ca,Math.atan2(dy,dx)),-.7*dt,.7*dt);e.a+=clamp(angDiff(e.a,e.ca),-5*dt,5*dt);}} // a dozer lining up or charging
     else if(!d.stat&&!(e.stun>0)){
       let mx=0,my=0;
       if(d.convoy&&e.ca!==undefined){mx=Math.cos(e.ca);my=Math.sin(e.ca);}
@@ -3070,7 +3123,7 @@ function update(dt){
       parts(e.x,e.y,4,'#d9d2c0',90,5,0.4);sfx('mine');}}
     const rr=p.r+e.r;
     if(dist<rr&&!e.hidden)contact(e,dx,dy,dist,rr);
-    if(!d.boss&&!d.part&&dist>vr&&!(e.order&&e.order===G.order))e.dead=e.gone=true;
+    if(!d.boss&&!d.part&&dist>vr&&!(e.order&&e.order===G.order)&&!e.keep)e.dead=e.gone=true;
     if(d.part&&e.owner&&e.owner.dead){e.dead=true;parts(e.x,e.y,10,'#e2722c',200,5,0.5);} // parts go down with their boss
   }
   // player bullets
@@ -3083,7 +3136,7 @@ function update(dt){
     for(const e of G.ents){if(e.dead||e.d.neutral||e.hidden||b.hits.includes(e))continue;
       const dx=e.x-b.x,dy=e.y-b.y,rr=e.r+b.r;if(dx*dx+dy*dy<rr*rr){
         if(e.mirror){if(G.eb.length<200)eshoot(b.x,b.y,Math.atan2(G.p.y-b.y,G.p.x-b.x)+rnd(-0.15,0.15),260,5,5,'#c9f0ff');parts(b.x,b.y,2,'#c9f0ff',120,3,0.2);b.life=0;break;} // mirror dome reflects shots
-if(!e.d.stat&&!e.d.boss){e.x+=b.vx*0.012;e.y+=b.vy*0.012;}let bd=b.dmg;if(e.d.armorFront&&Math.abs(angDiff(e.a,Math.atan2(-b.vy,-b.vx)))<1.0){bd*=0.6;parts(b.x,b.y,3,'#cfd6e0',150,3,0.2);}hurt(e,bd);b.hits.push(e);
+if(!e.d.stat&&!e.d.boss){e.x=clamp(e.x+b.vx*0.012,44,WORLD-44);e.y=clamp(e.y+b.vy*0.012,44,WORLD-44);}let bd=b.dmg;if(e.d.armorFront&&Math.abs(angDiff(e.a,Math.atan2(-b.vy,-b.vx)))<1.0){bd*=0.6;parts(b.x,b.y,3,'#cfd6e0',150,3,0.2);}hurt(e,bd);b.hits.push(e);
         if(hasArt('incendiary')){e.burn=2;e.burnDps=Math.max(e.burnDps||0,b.dmg*0.3);}
         if(b.boom)explode(b.x,b.y,b.boom,b.dmg*0.6,false,true);
         if(b.shell&&hasArt('thermite')){G.burns.push({x:b.x,y:b.y,r:20,life:2,max:2,dps:b.dmg*0.5});if(G.burns.length>44)G.burns.shift();}
@@ -3169,7 +3222,7 @@ if(!e.d.stat&&!e.d.boss){e.x+=b.vx*0.012;e.y+=b.vy*0.012;}let bd=b.dmg;if(e.d.ar
 function contact(e,dx,dy,dist,rr){
   const p=G.p,d=e.d;
   if(d.edible>=0&&p.rank>=d.edible&&!d.boss){
-    e.dead=true;p.eaten++;rageUp(d.stat&&d.xp<2?.15:.7);if(e.order)e.order.down=(e.order.down||0)+1;if(e.vet)vetDown(e);if(R3.on&&G.gulp.length<24)G.gulp.push({e,x:e.x,y:e.y,t:0});if(hasArt('plating')&&p.eaten%25===0){p.maxHp+=4;p.hp+=4;addText(p.x,p.y-p.r-12,'+4 max HP','#7be37b');}G.rs.eat[d.base||e.type]=(G.rs.eat[d.base||e.type]||0)+1;gainXp(d.xp);if(hasCap('marta')&&(d.base||e.type)==='grunt')p.hp=Math.min(p.maxHp,p.hp+2);
+    e.dead=true;p.eaten++;rageUp(d.stat&&d.xp<2?.15:.7);if(e.order)e.order.down=(e.order.down||0)+1;if(e.vet)vetDown(e);evDown(e);if(R3.on&&G.gulp.length<24)G.gulp.push({e,x:e.x,y:e.y,t:0});if(hasArt('plating')&&p.eaten%25===0){p.maxHp+=4;p.hp+=4;addText(p.x,p.y-p.r-12,'+4 max HP','#7be37b');}G.rs.eat[d.base||e.type]=(G.rs.eat[d.base||e.type]||0)+1;gainXp(d.xp);if(hasCap('marta')&&(d.base||e.type)==='grunt')p.hp=Math.min(p.maxHp,p.hp+2);
     if(hasArt('furnace'))for(const k of SLOT_KEYS){const m=p.modules[k];if(m)m.ab.t=Math.max(0,m.ab.t-0.2);}
     if(hasArt('dynamo'))p.nitroCd-=0.15;
     if(hasArt('conscript')&&(d.base||e.type)==='grunt'&&Math.random()<0.2){G.allies.push(mkTroop({dmg:6*p.wdm,range:300,mastery:''},rnd(0,TAU),1));trimAllies();}sfx('eat',d.xp>=9?2:1);p.chomp=d.xp>=5?1:0.5;if(d.xp>=9)buzz(12);
@@ -3180,7 +3233,7 @@ function contact(e,dx,dy,dist,rr){
   }
   if(d.bomb){e.dead=true;bombPop(e,1,true);return;}
   const ov=rr-dist,nx=dx/dist,ny=dy/dist;
-  if(d.stat||d.boss){p.x+=nx*ov;p.y+=ny*ov;}else{e.x-=nx*ov;e.y-=ny*ov;}
+  if(d.stat||d.boss){p.x+=nx*ov;p.y+=ny*ov;}else{e.x=clamp(e.x-nx*ov,44,WORLD-44);e.y=clamp(e.y-ny*ov,44,WORLD-44);}
   if(e.hit<=0){
     e.hit=0.4;
     const front=Math.abs(angDiff(p.a,Math.atan2(-dy,-dx)))<0.75;
@@ -3412,6 +3465,12 @@ const HALF=Math.PI/2;
 const MODELS={
   scrap:[{g:'box',s:[9,4,6],p:[-2,2,0],c:'#7d7766'},{g:'box',s:[6,5,7],p:[3,2.5,2],r:[0,.6,0],c:'#5f5a4c'},{g:'box',s:[3,2,3],p:[0,5.5,0],c:C3.gold}],
   hut:[{g:'box',s:[24,16,24],p:[0,8,0],c:C3.cream},{g:'pyr',s:[36,15,36],p:[0,23.5,0],r:[0,Math.PI/4,0],c:C3.roof},{g:'box',s:[1.5,9,6],p:[12.2,4.5,0],c:'#5a3a24'},{g:'box',s:[1,5,5],p:[-12.2,9,-6],c:'#3a4a5a'},{g:'box',s:[5,5,1],p:[6,9,12.2],c:'#3a4a5a'},{g:'box',s:[4,9,4],p:[-6,27,6],c:'#6b4a36'}],
+  trainloco:[{g:'box',s:[56,5,20],p:[0,5,0],c:C3.dark},{g:'cyl',s:[17,36,17],p:[8,16,0],r:[0,0,HALF],c:'#3f5a4a'},{g:'box',s:[17,22,20],p:[-17,18,0],c:'#a8432f'},{g:'box',s:[21,2.6,24],p:[-17,30,0],c:'#2f2b26'},{g:'cyl',s:[7,10,7],p:[19,28,0],c:'#2f2b26'},{g:'cyl',s:[8,6,8],p:[6,26,0],c:'#d9a93a'},{g:'cyl',s:[13,2,13],p:[26.6,16,0],r:[0,0,HALF],c:'#2f2b26'},{g:'pyr',s:[16,14,20],p:[31,6,0],r:[0,0,-HALF],c:'#a8432f'},{g:'cyl',s:[11,22,11],p:[13,5.5,0],r:[HALF,0,0],c:'#2a2622'},{g:'cyl',s:[11,22,11],p:[0,5.5,0],r:[HALF,0,0],c:'#2a2622'},{g:'cyl',s:[11,22,11],p:[-14,5.5,0],r:[HALF,0,0],c:'#2a2622'}],
+  traincar:[{g:'box',s:[50,4,20],p:[0,6,0],c:C3.dark},{g:'box',s:[47,13,20],p:[0,14,0],c:'#6b7a50'},{g:'box',s:[14,10,14],p:[-13,24,0],c:'#c79a52'},{g:'box',s:[12,12,15],p:[2,25,0],c:'#a5835a'},{g:'box',s:[12,8,13],p:[15,23,0],c:'#d9a93a'},{g:'cyl',s:[9,22,9],p:[15,4.5,0],r:[HALF,0,0],c:'#2a2622'},{g:'cyl',s:[9,22,9],p:[-15,4.5,0],r:[HALF,0,0],c:'#2a2622'}],
+  goldtruck:[{g:'box',s:[28,4,16],p:[0,3.4,0],c:C3.dark},{g:'box',s:[17,12,16],p:[-5,11.5,0],c:'#f2b62e'},{g:'box',s:[9,11,14],p:[10,10.5,0],c:'#ffd25a'},{g:'box',s:[1,5,12],p:[14.6,12.6,0],c:'#2a3240'},{g:'cyl',s:[7.4,18,7.4],p:[8,3.7,0],r:[HALF,0,0],c:'#2a2622'},{g:'cyl',s:[7.4,18,7.4],p:[-8,3.7,0],r:[HALF,0,0],c:'#2a2622'}],
+  rally:[{g:'box',s:[50,10,30],p:[0,9,0],c:'#4f6a7a'},{g:'box',s:[54,9,8],p:[0,5,16],c:'#2a2622'},{g:'box',s:[54,9,8],p:[0,5,-16],c:'#2a2622'},{g:'box',s:[24,9,24],p:[-8,18,0],c:'#5f7d8f'},{g:'cyl8',s:[15,7,15],p:[13,17,0],c:'#3d5463'},{g:'box',s:[20,3,3],p:[22,18,0],c:'#2a2622',aim:1},{g:'cyl',s:[2.4,46,2.4],p:[-14,42,0],c:'#3a3128'},{g:'sph',s:[7,7,7],p:[-14,66,0],c:'#8fd0ff',glow:1}],
+  ramdozer:[{g:'box',s:[46,13,28],p:[-3,11,0],c:'#c98a2a'},{g:'box',s:[50,11,9],p:[-2,6,17],c:'#2a2622'},{g:'box',s:[50,11,9],p:[-2,6,-17],c:'#2a2622'},{g:'box',s:[20,13,20],p:[-12,24,0],c:'#d9a040'},{g:'box',s:[1.4,6,15],p:[-1.5,25,0],c:'#2a3240'},{g:'box',s:[6,24,54],p:[28,12,0],r:[0,0,.16],c:'#8d9096'},{g:'box',s:[4,3,54],p:[31,1.6,0],c:'#5a5d62'},{g:'box',s:[22,4,4],p:[16,9,15],c:'#5a5d62'},{g:'box',s:[22,4,4],p:[16,9,-15],c:'#5a5d62'}],
+  firecall:[{g:'box',s:[48,11,28],p:[0,9,0],c:'#4a3a32'},{g:'box',s:[52,10,8],p:[0,5.4,16],c:'#241d18'},{g:'box',s:[52,10,8],p:[0,5.4,-16],c:'#241d18'},{g:'cyl8',s:[30,12,30],p:[-4,20,0],c:'#6b4a3a'},{g:'cyl',s:[22,3,22],p:[-4,27,0],c:'#ff7a2a',glow:1},{g:'cone',s:[6,20,6],p:[12,26,12],r:[-.3,0,.3],c:'#2e2420'},{g:'cone',s:[6,20,6],p:[12,26,-12],r:[.3,0,.3],c:'#2e2420'},{g:'box',s:[8,9,20],p:[22,16,0],c:'#3a2c26'},{g:'box',s:[1.4,3,12],p:[26.4,17,0],c:'#ffb347',glow:1}],
   convoy:[{g:'box',s:[32,4,17],p:[0,3.4,0],c:C3.dark},{g:'box',s:[20,6,17],p:[-5.5,8.4,0],c:'#5d6b4a'},{g:'cyl',s:[17,20,17],p:[-5.5,12.6,0],r:[0,0,HALF],c:'#b9a578'},{g:'box',s:[9,12,15],p:[11,11,0],c:'#6b7a50'},{g:'box',s:[1,5,12],p:[15.7,13,0],c:'#2a3240'},{g:'cyl',s:[7.4,19,7.4],p:[10,3.7,0],r:[HALF,0,0],c:'#2a2622'},{g:'cyl',s:[7.4,19,7.4],p:[-6,3.7,0],r:[HALF,0,0],c:'#2a2622'},{g:'cyl',s:[7.4,19,7.4],p:[-14,3.7,0],r:[HALF,0,0],c:'#2a2622'}],
   fieldgun:[...[0,1,2,3,4,5,6].map(i=>({g:'box',s:[14,7,8],p:[Math.cos(i*TAU/7)*19,3.5,Math.sin(i*TAU/7)*19],r:[0,-i*TAU/7+HALF,0],c:i%2?'#b89f6e':'#a68d5e'})),{g:'cyl',s:[24,4,24],p:[0,2,0],c:'#5a5348'},{g:'box',s:[12,8,10],p:[0,9,0],c:'#5d6b4a',aim:1},{g:'box',s:[3,15,22],p:[7,12,0],c:'#6b7a50',aim:1},{g:'cyl',s:[5,34,5],p:[21,18,0],r:[0,0,HALF-.4],c:'#3d4552',aim:1}],
   truck:[{g:'box',s:[26,4,16],p:[0,3,0],c:C3.dark},{g:'box',s:[16,11,15],p:[-4,10.5,0],c:'#a8956a'},{g:'box',s:[8,10,14],p:[9,10,0],c:'#5d6b4a'},{g:'cyl',s:[7,18,7],p:[8,3.5,0],r:[HALF,0,0],c:'#2a2622'},{g:'cyl',s:[7,18,7],p:[-8,3.5,0],r:[HALF,0,0],c:'#2a2622'},{g:'box',s:[1,5,12],p:[13.1,12,0],c:'#2a3240'}],
@@ -3468,6 +3527,12 @@ const DETAIL=(()=>{const B=(x,y,z,a,b,c,col,o)=>Object.assign({g:'B',p:[x,y,z],s
   const both=(f,...z)=>z.flatMap(v=>[f(v),f(-v)]),hubs=(xs,z,d,c)=>xs.flatMap(x=>[C(x,3.5,z,d,1.2,d,c,X),C(x,3.5,-z,d,1.2,d,c,X)]);
   const D={
   hut:[B(12.9,4.5,2,1,1.2,1.2,C3.gold),B(-13,9,-6,.8,.8,5.6,C3.cream),B(-13,9,-6,.8,5.6,.8,C3.cream),B(6,9,13,.8,5.6,.8,C3.cream),B(6,9,13,5.6,.8,.8,C3.cream),B(6,5.8,13.4,7,1.6,2.4,'#7a5a38'),B(4.4,7.2,13.4,1.6,1.6,1.6,'#d8452b'),B(7.4,7.2,13.4,1.6,1.6,1.6,'#e8ad2c'),B(13.6,.8,0,4,1.6,8,'#8a8172'),B(-6,32,6,5.4,1.4,5.4,'#4a342a'),C(-14.5,3.5,6,5,7,5,'#6b4a30')],
+  trainloco:[C(8,16,0,17.6,2,17.6,'#d9a93a',{r:[0,0,HALF]}),C(-4,16,0,17.6,2,17.6,'#d9a93a',{r:[0,0,HALF]}),B(28,24,0,3,5,5,'#ffe7a0'),...both(z=>B(-17,20,z,9,8,.8,'#2a3240'),10.4),...both(z=>B(0,6.5,z,30,2,1.4,'#b5b0a2'),11.6)],
+  traincar:[...[-22,-8,8,22].map(x=>B(x,14,0,1.6,13.6,21.4,'#4b5530')),B(0,20.8,0,48,1.4,21.4,'#4b5530'),B(-13,24,0,14.6,1.4,14.6,'#6b4a30'),B(2,25,0,1.4,12.6,15.6,'#6b4a30'),B(-27,6,0,6,2.4,3,'#2a2622')],
+  goldtruck:[...hubs([8,-8],9.4,3,'#fff2b0'),B(-5,18,0,18,1.2,17,'#fff2b0'),...both(z=>B(15,7.4,z,1,2.4,2.6,'#fff2b0'),4.6),B(-13.8,12,0,1,6,6,'#8a5a1a')],
+  rally:[B(-8,23,0,16,1.4,16,'#8fb0c0'),...both(z=>B(25.4,11,z,1,3,3,'#ffe7a0'),9),C(-14,30,0,5,3,5,'#8a8172')],
+  ramdozer:[...[-20,-7,7,20].map(z=>B(30.8,13,z,3,22,2.4,'#d8452b')),C(4,24,10,4,14,4,'#3a3128'),B(-12,31.4,0,14,1.6,14,'#8a5a1a'),B(-27,14,0,3,8,20,'#8a5a1a')],
+  firecall:[...both(z=>C(-22,18,z,8,12,8,'#8a3a22'),9),B(6,15.6,0,6,1.6,26,'#8a5a3a')],
   convoy:[...[-13,-8.5,-4,1].map(x=>B(x,20.6,0,1.1,1.2,12,'#8a7850')),...both(z=>B(15.8,8,z,1,2.4,2.6,'#ffe7a0'),5),B(11,17.4,0,7,.9,10,'#4b5530'),B(-16,9,0,1,4,12,'#ff9b3a'),...hubs([10,-6,-14],9.8,3,'#8a8172')],
   fieldgun:[...both(z=>C(-1,6,z,10,2.4,10,'#2f2a22',{aim:1,r:[HALF,0,0]}),7),...both(z=>B(-13,3,z,20,2,2.4,'#4b5530',A),5),C(34.5,23.6,0,7,5,7,'#2f2a22',{aim:1,r:[0,0,HALF-.4]}),B(8.8,16,-6,.8,4,5,'#f1e7cb',A)],
   truck:[...[-10,-5,0].map(x=>B(x-.5,16.2,0,1,1,15.6,'#8a7850')),...both(z=>B(13.4,7,z,1,2,2.4,'#ffe7a0'),4.6),...hubs([8,-8],9.3,3,'#8a8172'),B(9,15.4,0,5,.8,8,'#46523a'),B(-12.6,8,0,1,3,12,'#6b5a3a')],
@@ -3497,7 +3562,7 @@ const DETAIL=(()=>{const B=(x,y,z,a,b,c,col,o)=>Object.assign({g:'B',p:[x,y,z],s
   bunker:[B(20.6,6,0,1,11,8,'#3a3f45'),B(20.8,11,-10,1,2.4,6,'#17150f'),B(20.8,11,10,1,2.4,6,'#17150f'),C(-10,16,8,3,8,3,'#3d4148')]};
   return D;})();
 // track runs of enemy vehicles: length, sideways offset, top height, width. Pads roll along them (fx.pad)
-const TREAD={tank:[31,11,7,6.6],heavy:[53,19,11,11.4],scorpion:[27,10,6,7.6],crawler:[29,10,6,6.6],hauler:[55,19,11,11.4],behemoth:[57,20,12,13.4]};
+const TREAD={rally:[52,16,10,8.4],ramdozer:[48,17,12,9.4],firecall:[50,16,11,8.4],tank:[31,11,7,6.6],heavy:[53,19,11,11.4],scorpion:[27,10,6,7.6],crawler:[29,10,6,6.6],hauler:[55,19,11,11.4],behemoth:[57,20,12,13.4]};
 // bosses are real (and real-ish) heavy vehicles. Tank-like ones go through tankMesh3D with extra parts; the rest are part lists below
 const BGER='#b9a36a',BSOV='#5d6c45',BUK='#8b8a5a',BUS='#6b6a3f',BGRY='#5f6460';
 const BOSS_LOOK={
@@ -3705,7 +3770,7 @@ function initThree(){
     const matS=new T.MeshLambertMaterial({color:0xffffff});matS.onBeforeCompile=sh=>{sh.uniforms.uT=R3.wind.uT;sh.uniforms.uP=R3.wind.uP;sh.vertexShader='uniform float uT;uniform vec3 uP;\n'+sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec3 sjP=instanceMatrix[3].xyz;float sjK=position.y+0.5,sjN=1.0-smoothstep(uP.z,uP.z*2.2,distance(sjP.xz,uP.xy));transformed.x+=sjK*(0.05*sin(uT*1.5+sjP.x*0.012+sjP.z*0.017)+0.02*sin(uT*3.9+sjP.x*0.06)+0.09*sjN*sin(uT*24.0));transformed.z+=sjK*0.035*sin(uT*1.9+sjP.z*0.014);\n#endif');};
     const matG=R3.matG=new T.MeshLambertMaterial({color:0xffffff});R3.dec={patch:mkIM(GEO.disc,matG,320,false),trunk:mkIM(GEO.cylL,matL,700,true),leaf:mkIM(GEO.cone,matS,700,true),leaf2:mkIM(GEO.ico,matS,700,true),flower:mkIM(GEO.ico,matS,420,false),pebble:mkIM(GEO.dode,matL,240,false),
-      rock:mkIM(GEO.dode,matL,260,true),bush:mkIM(GEO.ico,matS,260,true),tuft:mkIM(GEO.cone,matS,460,false),road:mkIM(GEO.disc,matG,1500,false),pond:mkIM(GEO.disc,matL,340,false),rut:mkIM(GEO.box,matG,1500,false),crop:mkIM(GEO.oct,matS,1500,true)};
+      rock:mkIM(GEO.dode,matL,260,true),bush:mkIM(GEO.ico,matS,260,true),tuft:mkIM(GEO.cone,matS,460,false),road:mkIM(GEO.disc,matG,1500,false),pond:mkIM(GEO.disc,matL,340,false),rail:mkIM(GEO.box,matG,300,false),rut:mkIM(GEO.box,matG,1500,false),crop:mkIM(GEO.oct,matS,1500,true)};
     for(const [k,o,f] of [['pond',3,-3],['rut',3,-3]]){R3.dec[k].material=new T.MeshLambertMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:f,depthWrite:false});R3.dec[k].renderOrder=o;}
     R3.dec.road.material=new T.MeshLambertMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false});R3.dec.road.renderOrder=2;
     R3.dec.patch.position.y=0.3;R3.dec.patch.material=new T.MeshLambertMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:-1,depthWrite:false});R3.dec.patch.renderOrder=1;
@@ -3774,12 +3839,13 @@ const WATER={dust:'#74aab8',ridge:'#5f9fb4',farms:'#7fa8a4',iron:'#7c8f78',slag:
 const PROP={fence:{r:12,c:'#a5835a'},pole:{r:7,c:'#7a5a3e'},hay:{r:16,c:'#e0bf62',soft:1},scare:{r:8,c:'#d9b25a'},laundry:{r:20,c:'#f4efe0'},well:{r:14,c:'#a39d8c'},cart:{r:14,c:'#a5835a'},
   pipe:{r:13,c:'#8a867a'},lamp:{r:7,c:'#ffe7a0'},crane:{r:13,c:'#d9a93a'},silo:{r:17,c:'#a8aba4'},heap:{r:17,c:'#8a7a68',soft:1},signal:{r:8,c:'#f1e7cb'},
   spikes:{r:13,c:'#6b4a36'},banner:{r:8,c:'#b8452e'},brazier:{r:10,c:'#ff9a4a'},tent:{r:18,c:'#b08a64',soft:1},hulk:{r:21,c:'#4a4340',soft:1},shard:{r:13,c:'#5a4660'}};
-const wet=(x,z,m)=>!!(R3.ponds&&R3.ponds.some(q=>Math.hypot(x-q.x,z-q.y)<q.r+(m||0)));
+const onRail=(x,z,m)=>{const L=R3.rail;return !!L&&Math.abs(railD(L,x,z))<20+(m||0);};
+const wet=(x,z,m)=>onRail(x,z,m)||!!(R3.ponds&&R3.ponds.some(q=>Math.hypot(x-q.x,z-q.y)<q.r+(m||0)));
 // ponds come first (right after the roads) so trees and rocks can keep out of them
 function setupPonds(md,roads){
   const r=R3.rs=mulberry(md.id.split('').reduce((a,c)=>a*33+c.charCodeAt(0)|0,7)),D=R3.dec,S_=SCENE[md.id]||SCENE.dust,far=(x,z,d)=>!roads.some(L=>L.some(q=>Math.abs(q.x-x)<d&&Math.abs(q.z-z)<d));
   R3.ponds=[];R3.props=[];R3.fields=[];R3.drift=null;R3.driftT=14;const T=R3.T,w=new T.Color(WATER[md.id]||WATER.dust),bank=new T.Color(md.pal.patch2).lerp(new T.Color('#e6d9b0'),.3),deep=w.clone().lerp(new T.Color('#22404a'),.25),c=new T.Color();
-  for(let i=0,n=0;i<400&&n<S_.pond;i++){const x=200+r()*(WORLD-400),z=200+r()*(WORLD-400),R=44+r()*42;if(Math.hypot(x-WORLD/2,z-WORLD/2)<330||!far(x,z,R+44)||R3.ponds.some(q=>Math.hypot(q.x-x,q.y-z)<q.r+R+160))continue;n++;
+  for(let i=0,n=0;i<400&&n<S_.pond;i++){const x=200+r()*(WORLD-400),z=200+r()*(WORLD-400),R=44+r()*42;if(Math.hypot(x-WORLD/2,z-WORLD/2)<330||!far(x,z,R+44)||onRail(x,z,R+30)||R3.ponds.some(q=>Math.hypot(q.x-x,q.y-z)<q.r+R+160))continue;n++;
     const q={x,y:z,r:R,ph:r()*9,L:[]};for(let k=0;k<4;k++){const a=k*1.7+r(),d=k?R*.42:0;q.L.push([x+Math.cos(a)*d,z+Math.sin(a)*d,R*(k?.62+r()*.16:.74),a]);}R3.ponds.push(q);}
   for(const [g,k,col] of [[7,1,bank],[0,1,w],[-3,.68,deep]])for(const q of R3.ponds)for(const [x,z,R,a] of q.L)put(D.pond,x,.35,z,a,(R+g)*k,1,(R+g)*k*.92,col);
   for(const q of R3.ponds){const lily=md.reg===0;for(let k=0;k<(lily?5:0);k++){const a=r()*TAU,d=q.r*(.3+r()*.4);put(D.pond,q.x+Math.cos(a)*d,.5,q.y+Math.sin(a)*d,a,4+r()*2.5,1,4+r()*2,c.set(k%2?'#5f8f4a':'#6f9f55'));}
@@ -3910,6 +3976,8 @@ function setupWorld(md){
   const rdc=col3(pal.road),roads=[];
   for(let k=0;k<8;k++){let x=r()*WORLD,z=r()*WORLD,h=r()*TAU;const w=26+r()*16,L=[];roads.push(L);
     for(let i=0;i<180;i++){h+=(r()-0.5)*0.22;x+=Math.cos(h)*14;z+=Math.sin(h)*14;if(x<0||z<0||x>WORLD||z>WORLD)break;L.push({x,z,h,w});put(D.road,x,0.2,z,0,w/2,1,w/2,rdc);}}
+  {const L=R3.rail=railOf(md);if(L){const n=L.s1-L.s0,mx=L.x0+L.ux*(L.s0+n/2),mz=L.y0+L.uy*(L.s0+n/2),at=(s,o)=>[L.x0+L.ux*s-L.uy*o,L.y0+L.uy*s+L.ux*o];put(D.rail,mx,.25,mz,-L.a,n,.3,38,col3(pal.patch2).clone().lerp(col3('#6b6257'),.55));
+    for(let s=L.s0;s<L.s1;s+=19){const [x,z]=at(s,0);put(D.rail,x,.7,z,-L.a+(r()-.5)*.05,6,1.2,30,col3(r()<.5?'#5b4636':'#6b5341'));}for(const o of [-10,10]){const [x,z]=at(L.s0+n/2,o);put(D.rail,x,1.8,z,-L.a,n,1.8,2.4,col3('#a9a498'));}}}
   setupPonds(md,roads);const dry=(im,x,y,z,...a)=>{if(!wet(x,z,12))put(im,x,y,z,...a);};
   R3.trees=[];R3.treeGrid=new Map();
   const tc=col3(pal.trunk),lc=col3(pal.leaf),lc2=col3(pal.leaf2);
@@ -4536,7 +4604,7 @@ function proj(x,h,y){
   return {x:sx,y:sy,z:R3.pv.z};
 }
 // wheels with spokes on small vehicles: x positions, side offset, radius, height
-const WHEEL={convoy:[[10,-6,-14],10.1,3.6,3.7],truck:[[8,-8],9.6,3.4,3.5],biker:[[8,-8],2.2,3.4,3.5],bomber:[[7,-7],9.2,3.4,3.5],magnetcart:[[9,-9],11.7,3.4,3.5],repaircart:[[9,-9],11.7,3.4,3.5],cinderbike:[[8,-8],4.3,3.2,3.5],scrapwagon:[[8,-8],9.2,3.4,3.5],orecart:[[7,-7],8.8,2.9,3.2],boiler:[[6,-6],8.1,2.6,3.5]};
+const WHEEL={goldtruck:[[8,-8],9.6,3.5,3.7],convoy:[[10,-6,-14],10.1,3.6,3.7],truck:[[8,-8],9.6,3.4,3.5],biker:[[8,-8],2.2,3.4,3.5],bomber:[[7,-7],9.2,3.4,3.5],magnetcart:[[9,-9],11.7,3.4,3.5],repaircart:[[9,-9],11.7,3.4,3.5],cinderbike:[[8,-8],4.3,3.2,3.5],scrapwagon:[[8,-8],9.2,3.4,3.5],orecart:[[7,-7],8.8,2.9,3.2],boiler:[[6,-6],8.1,2.6,3.5]};
 // small cream flags that wave (red ones mean a garrison): x, pole foot, z, pole height, points with the gun turret
 const FLAG={tower:[-16,32,-16,20],bunker:[-16,14,-11,26],stack:[14,22,-14,22],depot:[9,20,-8,16],heavy:[-20,22,0,24],hauler:[-20,23,0,24],behemoth:[-22,39,0,20]};
 // lamps and windows that glow at night: x, height, z, size, color
@@ -4806,6 +4874,15 @@ function drawField(dt,near,fl,tx,tz,vr){
       at(B,0,4,0,13,8,9,'#6b7a50');at(B,0,8.6,0,14,1.6,10,'#4b5530');at(C,9,22,-8,1.6,44,1.6,'#4a3a2a');for(let i=0;i<3;i++)at(B,13+i*5.4,38,-8+Math.sin(t*6-i*1.1)*1.6,5.8,11,1,'#7be37b',0,Math.cos(t*6-i*1.1)*.25);
       for(const m of o.men){const b=Math.abs(Math.sin(t*3+m.a))*1.2,ca=Math.cos(m.a),sa=Math.sin(m.a);put(fx.allyB,m.x,8+b,m.y,-m.a,8.6,9.5,8.6,col3('#b59b6a'));put(fx.allyH,m.x,14.6+b,m.y,0,6.4,6,6.4,col3('#e8c9a0'));put(fx.allyH,m.x,16.6+b,m.y,0,8.6,4.6,8.6,col3('#3e4a30'));put(fx.detB,m.x+ca*6,9.5+b,m.y+sa*6,-m.a,12,1.7,1.7,col3('#4a3a2a'));}}
   }
+  // railway tunnels, the train's smoke and lamp, mini-boss tricks, the golden truck's glitter
+  if(R3.rail){const L=R3.rail;for(const [s,f] of [[L.s0,0],[L.s1,Math.PI]]){const q={x:L.x0+L.ux*s,y:L.y0+L.uy*s};if(!near(q))continue;base(q.x,0,q.y,-L.a+f,0,0,1);at(B,-14,22,0,52,44,62,'#7d7668');at(B,-14,46,0,56,6,68,'#625c50');at(fx.detB,12.4,17,0,1,34,36,'#17130f');at(fx.detB,12.6,37,0,2,5,44,'#a39d8c');for(const z of [-1,1])at(B,14,14,z*24,6,28,9,'#8d8676');at(C,-26,8,38,34,20,30,'#6f7a4a');at(C,-26,8,-38,34,20,30,'#6f7a4a');}}
+  if(G.train)for(const e of G.train.cars)if(!e.dead&&!e.hidden&&near(e)&&!e.ci){const c=Math.cos(e.a),s=Math.sin(e.a);fl(e.x+c*46,8,e.y+s*46,58,'#ffe7a0',.4);if(Math.random()<dt*13)puff(e.x+c*19,e.y+s*19,36,'#e4e0d6',rnd(6,10),1.5);if(Math.random()<dt*9)parts(e.x-s*11,e.y+c*11,1,'#ffcf6a',60,2.5,.25);}
+  for(const e of G.ents)if(e.type==='goldtruck'&&!e.dead&&near(e)){fl(e.x,14,e.y,64+Math.sin(t*6)*8,'#ffd25a',.4);put(fx.edible,e.x,1.3,e.y,0,24,1,24,col3('#ffd25a'));if(Math.random()<dt*9)parts(e.x+rnd(-12,12),e.y+rnd(-12,12),1,Math.random()<.5?'#fff2b0':'#ffd25a',40,3.4,.6);}
+  const mb=G.mini;if(mb&&!mb.dead&&near(mb)){const c=Math.cos(mb.a),s=Math.sin(mb.a);
+    if(mb.type==='rally'){for(let i=0;i<30;i++){const a=i*TAU/30+t*.25;put(fx.detB,mb.x+Math.cos(a)*RALLY_R,1.6,mb.y+Math.sin(a)*RALLY_R,-a,3.4,1,24,col3('#8fd0ff'));}base(mb.x-c*14,0,mb.y-s*14,0,0,0,1);for(let i=0;i<4;i++)at(B,5+i*6,55,Math.sin(t*6-i)*1.8,6.4,15-i,1.2,'#3f8fd0',0,Math.cos(t*6-i)*.25);
+      for(const q of G.ents)if(q.guard>G.t&&!q.dead&&near(q))put(fx.edible,q.x,1.3,q.y,0,q.r+7,1,q.r+7,col3('#8fd0ff'));}
+    if(mb.type==='ramdozer'){if(mb.ch==='aim'){const L=430,k=.5+.5*Math.sin(t*22);for(let i=0;i<7;i++){const d=60+i*58;for(const w of [-1,1])put(fx.beam,mb.x+c*d-s*w*9,2,mb.y+s*d+c*w*9,-mb.a+w*.75,30,1,7,col3(k>.4?'#ff5a3a':'#ffb347'));}}if(mb.stun>0)for(let i=0;i<3;i++){const a=t*4+i*TAU/3;base(mb.x+Math.cos(a)*20,48,mb.y+Math.sin(a)*20,t*5,0,0,1);at(K,0,0,0,7,7,7,'#ffd25a');}}
+    if(mb.type==='firecall'){const k=clamp(1-mb.at/1.1,0,1);fl(mb.x-c*4,30,mb.y-s*4,50+k*90+Math.sin(t*12)*5,'#ff8a2a',.4+k*.5);if(Math.random()<dt*(6+k*30))parts(mb.x,mb.y,1,'#ffb04a',90,4,.5);}}
   // veterans carry a turning marker above and a glow in their own color
   for(const e of G.ents){if(!e.vet||e.dead||e.hidden||!near(e))continue;const V=VETS[e.vet],h=e.r*2.4+20+Math.sin(t*3+e.x)*2.5,bl=e.vet==='volatile'&&Math.sin(t*11)>0?'#ff4a2a':V.col;
     put(fx.edible,e.x,1.3,e.y,0,e.r*1.25+7,1,e.r*1.25+7,col3(bl));base(e.x,h,e.y,t*2.4,0,0,1);at(K,0,4.4,0,11,9,11,bl);at(K,0,-4.4,0,11,9,11,bl,Math.PI);fl(e.x,h,e.y,24,V.col,.35);
@@ -4839,12 +4916,14 @@ function drawOverlay3D(){
     ctx.textAlign='center';ctx.font='700 16px "Barlow Condensed", "Arial Narrow", sans-serif';
     for(const t of G.texts){const s=proj(t.x,30,t.y),big=+t.s>=100,k=(1+Math.max(0,t.life-.62)*3)*(big?1.35:1);ctx.save();ctx.translate(s.x,s.y);ctx.scale(k,k);ctx.globalAlpha=Math.min(1,t.life*2);ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(t.s,0,0);ctx.fillStyle=big?'#ffd25a':t.col;ctx.fillText(t.s,0,0);ctx.restore();}
     ctx.globalAlpha=1;
+    if(G.mini&&!G.mini.dead){const s=proj(G.mini.x,G.mini.r*1.5+30,G.mini.y);ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(G.mini.d.name,s.x,s.y-4);ctx.fillStyle='#ffb347';ctx.fillText(G.mini.d.name,s.x,s.y-4);}
     // arrows
     const arrow=(o,col)=>{const s=proj(o.x,0,o.y);if(s.x>0&&s.x<W&&s.y>0&&s.y<H&&s.z<1)return;
       const a=Math.atan2(s.y-H/2,s.x-W/2);const m=34,top=110;const bx=clamp(s.x,m,W-m),by=clamp(s.y,top,H-m-90);
       ctx.save();ctx.translate(bx,by);ctx.rotate(a);ctx.fillStyle=col;ctx.strokeStyle='#1d1a12';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-10,-11);ctx.lineTo(-5,0);ctx.lineTo(-10,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();};
     if(G.boss)arrow(G.boss,'#e0442a');for(const c of G.crates)arrow(c,'#f4efe4');for(const c of G.chests)arrow(c,'#e8b53a');
     if(G.order)arrow(G.order,ORDERS[G.order.k].col);for(const e of G.ents)if(e.d.helper)arrow(e,e.d.helper==='magnet'?'#3d8ee8':'#2f9e44');
+    if(G.mini)arrow(G.mini,'#ff7a2a');if(G.gold)arrow(G.gold,'#ffd25a');if(G.train){const c=G.train.cars.find(e=>!e.dead&&!e.hidden);if(c)arrow(c,'#5fd3c6');}
     for(const dr of G.drops)arrow(dr,dr.kind==='magnet'?'#3d8ee8':'#2f9e44');
   }
   {const w=G.wx,k=mode==='title'||mode==='garage'?0:wxPow();if(w&&k>0){ctx.fillStyle=w.k==='rain'?'rgba(40,62,96,'+.17*k+')':w.k==='dust'?'rgba(214,176,98,'+.17*k+')':'rgba(88,50,40,'+.17*k+')';ctx.fillRect(0,0,W,H);}}
@@ -4944,7 +5023,7 @@ function frame(now){
 }
 showTitle();
 requestAnimationFrame(frame);
-if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},updateCine,endCine,bossScene,rankScene,loseScene,winScene,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
+if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
 })();
 </script>
 </body>
