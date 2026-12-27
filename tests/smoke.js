@@ -514,6 +514,10 @@ if(IN(6)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=1e9
   for(const ma of ['','a']){P.modules={front:api.mkMod('cannon',1),side:null,back:null,top:null};const m=P.modules[D]=api.mkMod(id,1);if(ma){m.mastery='a';m.lvl=8;}G.stage=1;G.stageT=5;api.setMode('play');const e=api.addEnt('tank',P.x+150,P.y);e.hp=e.max=1e6;e.stun=1e9;
    for(let i=0;i<30;i++){api.update(1/60);api.render();}assert.ok(!G.fit,'fitted '+id);api.useAbility(D);assert.ok(P.casts.length===1,id+' plays');for(let i=0;i<60*24;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;G.stageT=5;api.update(1/60);if(i%3===0)api.render();}
    assert.ok(!P.casts.length&&api.R3.player.top.position.distanceTo(api.R3.player.top0[0])<1e-6&&api.R3.player.top.scale.x===1,id+' ends clean');}}console.log('abilities ok');}
+// --- livelier enemies: roofs come off, crews bail out and are never real enemies, soldiers panic ---
+if(IN(6)){for(const map of ['dust','iron','ash']){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p,F=G.mapDef.fam||{};G.ents.length=0;G.spawnT=1e9;P.modules.front=null;
+  const h=api.addEnt(F.hut||'hut',P.x+120,P.y),t=api.addEnt(F.tank||'tank',P.x+140,P.y+60),g=api.addEnt(F.grunt||'grunt',P.x+P.r+60,P.y);api.hurt(h,h.max*.6);assert.ok(h.rf!==undefined&&!h.dead);api.hurt(t,1e6);assert.ok(G.bail.length>0&&!G.ents.some(e=>e.bail));
+  api.joy.dx=1;api.joy.dy=0;let ran=0;for(let i=0;i<200;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;api.update(1/60);api.render();if(g.pn>0)ran=1;}api.joy.dx=0;assert.ok(ran||g.dead,'soldiers run');assert.ok(!G.bail.length);}console.log('enemies ok');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
