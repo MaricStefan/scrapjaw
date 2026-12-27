@@ -523,6 +523,18 @@ if(IN(6)){for(const [map,k] of [['dust','rain'],['iron','dust'],['ash','ash']]){
   const run=n=>{for(let i=0;i<n;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;G.stageT=5;api.update(1/20);api.render();}};run(3);assert.ok(tu.t>0,'grass bends');run(300);assert.ok(R.res.k===k&&R.res.v>.3,'residue '+R.res.v);
   P.x=Math.min(3000,tu.x+400);G.wx=null;G.wxAt=1e9;run(1300);assert.ok(tu.t===0||Math.hypot(tu.x-P.x,tu.z-P.y)<90);assert.ok(R.res.v<.05,'residue fades');
   if(R.ponds.length){const q=R.ponds[0];P.x=q.x-20;P.y=q.y;P.v=150;api.render();assert.ok(R.inW,'in water');}G.stage=4;G.stageT=80;for(let i=0;i<300;i++)api.render();assert.ok(R.eve>.9);}console.log('ground ok');}
+// --- encounters: the train runs its line and stops, mini-bosses do their trick and pay, the golden truck can be caught ---
+if(IN(6)){const run=(n,f)=>{const G=api.G,P=G.p;for(let i=0;i<n;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;G.stageT=5;G.spawnT=G.helperT=1e9;api.update(1/30);if(i%4===0)api.render();if(f&&f(i))return i;}return n;};
+  for(const id in api.RAIL){api.SAVE.selMap=id;api.startRun();const G=api.G,P=G.p,L=api.railOf(G.mapDef);assert.ok(L.s1-L.s0>2500,'rail '+id);calm();G.ev={st:1};P.modules.front=null;
+    assert.ok(!G.ents.some(e=>e.d.stat&&!e.d.boss&&!e.d.train&&Math.abs((e.x-L.x0)*-L.uy+(e.y-L.y0)*L.ux)<e.r+20),'nothing on the rails '+id);
+    G.stage=2;api.startTrain();const T=G.train;P.x=P.y=300;run(900,()=>!T.cars[0].hidden&&!T.cars[3].hidden);assert.ok(G.train&&!T.cars[3].hidden,'all wagons out');
+    const s0=G.bonusSilver||0;api.hurt(T.cars[0],1e9);assert.ok(!T.on&&G.bonusSilver>s0&&G.rs.trains===1);run(150);assert.equal(T.v,0);const w=T.cars[2];P.x=w.x+30;P.y=w.y;run(5);assert.ok(w.dead,'wagon eaten');
+    for(const e of T.cars)if(!e.dead)api.hurt(e,1e9);run(3);assert.ok(!G.train);
+    api.startTrain();if(G.train){G.p.x=G.p.y=200;run(1800,()=>!G.train);assert.ok(!G.train,'train leaves');}}
+  for(const k of ['rally','ramdozer','firecall']){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};P.modules.front=null;G.ents.length=0;const e=api.startMini(k);P.x=e.x+200;P.y=e.y;if(P.x>4100)P.x=e.x-200;let saw=0;
+    const g=api.addEnt('tank',e.x+40,e.y+40);run(360,()=>{if(k==='rally'&&g.guard>G.t)saw=1;if(k==='ramdozer'&&e.ch==='go')saw=1;if(k==='firecall'&&G.waves.length)saw=1;});assert.ok(saw,k+' trick');assert.ok(!e.dead);const s0=G.bonusSilver||0;api.hurt(e,1e9);if(!e.dead)api.hurt(e,1e9);assert.ok(e.dead&&G.bonusSilver>s0&&G.rs.minis===1);run(5);assert.ok(!G.mini);}
+  {api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};const e=api.startGold();run(20);assert.ok(!e.dead);P.x=e.x+10;P.y=e.y;run(3);assert.ok(e.dead&&G.rs.golds===1);const f=api.startGold();P.x=P.y=100;if(Math.hypot(f.x-100,f.y-100)<900)P.x=P.y=4000;run(1300);assert.ok(!G.gold,'gold leaves');}
+  console.log('encounters ok');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
