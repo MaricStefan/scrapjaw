@@ -89,4 +89,4 @@ ALSO IN SCRAPJAW
 Regenerate everything right before release so it shows the finished game: `py -3 store/make_graphics.py`
 
 ## Release notes (first release, max 500)
-First release of Scrapjaw. Twelve battlefields, twelve historic bosses, nineteen modules, sixteen captains, ten crews and real tanks that evolve after every boss.
+First release of Scrapjaw. Twelve battlefields, sixteen historic bosses, nineteen modules, sixteen captains, ten crews and real tanks that evolve after every boss.
