@@ -26,7 +26,7 @@ global.addEventListener=()=>{};global.performance={now:()=>Date.now()};
 global.requestAnimationFrame=()=>{};global.setTimeout=f=>{f();return 0;};
 let api;let T0=Date.now();
 class FakeAC{constructor(){this.state='running';this.sampleRate=100;this.destination=mkStub();}get currentTime(){return (Date.now()-T0)/1000;}
- createGain(){return mkStub()}createOscillator(){return mkStub()}createBiquadFilter(){return mkStub()}createBufferSource(){return mkStub()}createDynamicsCompressor(){return mkStub()}createConvolver(){return mkStub()}
+ createGain(){return mkStub()}createOscillator(){return mkStub()}createBiquadFilter(){return mkStub()}createBufferSource(){return mkStub()}createDynamicsCompressor(){return mkStub()}createConvolver(){return mkStub()}createWaveShaper(){return mkStub()}
  createBuffer(){return {getChannelData:()=>new Float32Array(200)}}resume(){}}
 let ivs=[];global.setInterval=f=>{ivs.push(f);return ivs.length};global.clearInterval=()=>{};
 const THREE=require('three');class FakeRen{constructor(){this.domElement={style:{},remove(){}};this.shadowMap={};this.calls=0;}setPixelRatio(){}setSize(){}setRenderTarget(){}readRenderTargetPixels(){}render(s,c){this.calls++;s.updateMatrixWorld();c.updateMatrixWorld();}}
@@ -513,7 +513,7 @@ if(IN(6)){for(const [map,st] of [['dust',2],['dust',3],['iron',1],['ash',2]]){ap
 if(IN(6)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=1e9;for(const id in api.AB){if(api.AB[id].none)continue;assert.ok(api.CASTS[id],'animation for '+id);const D={plow:'front',autocannon:'front',water:'front',broadside:'side',flamer:'side',rockets:'side',troops:'side',smoke:'side',turret:'top',tesla:'top',howitzer:'top',missiles:'top'}[id]||'back';
   for(const ma of ['','a']){P.modules={front:api.mkMod('cannon',1),side:null,back:null,top:null};const m=P.modules[D]=api.mkMod(id,1);if(ma){m.mastery='a';m.lvl=8;}G.stage=1;G.stageT=5;api.setMode('play');const e=api.addEnt('tank',P.x+150,P.y);e.hp=e.max=1e6;e.stun=1e9;
    for(let i=0;i<30;i++){api.update(1/60);api.render();}assert.ok(!G.fit,'fitted '+id);api.useAbility(D);assert.ok(P.casts.length===1,id+' plays');for(let i=0;i<60*24;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;G.stageT=5;api.update(1/60);if(i%3===0)api.render();}
-   assert.ok(!P.casts.length&&api.R3.player.top.position.distanceTo(api.R3.player.top0[0])<1e-6&&api.R3.player.top.scale.x===1,id+' ends clean');}}console.log('abilities ok');}
+   assert.ok(!P.casts.length&&api.R3.player.top.position.distanceTo(api.R3.player.top0[0])<1e-6&&Math.abs(api.R3.player.top.scale.x-(api.R3.player.topS||1))<1e-6,id+' ends clean');}}console.log('abilities ok');}
 // --- livelier enemies: roofs come off, crews bail out and are never real enemies, soldiers panic ---
 if(IN(6)){for(const map of ['dust','iron','ash','frost']){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p,F=G.mapDef.fam||{};G.ents.length=0;G.spawnT=1e9;P.modules.front=null;
   const h=api.addEnt(F.hut||'hut',P.x+120,P.y),t=api.addEnt(F.tank||'tank',P.x+140,P.y+60),g=api.addEnt(F.grunt||'grunt',P.x+P.r+60,P.y);api.hurt(h,h.max*.6);assert.ok(h.rf!==undefined&&!h.dead);api.hurt(t,1e6);assert.ok(G.bail.length>0&&!G.ents.some(e=>e.bail));
@@ -545,6 +545,31 @@ if(IN(6)){const want=[null,'aerosan','smk','tsar','obj279'];for(let st=1;st<=4;s
  if(st===4)assert.ok(st_.has('glide')&&st_.has('aim')&&w>0,'Object 279 glides and fires its big shell');
  api.hurt(b,1e7);assert.ok(b.dead,'winter boss dies');api.render();api.R3.on=false;api.render();api.R3.on=true;api.setMode('play');api.endRun('quit');if(api.endCine)api.endCine();}
  console.log('winter bosses ok');}
+// --- solid world: nothing is driven through. Boulders stop the tank until something breaks them, buildings hold, units keep out of both ---
+if(IN(4)){const X=api.solid,big=()=>api.R3.rk.filter(q=>q.big&&!q.dead);const worst={};const note=(k,v)=>worst[k]=Math.max(worst[k]||0,v);
+ for(const md of api.MAPS){api.SAVE.selMap=md.id;api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};assert.ok(big().length>8,'boulders on '+md.id+' '+big().length);
+  for(const e of G.ents)if(e.d.stat&&!e.d.train&&(e.d.base||e.type)!=='scrap')for(const q of big())assert.ok(Math.hypot(q.x-e.x,q.z-e.y)>q.R+e.r*.9,'boulder in a '+e.type+' on '+md.id+' '+[q.x-e.x,q.z-e.y,q.R,e.r,e.x,e.y]);
+  let bad=0,inB=0,n=0;for(let i=0;i<60*40;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;P.rank=0;P.nitro=0;G.stageT=Math.min(G.stageT,40);
+   if(i%240===0){const q=big().sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.y)-Math.hypot(b.x-P.x,b.z-P.y))[1+(i/240)%3|0];const d=Math.atan2(q.z-P.y,q.x-P.x);api.joy.dx=Math.cos(d);api.joy.dy=Math.sin(d);}
+   api.update(1/60);if(i%4)continue;
+   for(const q of X.solCell(P.x,P.y)||[]){if(X.solGone(q)||q.k==='tree'||q.k==='prop')continue;const h=X.hullHit(P,q.x,q.z,q.R*.9);if(h){const v=Math.hypot(h[0],h[1]);if(v>6)bad++;note(q.k,v);}}
+   for(const e of G.ents){if(e.dead||e.hidden||e.d.part||e.d.train)continue;if(e.d.stat&&!e.d.boss&&(e.d.base||e.type)!=='scrap'){const h=X.hullHit(P,e.x,e.y,e.r*.9);if(h){const v=Math.hypot(h[0],h[1]);note('house',v);if(v>8)bad++;}}
+    else if(!e.d.stat&&!e.d.neutral&&Math.hypot(e.x-P.x,e.y-P.y)<500){n++;for(const o of G.ents)if(o.d.stat&&!o.dead&&!o.d.part&&(o.d.base||o.type)!=='scrap'&&Math.hypot(o.x-e.x,o.y-e.y)<o.r*.6)inB++;}}}
+  assert.ok(bad<4,'the tank stays out of solid things on '+md.id+' '+bad);assert.ok(inB<=n*.01,'units stay out of buildings on '+md.id+' '+inB+'/'+n);api.joy.dx=api.joy.dy=0;api.render();api.endRun('quit');}
+ api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p,put=q=>{G.ents.length=0;P.rank=0;P.nitro=0;P.pin=0;P.a=0;P.v=120;P.x=q.x-q.R-P.r*1.1;P.y=q.z;P.hp=P.maxHp;},go=(q,n)=>{for(let i=0;i<n&&!q.dead;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}G.stageT=5;G.spawnT=1e9;api.joy.dx=1;api.joy.dy=0;api.update(1/60);}};calm();
+ const B=big().filter(q=>q.x>500&&q.x<3700);let q=B[0];put(q);go(q,30);assert.ok(!q.dead&&P.x<q.x,'a boulder stops the tank');go(q,400);assert.ok(q.dead||P.x>q.x,'nobody stays stuck on it');
+ q=B[1];put(q);P.nitro=2;go(q,60);assert.ok(q.dead,'Boost breaks it');q=B[2];put(q);P.rank=2;go(q,60);assert.ok(q.dead,'a big tank breaks it');q=B[3];X.blastScenery(q.x,q.z,90);assert.ok(q.dead,'a blast breaks it');
+ const s=api.R3.rk.find(q=>!q.big&&!q.dead&&q.i>=0&&q.x>500&&q.x<3700);put(s);go(s,60);assert.ok(s.dead,'small rocks are crushed');api.joy.dx=0;api.render();
+ console.log('solid ok',JSON.stringify(worst));}
+// --- audio: every sound is clean, every effect and every bar of every track plays something that exists ---
+if(IN(4)){const A=api.audio;for(const k in A.LAB)for(const o of A.labMake(k)){let p=0,e=0;for(const x of o){assert.ok(isFinite(x),k+' is finite');p=Math.max(p,Math.abs(x));e+=x*x;}assert.ok(p>.05&&p<=1.01&&Math.sqrt(e/o.length)>.003,k+' level '+p);}
+ let n=0;const ac={currentTime:0,sampleRate:32000,state:'running',createBuffer:()=>({getChannelData:()=>({set(){}})}),createGain:()=>node(),createBufferSource:()=>{n++;return node();},createBiquadFilter:()=>node(),createStereoPanner:()=>node(),createWaveShaper:()=>node(),createDynamicsCompressor:()=>node(),createConvolver:()=>node(),destination:{}};
+ const par=()=>({value:0,setValueAtTime(v){assert.ok(isFinite(v)&&v>=0,'gain '+v);},linearRampToValueAtTime(v,t){assert.ok(isFinite(v)&&isFinite(t));},setTargetAtTime(){},cancelScheduledValues(){}});
+ const node=()=>({gain:par(),playbackRate:par(),frequency:par(),pan:par(),threshold:par(),ratio:par(),attack:par(),release:par(),connect(){},start(t){assert.ok(isFinite(t));this.on=1;},stop(){assert.ok(this.on,'started before it stops');}});
+ const old=A.AU.ctx;ac.createBuffer=(c,l)=>({getChannelData:()=>new Float32Array(l)});A.audioBuild(ac);
+ for(const k in A.SFX)for(const z of [.6,1,2]){const b=n;A.SFX[k](1,z);assert.ok(n>b,'effect '+k);}
+ for(const k in A.TRACKS){const T=A.TRACKS[k],sp=60/T.bpm/4;let most=0;for(const I of [0,1])for(let i=0;i<512;i++){const b=n;T.step(i>>4,i%16,i*sp,sp,A.AU.mus,I);most=Math.max(most,n-b);}assert.ok(most>2&&most<34,k+' plays '+most+' at once');}
+ const names=new Set(Object.keys(A.SFX));for(const m of html.matchAll(/sfx\('([a-zA-Z]+)'/g))assert.ok(names.has(m[1]),'sound '+m[1]+' exists');A.audioBuild(old);console.log('audio ok',Object.keys(A.LAB).length,'sounds');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
