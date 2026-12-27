@@ -518,6 +518,11 @@ if(IN(6)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=1e9
 if(IN(6)){for(const map of ['dust','iron','ash']){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p,F=G.mapDef.fam||{};G.ents.length=0;G.spawnT=1e9;P.modules.front=null;
   const h=api.addEnt(F.hut||'hut',P.x+120,P.y),t=api.addEnt(F.tank||'tank',P.x+140,P.y+60),g=api.addEnt(F.grunt||'grunt',P.x+P.r+60,P.y);api.hurt(h,h.max*.6);assert.ok(h.rf!==undefined&&!h.dead);api.hurt(t,1e6);assert.ok(G.bail.length>0&&!G.ents.some(e=>e.bail));
   api.joy.dx=1;api.joy.dy=0;let ran=0;for(let i=0;i<200;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;api.update(1/60);api.render();if(g.pn>0)ran=1;}api.joy.dx=0;assert.ok(ran||g.dead,'soldiers run');assert.ok(!G.bail.length);}console.log('enemies ok');}
+// --- the ground remembers: bent grass stands up again, weather residue comes and goes, light turns to evening ---
+if(IN(6)){for(const [map,k] of [['dust','rain'],['iron','dust'],['ash','ash']]){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p,R=api.R3;G.spawnT=1e9;G.orderQ=[];const tu=R.tufts[0];P.x=tu.x;P.y=tu.z;G.wx={k,t:0,T:30};
+  const run=n=>{for(let i=0;i<n;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;G.stageT=5;api.update(1/20);api.render();}};run(3);assert.ok(tu.t>0,'grass bends');run(300);assert.ok(R.res.k===k&&R.res.v>.3,'residue '+R.res.v);
+  P.x=Math.min(3000,tu.x+400);G.wx=null;G.wxAt=1e9;run(1300);assert.ok(tu.t===0||Math.hypot(tu.x-P.x,tu.z-P.y)<90);assert.ok(R.res.v<.05,'residue fades');
+  if(R.ponds.length){const q=R.ponds[0];P.x=q.x-20;P.y=q.y;P.v=150;api.render();assert.ok(R.inW,'in water');}G.stage=4;G.stageT=80;for(let i=0;i<300;i++)api.render();assert.ok(R.eve>.9);}console.log('ground ok');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
