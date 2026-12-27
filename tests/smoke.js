@@ -535,6 +535,8 @@ if(IN(6)){const run=(n,f)=>{const G=api.G,P=G.p;for(let i=0;i<n;i++){if(api.mode
     const g=api.addEnt('tank',e.x+40,e.y+40);run(360,()=>{if(k==='rally'&&g.guard>G.t)saw=1;if(k==='ramdozer'&&e.ch==='go')saw=1;if(k==='firecall'&&G.waves.length)saw=1;});assert.ok(saw,k+' trick');assert.ok(!e.dead);const s0=G.bonusSilver||0;api.hurt(e,1e9);if(!e.dead)api.hurt(e,1e9);assert.ok(e.dead&&G.bonusSilver>s0&&G.rs.minis===1);run(5);assert.ok(!G.mini);}
   {api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};const e=api.startGold();run(20);assert.ok(!e.dead);P.x=e.x+10;P.y=e.y;run(3);assert.ok(e.dead&&G.rs.golds===1);const f=api.startGold();P.x=P.y=100;if(Math.hypot(f.x-100,f.y-100)<900)P.x=P.y=4000;run(1300);assert.ok(!G.gold,'gold leaves');}
   console.log('encounters ok');}
+// --- newly opened plots light up once on the map ---
+if(IN(6)){api.setSave({silver:50,maps:['dust'],cleared:{}});const S=api.SAVE;assert.deepStrictEqual(S.seen,['dust']);S.maps.push('iron');api.openMap();assert.ok(S.seen.includes('iron'));for(let i=0;i<300;i++){api.updateMap(1/40);if(i%5===0)api.render();}api.openMap();for(let i=0;i<20;i++)api.updateMap(1/40);api.render();console.log('fresh plots ok');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
