@@ -61,7 +61,7 @@ ALSO IN SCRAPJAW
 • Plays fully offline, no wifi needed
 • No ads, no accounts, no data collected
 • Short runs that fit a coffee break
-• Made for phones in landscape, with haptics and a synthesized soundtrack
+• Made for phones in landscape, with haptics and an orchestral soundtrack
 
 ## Category and tags
 - App or game: Game

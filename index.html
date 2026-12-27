@@ -1925,6 +1925,7 @@ function audioBuild(ac){
   AU.sfx=ac.createGain();AU.sfx.gain.value=0.95;AU.sfx.connect(eq([['highpass',42,0],['lowshelf',150,-5],['peaking',1500,4]],master));
   AU.duck=ac.createGain();AU.duck.gain.value=1;AU.duck.connect(eq([['highpass',46,0],['lowshelf',190,-7],['highshelf',1300,5]],master)); // big blasts push the music down for a moment
   AU.mus=ac.createGain();AU.mus.gain.value=0;AU.mus.connect(AU.duck);
+  AU.duck2=ac.createGain();AU.duck2.connect(master);AU.rec=ac.createGain();AU.rec.gain.value=0;AU.rec.connect(AU.duck2); // recorded music: already mixed, so no EQ
   AU.amb=ac.createGain();AU.amb.gain.value=0;AU.amb.connect(master); // engine, tracks and weather
   // a wide outdoor room: a few early echoes, then a tail that darkens as it fades
   const rl=Math.floor(ac.sampleRate*2.2),ir=ac.createBuffer(2,rl,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<d.length;i++){const u=i/d.length;y+=((Math.random()*2-1)-y)*(.75-.62*u);d[i]=y*Math.pow(1-u,3.4);}
@@ -2053,7 +2054,7 @@ const SFX={
   pop:t=>S1('pop',t,.5,1,.08),
   eat:(t,k)=>k>1?S1('eatBig',t,.75,1,.12):S1('eat',t,.42,1.1,.05),
   pick:(t,k)=>hit('coin',t,{v:.34,r:Math.pow(1.045,Math.min(k,14)),wet:.1}),
-  boom:(t,k)=>{const n=k<.75?'boomS':k<1.5?'boomM':'boomL';S1(n,t,Math.min(1,.55+k*.25),1.08-Math.min(.16,k*.05),.35);if(k>=.9&&AU.duck){const g=AU.duck.gain;g.cancelScheduledValues(t);g.setTargetAtTime(k>1.5?.4:.62,t,.02);g.setTargetAtTime(1,t+.16+k*.12,.35);}},
+  boom:(t,k)=>{const n=k<.75?'boomS':k<1.5?'boomM':'boomL';S1(n,t,Math.min(1,.55+k*.25),1.08-Math.min(.16,k*.05),.35);if(k>=.9&&AU.duck)for(const D of [AU.duck,AU.duck2]){const g=D.gain;g.cancelScheduledValues(t);g.setTargetAtTime(k>1.5?.4:.62,t,.02);g.setTargetAtTime(1,t+.16+k*.12,.35);}},
   crush:(t,k)=>S1('crush',t,Math.min(.95,.35*k+.15),k<1?1.35:1.05-k*.08,.14),
   rustle:t=>S1('rustle',t,.42,1,.05),wood:t=>S1('wood',t,.55,1,.12),tree:t=>S1('tree',t,.55,1,.16),clank:t=>S1('clank',t,.6,1,.22),
   splash:t=>S1('splash',t,.5,1,.12),ice:t=>S1('ice',t,.42,1,.2),
@@ -2182,6 +2183,21 @@ const TRACKS={
     if(b%8===0&&s===0)hit('~imp0',t,{v:.5,dest:D,wet:.35});}},
 };
 TRACKS.boss2=Object.assign({},TRACKS.boss,{bpm:148,up:2});
+// recorded tracks (made with Stable Audio, see tools/): file, loop from b back to a with a crossfade of x seconds, v = level. A track without a file,
+// or one that hasn't arrived yet, is played by the synthesized TRACKS above, so there is always music
+const FILES={battle:{f:'battle-1',a:20.7122,b:81.7897,x:.15,v:.7},boss:{f:'boss-1',a:8.3592,b:63.2165,x:.12,v:.7},menu:{f:'menu-1',a:2.6,b:92.3,x:2.5,v:.75}};
+FILES.boss2=Object.assign({},FILES.boss,{r:1.05}); // the last boss: the same track, a little faster and higher
+const REC={buf:{},busy:{},cur:null,use:0};
+function recLoad(k){const F=FILES[k],ac=AU.ctx;if(!F||REC.buf[F.f]||REC.busy[F.f]||typeof fetch!=='function'||!/^http/.test((window.location||{}).protocol))return;REC.busy[F.f]=1;
+  fetch('./music/'+F.f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(d=>new Promise((y,n)=>{const q=ac.decodeAudioData(d,y,n);if(q&&q.catch)q.catch(n);})).then(b=>{
+    const sr=b.sampleRate,A=Math.round(F.a*sr),B=Math.round(F.b*sr),X=Math.min(A,Math.round(F.x*sr));if(B>b.length)throw 0;
+    for(let c=0;c<b.numberOfChannels;c++){const D=b.getChannelData(c);for(let i=0;i<X;i++){const u=i/X;D[B-X+i]=D[B-X+i]*Math.cos(u*HALF)+D[A-X+i]*Math.sin(u*HALF);}} // the end already turns into the place it jumps back to
+    REC.buf[F.f]={b,t:REC.use++};const L=Object.keys(REC.buf).filter(n=>!REC.cur||n!==REC.cur.f).sort((p,q)=>REC.buf[p].t-REC.buf[q].t);while(L.length>1&&Object.keys(REC.buf).length>2)delete REC.buf[L.shift()]; // decoded music is big: keep two
+  }).catch(()=>{}).then(()=>{setTimeout(()=>{REC.busy[F.f]=0;},REC.buf[F.f]?0:20000);});}
+function recStop(sec){const c=REC.cur;if(!c)return;REC.cur=null;const t=AU.ctx.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,sec/3);try{c.s.stop(t+sec*1.6);}catch(e){}}
+// start, change or keep the recorded track; true while one is playing
+function recPlay(k,t){const F=FILES[k],q=F&&REC.buf[F.f];if(REC.cur&&REC.cur.k===k)return true;if(!q){if(F)recLoad(k);recStop(.6);return false;}
+  recStop(.5);q.t=REC.use++;const ac=AU.ctx,s=ac.createBufferSource(),g=ac.createGain();s.buffer=q.b;s.loop=true;s.loopStart=F.a;s.loopEnd=F.b;s.playbackRate.value=F.r||1;g.gain.value=0;g.gain.setTargetAtTime(F.v,t,.06);s.connect(g);g.connect(AU.rec);s.start(t);REC.cur={k,f:F.f,s,g};return true;}
 const MUS={step:0,next:0,timer:null,track:'menu',want:'menu',int:0};
 let musOn=false;
 function musWanted(){if(mode==='play'||mode==='level'||mode==='boss'||mode==='pause')return G&&G.overtime?'overtime':G&&G.boss?(G.stage>=4?'boss2':'boss'):'battle'+(G&&G.mapDef.reg||'');return 'menu';}
@@ -2190,16 +2206,20 @@ function danger(){if(!G||mode!=='play')return .15;let n=0;const p=G.p;for(const 
 function musTick(){
   if(!AU.ctx)return;let tr=TRACKS[MUS.track];
   while(MUS.next<AU.ctx.currentTime+0.16){
-    if(MUS.step%16===0){MUS.int+=(danger()-MUS.int)*.5;if(MUS.want!==MUS.track){MUS.track=MUS.want;tr=TRACKS[MUS.track];MUS.step=0;try{hit('~crs0',MUS.next,{v:.4,dest:AU.mus,wet:.3});}catch(e){}AU.mus.gain.setTargetAtTime(tr.vol,MUS.next,0.2);}}
-    const sp=60/tr.bpm/4;try{tr.step(MUS.step>>4,MUS.step%16,MUS.next,sp,AU.mus,MUS.int);}catch(e){}MUS.next+=sp;MUS.step=(MUS.step+1)%512;}
+    if(MUS.step%16===0){MUS.int+=(danger()-MUS.int)*.5;if(MUS.want!==MUS.track){MUS.track=MUS.want;tr=TRACKS[MUS.track];MUS.step=0;try{hit('~crs0',MUS.next,{v:.4,dest:AU.mus,wet:.3});}catch(e){}MUS.rec=recPlay(MUS.track,MUS.next);AU.mus.gain.setTargetAtTime(tr.vol,MUS.next,0.2);}}
+    if(MUS.step%16===0&&!MUS.rec&&FILES[MUS.track])MUS.rec=recPlay(MUS.track,MUS.next);
+    const sp=60/tr.bpm/4;if(!MUS.rec)try{tr.step(MUS.step>>4,MUS.step%16,MUS.next,sp,AU.mus,MUS.int);}catch(e){}MUS.next+=sp;MUS.step=(MUS.step+1)%512;}
 }
 function musSync(){
   if(!AU.ctx)return;soundScape();
   MUS.want=musWanted();
   const want=SAVE.settings.music&&AU.ctx.state==='running'&&mode!=='over';
-  if(want&&!musOn){musOn=true;MUS.track=MUS.want;MUS.step=0;MUS.next=AU.ctx.currentTime+0.06;AU.mus.gain.setTargetAtTime(TRACKS[MUS.track].vol,AU.ctx.currentTime,0.4);MUS.timer=setInterval(musTick,25);}
-  else if(!want&&musOn){musOn=false;clearInterval(MUS.timer);AU.mus.gain.setTargetAtTime(0,AU.ctx.currentTime,0.12);}
-  if(musOn){if(MUS.next<AU.ctx.currentTime-.5)MUS.next=AU.ctx.currentTime+.05;const duck=mode==='pause'?.35:mode==='level'?.7:1,tv=TRACKS[MUS.track].vol*duck;if(Math.abs((MUS.vol||0)-tv)>.001){MUS.vol=tv;AU.mus.gain.setTargetAtTime(tv,AU.ctx.currentTime,0.25);}}
+  if(want&&!musOn){musOn=true;MUS.track=MUS.want;MUS.rec=recPlay(MUS.track,AU.ctx.currentTime+.06);MUS.step=0;MUS.next=AU.ctx.currentTime+0.06;AU.mus.gain.setTargetAtTime(TRACKS[MUS.track].vol,AU.ctx.currentTime,0.4);MUS.timer=setInterval(musTick,25);}
+  else if(!want&&musOn){musOn=false;clearInterval(MUS.timer);recStop(.4);MUS.rec=false;AU.mus.gain.setTargetAtTime(0,AU.ctx.currentTime,0.12);}
+  if(musOn){if(MUS.next<AU.ctx.currentTime-.5)MUS.next=AU.ctx.currentTime+.05;const duck=mode==='pause'?.35:mode==='level'?.7:1,tv=TRACKS[MUS.track].vol*duck,rv=duck*(MUS.track==='menu'?1:.78+.22*MUS.int);
+    if(Math.abs((MUS.rv||0)-rv)>.01){MUS.rv=rv;AU.rec.gain.setTargetAtTime(rv,AU.ctx.currentTime,.5);}
+    if(mode==='play'&&G&&!G.boss&&(G.stageT>BOSS_AT-30||MUS.rec))recLoad(G.stage>=4?'boss2':'boss'); // have the boss track ready in time
+    if(Math.abs((MUS.vol||0)-tv)>.001){MUS.vol=tv;AU.mus.gain.setTargetAtTime(tv,AU.ctx.currentTime,0.25);}}
 }
 function renderToggles(el){
   el.innerHTML='';
@@ -5451,7 +5471,7 @@ function frame(now){
 }
 showTitle();
 requestAnimationFrame(frame);
-if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
+if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,FILES,REC,recLoad,recPlay,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
 })();
 </script>
 </body>

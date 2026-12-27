@@ -569,7 +569,7 @@ if(IN(4)){const A=api.audio;for(const k in A.LAB)for(const o of A.labMake(k)){le
  const old=A.AU.ctx;ac.createBuffer=(c,l)=>({getChannelData:()=>new Float32Array(l)});A.audioBuild(ac);
  for(const k in A.SFX)for(const z of [.6,1,2]){const b=n;A.SFX[k](1,z);assert.ok(n>b,'effect '+k);}
  for(const k in A.TRACKS){const T=A.TRACKS[k],sp=60/T.bpm/4;let most=0;for(const I of [0,1])for(let i=0;i<512;i++){const b=n;T.step(i>>4,i%16,i*sp,sp,A.AU.mus,I);most=Math.max(most,n-b);}assert.ok(most>2&&most<34,k+' plays '+most+' at once');}
- const names=new Set(Object.keys(A.SFX));for(const m of html.matchAll(/sfx\('([a-zA-Z]+)'/g))assert.ok(names.has(m[1]),'sound '+m[1]+' exists');A.audioBuild(old);console.log('audio ok',Object.keys(A.LAB).length,'sounds');}
+ const names=new Set(Object.keys(A.SFX));for(const m of html.matchAll(/sfx\('([a-zA-Z]+)'/g))assert.ok(names.has(m[1]),'sound '+m[1]+' exists');A.audioBuild(old);for(const k in A.FILES){const F=A.FILES[k],z=fs.statSync(require('path').join(__dirname,'..','music',F.f+'.mp3')).size/16000;assert.ok(A.TRACKS[k]&&F.a>=F.x&&F.b-F.a>30&&F.b<z,'music file '+k+' loops inside its '+z+' s');}console.log('audio ok',Object.keys(A.LAB).length,'sounds');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();

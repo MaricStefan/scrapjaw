@@ -39,11 +39,15 @@ async def main():
         check(not ie,'installable (Chrome criteria)'+('' if not ie else ': '+str(ie)))
         check(await pg.evaluate("!!document.querySelector('link[rel=apple-touch-icon]')"),'apple-touch-icon generated')
         await pg.screenshot(path=str(ROOT/'shots/pwa_online.png'))
+        # recorded music plays, and is kept for offline use
+        MUS="""async()=>{const A=__api.audio;for(let i=0;i<80&&!(A.REC.cur&&A.AU.rec.gain.value>.3);i++)await new Promise(r=>setTimeout(r,100));if(!A.REC.cur)return 'nothing playing';const n=A.AU.ctx.createAnalyser();n.fftSize=16384;A.AU.rec.connect(n);await new Promise(r=>setTimeout(r,700));const d=new Float32Array(16384);n.getFloatTimeDomainData(d);return A.REC.cur.f+' '+(Math.sqrt(d.reduce((s,x)=>s+x*x,0)/d.length)>.005?'heard':'silent');}"""
+        await pg.mouse.click(4,300);mu=await pg.evaluate(MUS);check(mu=='menu-1 heard','recorded music plays: '+mu)
         # offline: the whole game must still boot, three.js included
         await ctx.set_offline(True)
         await pg.reload();await pg.wait_for_timeout(1500)
         st=await pg.evaluate("({three:!!window.THREE,api:!!window.__api,r3:!!(window.__api&&__api.R3.on),mode:window.__api&&__api.mode})")
         check(st['three'] and st['api'] and st['r3'],'boots offline with 3D: '+str(st))
+        await pg.mouse.click(4,300);mu=await pg.evaluate(MUS);check(mu=='menu-1 heard','recorded music plays offline: '+mu)
         await pg.click('#startBtn');await pg.wait_for_timeout(300);await pg.click('#mapGo');await pg.click('#rollBtn');await pg.wait_for_timeout(300)
         check(await pg.evaluate("__api.mode")=='play','run starts offline')
         await pg.screenshot(path=str(ROOT/'shots/pwa_offline.png'))
