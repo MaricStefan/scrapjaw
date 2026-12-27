@@ -537,6 +537,14 @@ if(IN(6)){const run=(n,f)=>{const G=api.G,P=G.p;for(let i=0;i<n;i++){if(api.mode
   console.log('encounters ok');}
 // --- newly opened plots light up once on the map ---
 if(IN(6)){api.setSave({silver:50,maps:['dust'],cleared:{}});const S=api.SAVE;assert.deepStrictEqual(S.seen,['dust']);S.maps.push('iron');api.openMap();assert.ok(S.seen.includes('iron'));for(let i=0;i<300;i++){api.updateMap(1/40);if(i%5===0)api.render();}api.openMap();for(let i=0;i<20;i++)api.updateMap(1/40);api.render();console.log('fresh plots ok');}
+if(IN(6)){const want=[null,'aerosan','smk','tsar','obj279'];for(let st=1;st<=4;st++){api.SAVE.selMap='frost';api.startRun();const G=api.G,P=G.p;P.modules.front=null;P.xpNext=1e9;G.ents=[];G.stage=st;G.stageT=74.99;G.spawnT=G.helperT=G.neutT=G.chestT=1e9;let shots=0,cl=0,st_=new Set(),w=0,far=0;
+ for(let i=0;i<60*40;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}if(G.cine)api.endCine();api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);api.update(1/60);P.hp=P.maxHp;const b=G.boss;if(!b)continue;if(i===1500)b.hp=b.max*.45;if(i%40===0)api.render();shots=Math.max(shots,G.eb.length+G.strikes.length);cl=Math.max(cl,G.clouds.length);w=Math.max(w,G.waves.length);st_.add(b.st||'');assert.ok(isFinite(b.x+b.y+b.a)&&b.x>=40&&b.y>=40&&b.x<=4160&&b.y<=4160,want[st]+' stays on the map');}
+ const b=G.boss;assert.strictEqual(b&&b.type,want[st],'winter boss of stage '+st);assert.ok(shots>2,want[st]+' shoots');
+ if(st===1)assert.ok(cl>3,'the propeller throws up snow');if(st===2)assert.ok(b.tu2!==undefined&&b.tu!==undefined,'two turrets aim on their own');
+ if(st===3){assert.ok(st_.has('roll')&&st_.has('stuck'),'Tsar Tank charges, then bogs down');b.shield=0;b.weak=G.t+9;let h=b.hp;api.hurt(b,100);const a=h-b.hp;b.weak=0;h=b.hp;api.hurt(b,100);assert.ok(Math.abs(a-(h-b.hp)*1.5)<.01,'stuck means extra damage');}
+ if(st===4)assert.ok(st_.has('glide')&&st_.has('aim')&&w>0,'Object 279 glides and fires its big shell');
+ api.hurt(b,1e7);assert.ok(b.dead,'winter boss dies');api.render();api.R3.on=false;api.render();api.R3.on=true;api.setMode('play');api.endRun('quit');if(api.endCine)api.endCine();}
+ console.log('winter bosses ok');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
