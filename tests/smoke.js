@@ -509,6 +509,11 @@ if(IN(6)){for(const map of ['dust','iron','ash'])for(let st=1;st<=4;st++){api.SA
 // --- the fence holds: enemies and bosses that back away stay inside the map ---
 if(IN(6)){for(const [map,st] of [['dust',2],['dust',3],['iron',1],['ash',2]]){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p;G.stage=st;G.stageT=74.99;P.x=60;P.y=60;G.spawnT=1e9;for(const k of ['grunt','tank','bomber','heavy'])api.addEnt(k,90,200);
   for(let i=0;i<60*25;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.x=60+Math.sin(i/200)*30;P.y=60;P.hp=P.maxHp;api.update(1/60);for(const e of G.ents)if(!e.d.neutral&&!e.hidden&&!e.dead)assert.ok(e.x>=40&&e.y>=40&&e.x<=4160&&e.y<=4160,e.type+' left the map');}}console.log('fence ok');}
+// --- working modules: each ability has a pose that leaves the tank as it was; new modules are fitted ---
+if(IN(6)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=1e9;for(const id in api.AB){if(api.AB[id].none)continue;assert.ok(api.CASTS[id],'animation for '+id);const D={plow:'front',autocannon:'front',water:'front',broadside:'side',flamer:'side',rockets:'side',troops:'side',smoke:'side',turret:'top',tesla:'top',howitzer:'top',missiles:'top'}[id]||'back';
+  for(const ma of ['','a']){P.modules={front:api.mkMod('cannon',1),side:null,back:null,top:null};const m=P.modules[D]=api.mkMod(id,1);if(ma){m.mastery='a';m.lvl=8;}G.stage=1;G.stageT=5;api.setMode('play');const e=api.addEnt('tank',P.x+150,P.y);e.hp=e.max=1e6;e.stun=1e9;
+   for(let i=0;i<30;i++){api.update(1/60);api.render();}assert.ok(!G.fit,'fitted '+id);api.useAbility(D);assert.ok(P.casts.length===1,id+' plays');for(let i=0;i<60*24;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;G.stageT=5;api.update(1/60);if(i%3===0)api.render();}
+   assert.ok(!P.casts.length&&api.R3.player.top.position.distanceTo(api.R3.player.top0[0])<1e-6&&api.R3.player.top.scale.x===1,id+' ends clean');}}console.log('abilities ok');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();
