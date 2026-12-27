@@ -506,6 +506,9 @@ if(IN(6)){for(const map of ['dust','iron','ash'])for(let st=1;st<=4;st++){api.SA
  const G=api.G,P=G.p,sv=JSON.stringify(api.SAVE);P.rank=2;P.tier=2;P.tline='a';api.rankScene('x');assert.ok(G.cine);for(let i=0;i<200&&G.cine;i++){api.updateCine(1/60);if(i%6===0)api.render();}assert.ok(!G.cine&&api.R3.player.tg.position.y===0);
  for(const f of ['winScene','loseScene']){let d=0;api.setMode('over');api[f](()=>d++);for(let i=0;i<240&&G.cine;i++){api.updateCine(1/60);if(i%6===0)api.render();}assert.strictEqual(d,1,f+' ends once');api.setMode('play');}
  assert.strictEqual(JSON.stringify(api.SAVE),sv);api.render();assert.ok(!api.R3.player.dead,'the burnt tank is rebuilt');console.log('big moments ok');}
+// --- the fence holds: enemies and bosses that back away stay inside the map ---
+if(IN(6)){for(const [map,st] of [['dust',2],['dust',3],['iron',1],['ash',2]]){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p;G.stage=st;G.stageT=74.99;P.x=60;P.y=60;G.spawnT=1e9;for(const k of ['grunt','tank','bomber','heavy'])api.addEnt(k,90,200);
+  for(let i=0;i<60*25;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.x=60+Math.sin(i/200)*30;P.y=60;P.hp=P.maxHp;api.update(1/60);for(const e of G.ents)if(!e.d.neutral&&!e.hidden&&!e.dead)assert.ok(e.x>=40&&e.y>=40&&e.x<=4160&&e.y<=4160,e.type+' left the map');}}console.log('fence ok');}
 // inspect 3D state after a fresh run
 api.SAVE.selMap='dust';api.startRun();for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}
 api.render();

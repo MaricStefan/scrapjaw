@@ -51,7 +51,7 @@ async def one(b,sem,w,h,notch):
         await pg.evaluate("()=>{const a=__api,G=a.G;document.querySelector('#toast').style.opacity='';a.endOrder(false);G.stageT=74.99;a.setMode('play');for(let i=0;i<20;i++){G.p.hp=G.p.maxHp;a.update(1/60);}a.setMode('hold');}");await look('hud boss','hud')
         await pg.evaluate("()=>{__api.setMode('play');__api.pauseGame();}");await look('pause');await tap('#resumeBtn')
         await pg.evaluate("()=>{__api.G.lvQ=[27];__api.openLevel();}");await look('level up');await pg.evaluate("()=>{for(let i=0;i<9&&__api.mode!=='play';i++)__api.pick(0);}")
-        await pg.evaluate("()=>{const G=__api.G;__api.setMode('play');G.rs.eat.scrap=300;G.p.totalXp=900;G.p.level=27;G.unlockMsg='New battlefields unlocked: Ironfield and Millbrook Ridge.';G.cleared=true;__api.endRun(true);}");await pg.wait_for_timeout(700);await look('results')
+        await pg.evaluate("()=>{const G=__api.G;__api.setMode('play');G.rs.eat.scrap=300;G.p.totalXp=900;G.p.level=27;G.unlockMsg='New battlefields unlocked: Ironfield and Millbrook Ridge.';G.cleared=true;__api.endRun(true);__api.endCine();}");await pg.wait_for_timeout(700);await look('results')
         await cx.close();bad+=['page error: '+e for e in errs]
         if Image and pics:
             n=4;rows=(len(pics)+n-1)//n;s=Image.new('RGB',(w*n,h*rows))
