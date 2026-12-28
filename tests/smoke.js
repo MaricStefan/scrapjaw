@@ -544,7 +544,15 @@ if(IN(6)){const want=[null,'aerosan','smk','tsar','obj279'];for(let st=1;st<=4;s
  if(st===3){assert.ok(st_.has('roll')&&st_.has('stuck'),'Tsar Tank charges, then bogs down');b.shield=0;b.weak=G.t+9;let h=b.hp;api.hurt(b,100);const a=h-b.hp;b.weak=0;h=b.hp;api.hurt(b,100);assert.ok(Math.abs(a-(h-b.hp)*1.5)<.01,'stuck means extra damage');}
  if(st===4)assert.ok(st_.has('glide')&&st_.has('aim')&&w>0,'Object 279 glides and fires its big shell');
  api.hurt(b,1e7);assert.ok(b.dead,'winter boss dies');api.render();api.R3.on=false;api.render();api.R3.on=true;api.setMode('play');api.endRun('quit');if(api.endCine)api.endCine();}
- console.log('winter bosses ok');}
+ console.log('winter bosses ok');
+ // the second set of bosses, each with its trick and its moment of weakness, and the mixed list on a region's third plot
+ const need={ebr:['run','swap'],bc25:['burst','flee'],leo:['aim','walk'],strv:['dig','snipe','move'],obj268:['aim','load'],obj277:['shoot','load'],e100:['aim','load'],is7:['rev','ram','stall']};
+ for(const [map,set] of [['ridge',['ebr','bc25','leo','strv']],['pines',['obj268','obj277','e100','is7']]])for(let st=1;st<=4;st++){const ty=set[st-1];api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p;P.modules.front=null;P.xpNext=1e9;G.ents=[];G.stage=st;G.stageT=74.99;G.spawnT=G.helperT=G.neutT=G.chestT=1e9;const seen=new Set();let shots=0,weak=0;
+  for(let i=0;i<60*45;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}if(G.cine)api.endCine();api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);api.update(1/60);P.hp=P.maxHp;const b=G.boss;if(!b)continue;if(i===1700)b.hp=b.max*.45;if(i%40===0)api.render();shots=Math.max(shots,G.eb.length+G.strikes.length);if(b.weak>G.t)weak++;seen.add(b.st||'walk');assert.ok(isFinite(b.x+b.y+b.a)&&b.x>=40&&b.y>=40&&b.x<=4160&&b.y<=4160,ty+' stays on the map');}
+  const b=G.boss;assert.strictEqual(b&&b.type,ty,'boss of '+map+' stage '+st);assert.ok(shots>2,ty+' shoots');for(const s of need[ty])assert.ok(seen.has(s),ty+' never did '+s+': '+[...seen]);assert.ok(weak>60,ty+' shows a weak moment '+weak);
+  api.hurt(b,1e7);assert.ok(b.dead,ty+' dies');api.render();api.R3.on=false;api.render();api.R3.on=true;api.setMode('play');api.endRun('quit');if(api.endCine)api.endCine();}
+ for(const id of ['farms','white']){const got=new Set();for(let k=0;k<14;k++){api.SAVE.selMap=id;api.startRun();const G=api.G;G.ents=[];G.stage=1;G.stageT=74.99;for(let i=0;i<4&&!G.boss;i++)api.update(1/60);got.add(G.boss.type);if(api.endCine)api.endCine();api.setMode('play');api.endRun('quit');if(api.endCine)api.endCine();}assert.strictEqual(got.size,2,id+' mixes both sets');}
+ console.log('second boss set ok');}
 // --- solid world: nothing is driven through. Boulders stop the tank until something breaks them, buildings hold, units keep out of both ---
 if(IN(4)){const X=api.solid,big=()=>api.R3.rk.filter(q=>q.big&&!q.dead);const worst={};const note=(k,v)=>worst[k]=Math.max(worst[k]||0,v);
  for(const md of api.MAPS){api.SAVE.selMap=md.id;api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};assert.ok(big().length>8,'boulders on '+md.id+' '+big().length);
