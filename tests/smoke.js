@@ -247,9 +247,9 @@ if(IN(3)){const S=api.SAVE,saved={mods:S.mods.slice(),kit:(S.kit||[]).slice(),se
  G.arts=['firststrike'];const e=api.addEnt('tank',P.x+400,P.y);const h0=e.hp;api.hurt(e,10);const first=h0-e.hp;api.hurt(e,10);assert.ok(Math.abs(first-15)<0.01&&Math.abs(h0-e.hp-25)<0.01,'First Strike hits unhurt enemies harder');
  G.arts=['wrench'];G.lvQ=[2];api.openLevel();assert.strictEqual(api.mode,'level','a level-up opens with the wrench in the kit');
  api.setMode('play');api.endRun('quit');S.mods=saved.mods;S.kit=saved.kit;S.selKit=saved.selKit;S.selMod=saved.selMod;console.log('loadout ok');}
-// --- world map: twelve plots, branching unlocks, old saves; build screen: try before you buy, decorations ---
+// --- world map: fifteen plots, branching unlocks, old saves; build screen: try before you buy, decorations ---
 if(IN(3)){const saved=JSON.parse(JSON.stringify(api.SAVE));
- api.setSave({silver:5000});let S=api.SAVE;assert.strictEqual(api.MAPS.length,12,'twelve plots');assert.ok(api.MAPS.every(m=>m.pal&&m.rank>=1&&m.reg>=0&&m.tier>=0&&(m.req===null||api.MAPS.some(x=>x.id===m.req))),'every plot is placed and reachable');
+ api.setSave({silver:5000});let S=api.SAVE;assert.strictEqual(api.MAPS.length,15,'fifteen plots');assert.ok(api.MAPS.every(m=>m.pal&&m.rank>=1&&m.reg>=0&&m.tier>=0&&(m.req===null||api.MAPS.some(x=>x.id===m.req))),'every plot is placed and reachable');
  api.openMap();assert.strictEqual(api.mode,'map');for(let i=0;i<30;i++){api.updateMap(1/60);api.render();}
  api.selectPlot('rift');assert.strictEqual(S.selMap,'dust','a locked plot cannot be selected');
  api.startRun();api.clearMap();assert.ok(S.maps.includes('ridge')&&S.maps.includes('iron')&&S.maps.includes('frost')&&!S.maps.includes('slag'),'the first plot opens its next plot and the next region');api.endRun('quit');
@@ -515,11 +515,11 @@ if(IN(6)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=1e9
    for(let i=0;i<30;i++){api.update(1/60);api.render();}assert.ok(!G.fit,'fitted '+id);api.useAbility(D);assert.ok(P.casts.length===1,id+' plays');for(let i=0;i<60*24;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;G.stageT=5;api.update(1/60);if(i%3===0)api.render();}
    assert.ok(!P.casts.length&&api.R3.player.top.position.distanceTo(api.R3.player.top0[0])<1e-6&&Math.abs(api.R3.player.top.scale.x-(api.R3.player.topS||1))<1e-6,id+' ends clean');}}console.log('abilities ok');}
 // --- livelier enemies: roofs come off, crews bail out and are never real enemies, soldiers panic ---
-if(IN(6)){for(const map of ['dust','iron','ash','frost']){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p,F=G.mapDef.fam||{};G.ents.length=0;G.spawnT=1e9;P.modules.front=null;
+if(IN(6)){for(const map of ['dust','iron','ash','frost','dune']){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p,F=G.mapDef.fam||{};G.ents.length=0;G.spawnT=1e9;P.modules.front=null;
   const h=api.addEnt(F.hut||'hut',P.x+120,P.y),t=api.addEnt(F.tank||'tank',P.x+140,P.y+60),g=api.addEnt(F.grunt||'grunt',P.x+P.r+60,P.y);api.hurt(h,h.max*.6);assert.ok(h.rf!==undefined&&!h.dead);api.hurt(t,1e6);assert.ok(G.bail.length>0&&!G.ents.some(e=>e.bail));
   api.joy.dx=1;api.joy.dy=0;let ran=0;for(let i=0;i<200;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;api.update(1/60);api.render();if(g.pn>0)ran=1;}api.joy.dx=0;assert.ok(ran||g.dead,'soldiers run');assert.ok(!G.bail.length);}console.log('enemies ok');}
 // --- the ground remembers: bent grass stands up again, weather residue comes and goes, light turns to evening ---
-if(IN(6)){for(const [map,k] of [['dust','rain'],['iron','dust'],['ash','ash'],['frost','snow']]){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p,R=api.R3;G.spawnT=1e9;G.orderQ=[];const tu=R.tufts[0];P.x=tu.x;P.y=tu.z;G.wx={k,t:0,T:30};
+if(IN(6)){for(const [map,k] of [['dust','rain'],['iron','dust'],['ash','ash'],['frost','snow'],['dune','sand']]){api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p,R=api.R3;G.spawnT=1e9;G.orderQ=[];const tu=R.tufts[0];P.x=tu.x;P.y=tu.z;G.wx={k,t:0,T:30};
   const run=n=>{for(let i=0;i<n;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;G.stageT=5;api.update(1/20);api.render();}};run(3);assert.ok(tu.t>0,'grass bends');run(300);assert.ok(R.res.k===k&&R.res.v>.3,'residue '+R.res.v);
   P.x=Math.min(3000,tu.x+400);G.wx=null;G.wxAt=1e9;run(1300);assert.ok(tu.t===0||Math.hypot(tu.x-P.x,tu.z-P.y)<90);assert.ok(R.res.v<.05,'residue fades');
   if(R.ponds.length){const q=R.ponds[0];P.x=q.x-20;P.y=q.y;P.v=150;api.render();assert.ok(R.inW,'in water');}G.stage=4;G.stageT=80;for(let i=0;i<300;i++)api.render();assert.ok(R.eve>.9);}console.log('ground ok');}
@@ -531,8 +531,8 @@ if(IN(6)){const run=(n,f)=>{const G=api.G,P=G.p;for(let i=0;i<n;i++){if(api.mode
     const s0=G.bonusSilver||0;api.hurt(T.cars[0],1e9);assert.ok(!T.on&&G.bonusSilver>s0&&G.rs.trains===1);run(150);assert.equal(T.v,0);const w=T.cars[2];P.x=w.x+30;P.y=w.y;run(5);assert.ok(w.dead,'wagon eaten');
     for(const e of T.cars)if(!e.dead)api.hurt(e,1e9);run(3);assert.ok(!G.train);
     api.startTrain();if(G.train){G.p.x=G.p.y=200;run(1800,()=>!G.train);assert.ok(!G.train,'train leaves');}}
-  for(const k of ['rally','ramdozer','firecall','snowgun']){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};P.modules.front=null;G.ents.length=0;const e=api.startMini(k);P.x=e.x+200;P.y=e.y;if(P.x>4100)P.x=e.x-200;let saw=0;
-    const g=api.addEnt('tank',e.x+40,e.y+40);run(360,()=>{if(k==='rally'&&g.guard>G.t)saw=1;if(k==='ramdozer'&&e.ch==='go')saw=1;if(k==='firecall'&&G.waves.length)saw=1;if(k==='snowgun'&&G.clouds.length)saw=1;});assert.ok(saw,k+' trick');assert.ok(!e.dead);const s0=G.bonusSilver||0;api.hurt(e,1e9);if(!e.dead)api.hurt(e,1e9);assert.ok(e.dead&&G.bonusSilver>s0&&G.rs.minis===1);run(5);assert.ok(!G.mini);}
+  for(const k of ['rally','ramdozer','firecall','snowgun','duster']){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};P.modules.front=null;G.ents.length=0;const e=api.startMini(k);P.x=e.x+200;P.y=e.y;if(P.x>4100)P.x=e.x-200;let saw=0;
+    const g=api.addEnt('tank',e.x+40,e.y+40);run(360,()=>{if(k==='rally'&&g.guard>G.t)saw=1;if(k==='ramdozer'&&e.ch==='go')saw=1;if(k==='firecall'&&G.waves.length)saw=1;if(k==='snowgun'&&G.clouds.length)saw=1;if(k==='duster'&&e.spT>0&&G.eb.length>5)saw=1;});assert.ok(saw,k+' trick');assert.ok(!e.dead);const s0=G.bonusSilver||0;api.hurt(e,1e9);if(!e.dead)api.hurt(e,1e9);assert.ok(e.dead&&G.bonusSilver>s0&&G.rs.minis===1);run(5);assert.ok(!G.mini);}
   {api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};const e=api.startGold();run(20);assert.ok(!e.dead);P.x=e.x+10;P.y=e.y;run(3);assert.ok(e.dead&&G.rs.golds===1);const f=api.startGold();P.x=P.y=100;if(Math.hypot(f.x-100,f.y-100)<900)P.x=P.y=4000;run(1300);assert.ok(!G.gold,'gold leaves');}
   console.log('encounters ok');}
 // --- newly opened plots light up once on the map ---
@@ -546,13 +546,18 @@ if(IN(6)){const want=[null,'aerosan','smk','tsar','obj279'];for(let st=1;st<=4;s
  api.hurt(b,1e7);assert.ok(b.dead,'winter boss dies');api.render();api.R3.on=false;api.render();api.R3.on=true;api.setMode('play');api.endRun('quit');if(api.endCine)api.endCine();}
  console.log('winter bosses ok');
  // the second set of bosses, each with its trick and its moment of weakness, and the mixed list on a region's third plot
- const need={ebr:['run','swap'],bc25:['burst','flee'],leo:['aim','walk'],strv:['dig','snipe','move'],obj268:['aim','load'],obj277:['shoot','load'],e100:['aim','load'],is7:['rev','ram','stall']};
- for(const [map,set] of [['ridge',['ebr','bc25','leo','strv']],['pines',['obj268','obj277','e100','is7']]])for(let st=1;st<=4;st++){const ty=set[st-1];api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p;P.modules.front=null;P.xpNext=1e9;G.ents=[];G.stage=st;G.stageT=74.99;G.spawnT=G.helperT=G.neutT=G.chestT=1e9;const seen=new Set();let shots=0,weak=0;
+ const need={ebr:['run','swap'],bc25:['burst','flee'],leo:['aim','walk'],strv:['dig','snipe','move'],obj268:['aim','load'],obj277:['shoot','load'],e100:['aim','load'],is7:['rev','ram','stall'],cent:['move','hold'],stb:['sneak','rise','run','drop'],krv:['wind','burst','load'],chief:['hull','move','stall','roll']};
+ for(const [map,set] of [['ridge',['ebr','bc25','leo','strv']],['pines',['obj268','obj277','e100','is7']],['dune',['cent','stb','krv','chief']]])for(let st=1;st<=4;st++){const ty=set[st-1];api.SAVE.selMap=map;api.startRun();const G=api.G,P=G.p;P.modules.front=null;P.xpNext=1e9;G.ents=[];G.stage=st;G.stageT=74.99;G.spawnT=G.helperT=G.neutT=G.chestT=1e9;const seen=new Set();let shots=0,weak=0;
   for(let i=0;i<60*45;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}if(G.cine)api.endCine();api.joy.dx=Math.cos(i/90);api.joy.dy=Math.sin(i/70);api.update(1/60);P.hp=P.maxHp;const b=G.boss;if(!b)continue;if(i===1700)b.hp=b.max*.45;if(i%40===0)api.render();shots=Math.max(shots,G.eb.length+G.strikes.length);if(b.weak>G.t)weak++;seen.add(b.st||'walk');assert.ok(isFinite(b.x+b.y+b.a)&&b.x>=40&&b.y>=40&&b.x<=4160&&b.y<=4160,ty+' stays on the map');}
   const b=G.boss;assert.strictEqual(b&&b.type,ty,'boss of '+map+' stage '+st);assert.ok(shots>2,ty+' shoots');for(const s of need[ty])assert.ok(seen.has(s),ty+' never did '+s+': '+[...seen]);assert.ok(weak>60,ty+' shows a weak moment '+weak);
   api.hurt(b,1e7);assert.ok(b.dead,ty+' dies');api.render();api.R3.on=false;api.render();api.R3.on=true;api.setMode('play');api.endRun('quit');if(api.endCine)api.endCine();}
  for(const id of ['farms','white']){const got=new Set();for(let k=0;k<14;k++){api.SAVE.selMap=id;api.startRun();const G=api.G;G.ents=[];G.stage=1;G.stageT=74.99;for(let i=0;i<4&&!G.boss;i++)api.update(1/60);got.add(G.boss.type);if(api.endCine)api.endCine();api.setMode('play');api.endRun('quit');if(api.endCine)api.endCine();}assert.strictEqual(got.size,2,id+' mixes both sets');}
- console.log('second boss set ok');}
+ console.log('second boss set ok');
+ // the desert: tanks that dig in, a turret that stops shots, a low tank that is hard to hit, and wind that pushes
+ api.SAVE.selMap='dune';api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};P.modules.front=null;P.xpNext=1e9;G.ents=[];G.spawnT=G.helperT=G.neutT=1e9;const run=n=>{for(let i=0;i<n;i++){if(api.mode!=='play'){api.pick(0);api.setMode('play');}P.hp=P.maxHp;G.stageT=5;G.wxAt=1e9;api.update(1/60);if(i%9===0)api.render();}};
+ const e=api.addEnt('digtank',P.x+290,P.y);run(240);assert.ok(e.dg===1,'the tank digs in '+e.dg);api.render();P.x=e.x-90;P.y=e.y;run(70);assert.ok(e.dead||e.dg<1,'and is driven out');
+ const b=api.addEnt('stb',P.x+300,P.y);b.low=1;b.weak=0;let h=b.hp;api.hurt(b,100);const lo=h-b.hp;b.low=0;h=b.hp;api.hurt(b,100);assert.ok(lo<(h-b.hp)*.5,'low means less damage');b.dead=true;
+ const top=a=>{G.ents=[];G.wx={k:'sand',t:9,T:30,a};P.x=P.y=2100;P.a=0;P.v=0;let v=0;for(let i=0;i<90;i++){api.joy.dx=1;api.joy.dy=0;run(1);v=Math.max(v,P.v);}api.joy.dx=0;return v;};const w1=top(0),w2=top(Math.PI);assert.ok(w1>w2*1.2,'wind helps '+w1+' '+w2);api.endRun('quit');if(api.endCine)api.endCine();console.log('desert ok');}
 // --- solid world: nothing is driven through. Boulders stop the tank until something breaks them, buildings hold, units keep out of both ---
 if(IN(4)){const X=api.solid,big=()=>api.R3.rk.filter(q=>q.big&&!q.dead);const worst={};const note=(k,v)=>worst[k]=Math.max(worst[k]||0,v);
  for(const md of api.MAPS){api.SAVE.selMap=md.id;api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};assert.ok(big().length>8,'boulders on '+md.id+' '+big().length);
