@@ -44,14 +44,14 @@ BUILD A DIFFERENT TANK EVERY RUN
 HISTORIC TANKS THAT EVOLVE
 Start as a Scout, a Standard or a Bulwark. After every boss, choose speed or armor and watch your tank turn into the next model of its family: from the T-34 to the T-54, from the AMX-13 to the M8 AGS, or from the KV-1 to the IS-3 and the Conqueror. Twenty-one tanks from WW2 to the end of the Cold War, all built in a chunky low-poly style.
 
-TWELVE BOSS FIGHTS AGAINST REAL WAR MACHINES
+TWENTY-EIGHT BOSS FIGHTS AGAINST REAL WAR MACHINES
 Each region ends in giant historic vehicles with their own attacks: the KV-2, the Maus and the Karl-Gerät mortar, the Sherman Crab and the Sturmtiger, an armored train, twin T-35s and the Schwerer Gustav railway gun.
 
 YOUR LOADOUT, YOUR STYLE
 Before each run, pick your chassis, one of 16 captains with a perk and a drawback, a crew that rides on your deck and fights beside you (riflemen, a mortar team, a marksman and more), a starting module and a starting kit. Then pick a full 3D style like Steamworks or Magma Titan, or a camouflage (real historical patterns or wild ones like Molten Core), add an emblem, and fly a flag from the turret: plain colors, a skull or any of 195 country flags.
 
-NINE BATTLEFIELDS IN THREE REGIONS
-Drive across a world map of green farmland, a smoking iron foundry and burning ashlands. Each region has its own enemies and hazards, from steam vents and shockwaves to lava pools and sweeping lasers, and three battlefields that get tougher and pay better.
+FIFTEEN BATTLEFIELDS IN FIVE REGIONS
+Drive across a world map of green farmland, a smoking iron foundry, burning ashlands, a frozen front and a windswept desert. Each region has its own enemies and hazards, from steam vents and shockwaves to lava pools and sweeping lasers, and three battlefields that get tougher and pay better.
 
 ENDLESS OVERTIME
 Cleared the map? Push on into Overtime, where night falls, mortars rain down and the silver keeps coming for as long as you survive.
