@@ -43,7 +43,7 @@ async def one(b,sem,w,h,notch):
             await pg.wait_for_timeout(160 if PICS else 60)
             for p in await pg.evaluate(FIT,[what,notch,notch]): bad.append(f'{name}: {p}')
             if Image and PICS: pics.append((name,Image.open(io.BytesIO(await pg.screenshot())).convert('RGB')))
-        await look('title');await pg.evaluate("()=>{document.querySelector('#installBtn').hidden=false;}");await look('title install');await pg.evaluate("()=>{document.querySelector('#installBtn').hidden=true;}")
+        await look('title');await pg.evaluate("()=>{document.querySelector('#installBtn').hidden=false;}");await look('title install');await pg.evaluate("()=>{document.querySelector('#installBtn').hidden=true;document.querySelector('#moveBtn').hidden=false;}");await look('title move');await tap('#moveBtn');await look('move panel');await tap('#mvNo');await pg.evaluate("()=>{document.querySelector('#moveBtn').hidden=true;}")
         await tap('#startBtn');await look('map');await tap('#mQuests');await look('quests');await tap('#qBack');await tap('#mapGo');await look('chassis')
         await tap('#bTabs button:nth-child(4)');await tap('#bGrid button:nth-child(4)');await look('module')
         await tap('#swDecor');await tap('#bTabs button:nth-child(4)');await look('flags')

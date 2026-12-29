@@ -1,6 +1,6 @@
 # Releasing Scrapjaw on Google Play
 
-Scrapjaw goes on Play as a **Trusted Web Activity (TWA)**: a thin Android app, built with Google's Bubblewrap tool, that opens the hosted game full-screen. Game updates go live by pushing to GitHub; a new store build is only needed to change the app shell (name, icon, version).
+Scrapjaw goes on Play as a small Android app of our own that shows the hosted game in its own window (Android's WebView). Versions 1 to 3 were a Trusted Web Activity, which opened the game through Chrome; the project was made with Google's Bubblewrap tool, and `bubblewrap build` is still used to build and sign it. Game updates go live by pushing to GitHub; a new store build is only needed to change the app shell (name, icon, version).
 
 - Package ID: `com.koderium.scrapjaw` (permanent, can never change once published)
 - Developer: Koderium
@@ -34,6 +34,7 @@ Note: GitHub Pages only serves public repos on a free account. If the repo is pr
 2. Verify your identity when asked.
 
 ### 3. Build the Android app with Bubblewrap (once)
+This is how the project was first made. It is done; for new versions see "The Android app" at the end.
 Needs Node.js. Bubblewrap downloads its own Java and Android tools on first run.
 ```
 npm i -g @bubblewrap/cli
@@ -69,12 +70,15 @@ Without this, the app shows a browser address bar at the top.
 
 ### Later updates
 - **Game changes:** push to `main`, and players get them on their next launch. No store release needed.
-- **App shell changes** (icon, name, Android version): the app project has parts added by hand (see below), so **don't run `bubblewrap update`, and answer No if `bubblewrap build` offers to update the project**: both rewrite those files. Change the project files directly, raise `versionCode` and `versionName` in `app/build.gradle` (and the same numbers in `twa-manifest.json`), write the SHA-1 of `twa-manifest.json` into `manifest-checksum.txt`, run `bubblewrap build`, and upload the new `.aab`.
-
-### Added by hand in the app project
-Since app version 3 (1.1.0) the game's Leave button closes the app for real, because on some phones a web page can't:
-- `app/src/main/java/com/koderium/scrapjaw/ExitActivity.java` (copy in `store/android/`) closes every window of the app. In `AndroidManifest.xml` it answers `scrapjaw://exit` (exported, BROWSABLE, `Theme.NoDisplay`, empty `taskAffinity`, `noHistory`, `excludeFromRecents`).
-- `LauncherActivity.getLaunchingUrl()` adds `?app=3` to the address. The game uses the exit only when it sees that (`APPV` in `index.html`), so older app versions and browsers keep the old way.
-- `ManageDataLauncherActivity` is declared in the manifest, because androidbrowserhelper 2.8 needs it at launch.
-
+- **App shell changes** (icon, name, Android version): see below.
 - **If the game ever adds ads, accounts, online scores or purchases:** update `forms.md`, the Data safety form and `privacy.html` before that release.
+
+## The Android app (version 4 on, no Chrome)
+The project is `E:\IDEAS\scrapjaw-android` (outside this repo, because the signing key is there). Copies of its own files are in `store/android/`; keep them the same.
+- `LauncherActivity.java` is the whole app: it loads the hosted game, so game updates still arrive by pushing to `main`. Offline, the game's service worker takes over; for a first start without internet there's a copy of the game inside the app (`packGame` in `app/build.gradle` takes it from this repo at every build).
+- The game sees `window.ScrapjawApp` (`APP` in `index.html`): `version()`, `exit()`, `buzz(list)`, `moveSave()`, `takeSave()`. The phone's back button calls `scrapBack()`.
+- Progress from versions 1 to 3 is in Chrome's storage. "Move my old progress" on the title screen opens `?move=<one-time code>` in Chrome, and that page hands the progress back through `scrapjaw://save`. The app only accepts it with the code it gave out.
+- **Never run `bubblewrap update`, and answer No if `bubblewrap build` offers to update the project**: both would bring the Chrome version back.
+- New version: raise `versionCode` and `versionName` in `app/build.gradle` and the same numbers in `twa-manifest.json`, write the SHA-1 of `twa-manifest.json` into `manifest-checksum.txt`, run `bubblewrap build`, upload the new `.aab`.
+- Test app: `gradlew assembleDebug` makes "Scrapjaw Test" (`com.koderium.scrapjaw.dev`), which installs next to the real one and needs no password.
+- Tests: `py -3 tests/app.py` (the game's side, with a stand-in for the app).

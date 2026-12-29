@@ -188,7 +188,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #title{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 .xbtn{position:absolute;margin:0!important;top:calc(8px + var(--sat));right:calc(10px + var(--sar));width:44px;height:44px;z-index:3;border:3px solid #15130e;border-radius:6px;background:linear-gradient(#b8432c,#8a2a1c);color:#fff;font-size:30px;line-height:1;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.45)}
 .xbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
-#quitBox{z-index:5}#bye{z-index:60;background:#17131b}
+#quitBox{z-index:5}#move{z-index:50}#mvNo[hidden],#mvYes[hidden]{display:none}#bye{z-index:60;background:#17131b}
 @keyframes panelL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 @keyframes panelR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes panelU{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
@@ -214,7 +214,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   font-family:'Black Ops One',Impact,sans-serif;box-shadow:0 5px 0 #000,inset 0 2px 0 rgba(255,255,255,.2);text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
 .best{margin-top:14px;font-size:17px;color:var(--muted);font-weight:600}
-#installBtn{width:100%;margin-top:12px;flex:none}
+#installBtn,#moveBtn{width:100%;margin-top:12px;flex:none}
 .ioshint{margin:10px 0 0;font-size:16px;color:var(--muted)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:12px 0 0;font-size:18px}
 .stats div{display:flex;justify-content:space-between;border-bottom:2px dotted #565a3e;padding-bottom:2px}
@@ -454,6 +454,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
   <div class="overlay" id="quitBox"><div class="panel"><h2 id="quitT">Leave Scrapjaw?</h2><p id="quitM">Your progress is saved.</p><div class="btnrow"><button class="btn" id="quitNo">Stay</button><button class="btn primary" id="quitYes">Leave</button></div></div></div>
   <div class="overlay" id="bye"><div class="panel"><h2>See you soon</h2><p>Your progress is saved and the game is off. Go to your home screen, or close the app from your recent apps.</p><div class="btnrow"><button class="btn primary" id="byeBack">Play again</button></div></div></div>
+  <div class="overlay" id="move"><div class="panel"><h2 id="mvT"></h2><p id="mvM"></p><div class="btnrow"><button class="btn" id="mvNo"></button><button class="btn primary" id="mvYes"></button></div></div></div>
   <div class="overlay show" id="title">
     <button class="xbtn" id="closeBtn" aria-label="Close the game">&times;</button>
     <div class="titlewrap">
@@ -467,6 +468,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button class="big" id="startBtn">Play</button>
       <div class="best" id="best"></div>
       <button class="btn" id="installBtn" hidden>Install app</button>
+      <button class="btn" id="moveBtn" hidden>Move my old progress</button>
       <p class="ioshint" id="iosHint" hidden>Install: tap Share, then Add to Home Screen.</p>
       <div class="toggles" id="titleToggles"></div>
       </div>
@@ -2211,13 +2213,15 @@ function soundScape(){const ac=AU.ctx,now=ac.currentTime;if(now-ambT<.06)return;
   aloop('tracks',.55+.75*sp,run?Math.min(.13,sp*.14):0,2600);
   const w=G.wx,s=wxPow();aloop('wind',.85+.3*s,A.w+(w&&w.k!=='rain'?.4*s:0),A.lp+(w?900*s:0));aloop('rain',1,w&&w.k==='rain'?.34*s:0,7000);
   if(run&&A.s.length){ambS-=dt;if(ambS<=0){ambS=rnd(A.e[0],A.e[1]);if(!G.boss&&!(w&&s>.3))sfx(A.s[Math.floor(Math.random()*A.s.length)],1,G.cam.x+rnd(-600,600),G.cam.y+rnd(-300,300));}}}
-const CAN_BUZZ=typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';
+// The Android app from version 4 on shows the game in its own window, without Chrome, and offers window.ScrapjawApp: version(), exit(), buzz(list), moveSave(), takeSave()
+const APP=(()=>{const a=window.ScrapjawApp;return a&&typeof a.exit==='function'?a:null;})();
+const CAN_BUZZ=!!APP||typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';
 // Phone motors can't play very short pulses, so every pulse gets at least 38 ms, and a strong one may cut off a weak one
 let buzzEnd=0,buzzPow=0;
 function buzz(pat){
   if(!CAN_BUZZ||!SAVE.settings.haptic)return;const L=(Array.isArray(pat)?pat:[pat]).map((v,i)=>i%2?Math.max(30,v):Math.round(clamp(28+v*1.15,38,260)));
   const n=performance.now(),pow=Math.max(...L.filter((v,i)=>!(i%2)));if(n<buzzEnd&&pow<=buzzPow)return;
-  buzzPow=pow;buzzEnd=n+L.reduce((s,v)=>s+v,0)+60;try{navigator.vibrate(L);}catch(e){}
+  buzzPow=pow;buzzEnd=n+L.reduce((s,v)=>s+v,0)+60;try{APP?APP.buzz(L.join(',')):navigator.vibrate(L);}catch(e){}
 }
 /* music. Notes are semitones from A4 (440 Hz). Every track is a real piece of 32 bars with its own form; layers come in with the danger (MUS.int, 0..1) */
 const hum=v=>v*(.9+Math.random()*.2);
@@ -3381,7 +3385,7 @@ function showTitle(){
   const b=SAVE;if(ensureDaily())persist();const dd=SAVE.daily.ids.filter(id=>SAVE.daily.done[id]).length;
   const bs=$('#best');bs.innerHTML='';if(b.runs)[['coin',b.silver+' silver','cold'],['flag',b.wins?b.wins+(b.wins>1?' clears':' clear'):'Stage '+Math.min(b.stage||1,4)],['chev','Level '+(b.level||1)],['star',dd+'/3 dailies']].forEach(a=>bs.appendChild(chip(...a)));
   const hw=$('#how');hw.innerHTML='';HOW.forEach(([ic,h,t])=>{const li=elt('li'),x=elt('span');x.append(elt('b','',h),document.createTextNode(t));li.append(icoEl('span','oct',ic),x);hw.appendChild(li);});
-  renderToggles($('#titleToggles'));
+  renderToggles($('#titleToggles'));moveOffer();
 }
 function startRun(){
   newGame(SAVE.selMap,SAVE.selCap);mode='play';
@@ -3694,6 +3698,7 @@ const LEFT={k:'scrapjaw-left',get(k){try{return localStorage.getItem(this.k+(k||
 const APPV=+((/[?&]app=(\d+)/.exec((window.location||{}).search||'')||[])[1]||0);
 const exitURL=()=>'intent://exit#Intent;scheme=scrapjaw;package=com.koderium.scrapjaw;S.browser_fallback_url='+encodeURIComponent(location.origin+location.pathname+location.search)+';end';
 function exitGame(){persist();snapshotRun();
+  if(APP){audioSleep();try{APP.exit();}catch(e){}setTimeout(byeScreen,900);return;}
   if(APPV>=3){LEFT.set(String(Date.now()));audioSleep();try{location.href=exitURL();}catch(e){}setTimeout(byeScreen,900);return;}
   if(LEFT.get('-no')){byeScreen();return;}
   LEFT.set(String(Date.now()));audioSleep();try{window.close();}catch(e){}
@@ -3704,7 +3709,7 @@ function byeBack(){BYE.on=false;last=performance.now();$('#bye').classList.remov
 function byeCheck(){const t=+LEFT.get()||0,d=Date.now()-t;LEFT.del();if(t&&d>=0&&d<6000){LEFT.set('1','-no');byeScreen();}}
 // The Android app and the installed game already fill the screen. Asking for it again there only brings up the browser's "to exit full screen" message
 const inMode=m=>{try{return matchMedia('(display-mode: '+m+')').matches;}catch(e){return false;}};
-const fillsScreen=()=>inMode('fullscreen')||inMode('standalone')&&Math.min(innerWidth,innerHeight)>=Math.min(screen.width,screen.height)-4;
+const fillsScreen=()=>!!APP||inMode('fullscreen')||inMode('standalone')&&Math.min(innerWidth,innerHeight)>=Math.min(screen.width,screen.height)-4;
 const lockLand=()=>{const o=screen.orientation;return o&&o.lock&&o.lock('landscape');};
 function goLandscape(){
   try{if(!matchMedia('(pointer: coarse)').matches)return;const el=document.documentElement;
@@ -5923,6 +5928,32 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&/^https?:$/.tes
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(ios&&!navigator.standalone)$('#iosHint').hidden=false;
 }
+/* ---------- the app's back button, and moving progress over from Chrome ---------- */
+// The phone's back button: always one step back, and on the title screen it asks before leaving
+window.scrapBack=()=>{const on=q=>$(q).classList.contains('show'),tap=q=>$(q).click();
+  if(BYE.on)return exitGame();if(on('#move'))return $('#mvNo').hidden?0:tap('#mvNo');if(on('#quitBox'))return tap('#quitNo');if(on('#quests'))return tap('#qBack');
+  if(on('#garage'))return tap('#gBack');if(on('#worldmap'))return tap('#mBack');if(on('#pause'))return tap('#resumeBtn');if(mode==='play'||mode==='boss')return pauseGame();if(on('#over'))return openMap();if(on('#title'))tap('#closeBtn');};
+// App versions 1 to 3 ran inside Chrome, so their progress is in Chrome's storage, which the app can't read. The app opens the game in Chrome with
+// ?move=<one-time code>; there the player taps Send, and Chrome hands the progress to the app, which accepts it only with that code
+const MOVE=(/[?&]move=([0-9a-f]{32})(?:&|$)/.exec((window.location||{}).search||'')||[])[1]||'';
+const moveOffer=()=>{$('#moveBtn').hidden=!(APP&&!SAVE.moved&&SAVE.runs<5);};
+function moveBox(t,m,no,yes,onYes){$('#mvT').textContent=t;$('#mvM').textContent=m;const n=$('#mvNo'),y=$('#mvYes');n.hidden=!no;n.textContent=no||'';y.textContent=yes;y.onclick=onYes;n.onclick=()=>$('#move').classList.remove('show');$('#move').classList.add('show');}
+const saveLine=s=>s.silver+' silver, '+s.runs+(s.runs===1?' run':' runs')+' and best level '+s.level;
+function moveSend(){const has=SAVE.runs>0||SAVE.silver>0,d=has?JSON.stringify(SAVE):'';
+  const to='intent://save?n='+MOVE+'&d='+encodeURIComponent(d)+'#Intent;scheme=scrapjaw;package=com.koderium.scrapjaw'+(/[?&]dev=1(&|$)/.test(location.search)?'.dev':'')+';end';
+  moveBox(has?'Move your progress':'No progress here',has?'Found '+saveLine(SAVE)+'. Send it to the new app?':'This browser has no saved Scrapjaw progress.','',has?'Send to the app':'Back to the app',()=>{location.href=to;});}
+// only known fields of the right kind get in; loadSave() then fills in the rest
+function cleanSave(t){let o;try{o=JSON.parse(t);}catch(e){return null;}if(!o||typeof o!=='object'||Array.isArray(o))return null;const s={},num=v=>Number.isFinite(v)&&v>=0?Math.floor(v):0,word=v=>typeof v==='string'&&/^[\w-]{0,40}$/.test(v);
+  for(const k of ['silver','runs','stage','level','wins'])s[k]=num(o[k]);
+  for(const k of ['mods','caps','maps','seen','decOwn','crew','kit','chassis'])if(Array.isArray(o[k]))s[k]=o[k].filter(word);
+  for(const k of ['selMap','selCap','selCrew','selKit','selMod','selChassis'])if(word(o[k]))s[k]=o[k];
+  const obj=(v,f)=>{const r={};if(v&&typeof v==='object')for(const k of Object.keys(v))if(word(k)&&f(v[k]))r[k]=v[k];return r;},n_=v=>Number.isFinite(v),b_=v=>v===true||n_(v);
+  s.cleared=obj(o.cleared,b_);s.best=obj(o.best,n_);s.decor=obj(o.decor,word);s.settings=obj(o.settings,v=>typeof v==='boolean');
+  const q=v=>({prog:obj(v&&v.prog,n_),done:obj(v&&v.done,b_)});s.ms=q(o.ms);s.daily=Object.assign(q(o.daily),{date:o.daily&&word(o.daily.date)?o.daily.date:'',ids:o.daily&&Array.isArray(o.daily.ids)?o.daily.ids.filter(word):[]});
+  for(const k of ['caps','maps','chassis'])if(!s[k]||!s[k].length)delete s[k];return s;}
+window.scrapSave=()=>{if(!APP)return;let t='';try{t=String(APP.takeSave()||'');}catch(e){}if(!t)return;const s=cleanSave(t);if(!s)return;if(mode==='play')pauseGame();
+  moveBox('Progress found',saveLine(s)+'. '+(SAVE.runs?'It replaces the progress in this app ('+saveLine(SAVE)+').':'Use it in this app?'),'Cancel','Use it',()=>{s.moved=1;store.set(s);SAVE=loadSave();persist();$('#move').classList.remove('show');sfx('quest');showTitle();});};
+$('#moveBtn').addEventListener('click',()=>{sfx('click');moveBox('Move my old progress','Your phone opens Scrapjaw in Chrome. Tap Send to the app there, and your silver and unlocks come back here.','Cancel','Open Chrome',()=>{$('#move').classList.remove('show');try{APP.moveSave();}catch(e){}});});
 $('#installBtn').addEventListener('click',()=>{if(!installEvt)return;installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;$('#installBtn').hidden=true;});});
 
 /* ---------- loop ---------- */
@@ -5957,7 +5988,7 @@ function frame(now){
   render();updateHUD();
   requestAnimationFrame(frame);
 }
-showTitle();byeCheck();
+showTitle();byeCheck();if(MOVE)moveSend();else window.scrapSave();
 requestAnimationFrame(frame);
 if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,igniteTree,COMBOS,hasCombo,openLevelCards,showCards,comboOf,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,FILES,REC,recLoad,recPlay,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
 })();
