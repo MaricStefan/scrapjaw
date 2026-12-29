@@ -50,7 +50,7 @@ async def one(b,sem,w,h,notch):
         await pg.evaluate(RUN);await pg.evaluate("()=>{__api.startOrder('radio');__api.setMode('hold');document.querySelector('#hint').style.display='none';document.querySelector('#toast').style.opacity=1;document.querySelector('#toast b').textContent='Get Mine Dropper to level 10 in one run';document.querySelector('#toast small').textContent='Turret Layer unlocked';}");await look('hud order','hud')
         await pg.evaluate("()=>{const a=__api,G=a.G;document.querySelector('#toast').style.opacity='';a.endOrder(false);G.stageT=74.99;a.setMode('play');for(let i=0;i<20;i++){G.p.hp=G.p.maxHp;a.update(1/60);}a.setMode('hold');}");await look('hud boss','hud')
         await pg.evaluate("()=>{__api.setMode('play');__api.pauseGame();}");await look('pause');await tap('#resumeBtn')
-        await pg.evaluate("()=>{__api.G.lvQ=[27];__api.openLevel();}");await look('level up');await pg.evaluate("()=>{for(let i=0;i<9&&__api.mode!=='play';i++)__api.pick(0);}")
+        await pg.evaluate("()=>{__api.G.lvQ=[27];__api.openLevel();}");await look('level up');await pg.evaluate("()=>{__api.pick(0);__api.G.p.modules.top.lvl=1;for(let i=0;i<9&&__api.mode!=='play';i++)__api.pick(0);__api.G.lvQ=[28,29,30];__api.openLevel();}");await look('level up x3');await pg.evaluate("()=>{for(let i=0;i<9&&__api.mode!=='play';i++)__api.pick(0);}")
         await pg.evaluate("()=>{const G=__api.G;__api.setMode('play');G.rs.eat.scrap=300;G.p.totalXp=900;G.p.level=27;G.unlockMsg='New battlefields unlocked: Ironfield and Millbrook Ridge.';G.cleared=true;__api.endRun(true);__api.endCine();}");await pg.wait_for_timeout(700);await look('results')
         await cx.close();bad+=['page error: '+e for e in errs]
         if Image and pics:
