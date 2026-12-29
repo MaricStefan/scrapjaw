@@ -3702,9 +3702,14 @@ function byeScreen(){audioSleep();BYE.on=true;$('#quitBox').classList.remove('sh
 function byeBack(){BYE.on=false;last=performance.now();$('#bye').classList.remove('show');goLandscape();audioInit();sfx('click');}
 // back within a few seconds of leaving: the phone reopened the game by itself
 function byeCheck(){const t=+LEFT.get()||0,d=Date.now()-t;LEFT.del();if(t&&d>=0&&d<6000){LEFT.set('1','-no');byeScreen();}}
+// The Android app and the installed game already fill the screen. Asking for it again there only brings up the browser's "to exit full screen" message
+const inMode=m=>{try{return matchMedia('(display-mode: '+m+')').matches;}catch(e){return false;}};
+const fillsScreen=()=>inMode('fullscreen')||inMode('standalone')&&Math.min(innerWidth,innerHeight)>=Math.min(screen.width,screen.height)-4;
+const lockLand=()=>{const o=screen.orientation;return o&&o.lock&&o.lock('landscape');};
 function goLandscape(){
   try{if(!matchMedia('(pointer: coarse)').matches)return;const el=document.documentElement;
-    if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}
+    if(!document.fullscreenElement&&fillsScreen()){const q=lockLand();if(q&&q.catch)q.catch(()=>{});return;}
+    if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(lockLand).catch(()=>{});}catch(e){}
 }
 try{const upright=matchMedia('(orientation: portrait) and (pointer: coarse) and (max-width: 600px)');upright.addEventListener('change',e=>{if(e.matches)pauseGame();});}catch(e){}
 $('#rollBtn').addEventListener('click',()=>{goLandscape();startRun();});

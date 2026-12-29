@@ -46,6 +46,14 @@ async def main():
         nav.clear();await g.goto(url+'?app=2');await g.wait_for_timeout(700)
         if await shown('#bye'): await g.click('#byeBack')
         await g.click('#closeBtn');await g.click('#quitYes');await g.wait_for_timeout(700);ok(not [u for u in nav if u.startswith('intent')],'older app versions never use it')
+        # full screen is asked for in a browser tab only: in the app it is already full, and asking shows a browser message
+        for full in (False,True):
+            q=await c.new_page();q.on('pageerror',lambda e:errs.append(str(e)))
+            await q.add_init_script("{const m=window.matchMedia.bind(window);window.matchMedia=x=>x==='(display-mode: fullscreen)'?{matches:%s,addEventListener(){}}:m(x);window.__fs=0;Element.prototype.requestFullscreen=function(){window.__fs++;return Promise.resolve();};}"%('true' if full else 'false'))
+            await q.goto(url+('?app=3' if full else ''));await q.wait_for_timeout(700)
+            if await q.evaluate("document.querySelector('#bye').classList.contains('show')"): await q.click('#byeBack');await q.evaluate("window.__fs=0")
+            await q.tap('#startBtn');await q.wait_for_timeout(300);n=await q.evaluate("window.__fs")
+            ok(n==(0 if full else 1),'Play in the app: no full screen request' if full else 'Play in a browser: goes full screen');await q.close()
         await g.screenshot(path=str(ROOT/'shots'/'leave.png'));ok(not errs,'no page errors '+' '.join(errs));await b.close()
     srv.shutdown();raise SystemExit(1 if bad else 0)
 asyncio.run(main())
