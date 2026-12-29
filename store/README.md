@@ -69,5 +69,12 @@ Without this, the app shows a browser address bar at the top.
 
 ### Later updates
 - **Game changes:** push to `main`, and players get them on their next launch. No store release needed.
-- **App shell changes** (icon, name, Android version): raise `appVersionCode` and `appVersionName` in `twa-manifest.json`, run `bubblewrap update` and `bubblewrap build`, and upload the new `.aab`.
+- **App shell changes** (icon, name, Android version): the app project has parts added by hand (see below), so **don't run `bubblewrap update`, and answer No if `bubblewrap build` offers to update the project**: both rewrite those files. Change the project files directly, raise `versionCode` and `versionName` in `app/build.gradle` (and the same numbers in `twa-manifest.json`), write the SHA-1 of `twa-manifest.json` into `manifest-checksum.txt`, run `bubblewrap build`, and upload the new `.aab`.
+
+### Added by hand in the app project
+Since app version 3 (1.1.0) the game's Leave button closes the app for real, because on some phones a web page can't:
+- `app/src/main/java/com/koderium/scrapjaw/ExitActivity.java` (copy in `store/android/`) closes every window of the app. In `AndroidManifest.xml` it answers `scrapjaw://exit` (exported, BROWSABLE, `Theme.NoDisplay`, empty `taskAffinity`, `noHistory`, `excludeFromRecents`).
+- `LauncherActivity.getLaunchingUrl()` adds `?app=3` to the address. The game uses the exit only when it sees that (`APPV` in `index.html`), so older app versions and browsers keep the old way.
+- `ManageDataLauncherActivity` is declared in the manifest, because androidbrowserhelper 2.8 needs it at launch.
+
 - **If the game ever adds ads, accounts, online scores or purchases:** update `forms.md`, the Data safety form and `privacy.html` before that release.

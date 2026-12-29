@@ -15,7 +15,7 @@ self.addEventListener('fetch',e=>{
   const url=new URL(req.url);
   const page=req.mode==='navigate'||(url.origin===location.origin&&/(\/|\.html|\.webmanifest)$/.test(url.pathname));
   if(page){ // network first, fall back to the cached copy
-    e.respondWith(fetch(req).then(r=>{if(r.ok){const c=r.clone();caches.open(VERSION).then(ca=>ca.put(req,c));}return r;})
+    e.respondWith(fetch(req).then(r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open(VERSION).then(ca=>ca.put(url.origin+url.pathname,c)));}return r;}) // stored without ?app=3, so the offline copy is always the newest one
       .catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('./index.html'))));
     return;
   }
