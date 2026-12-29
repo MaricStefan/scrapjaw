@@ -214,7 +214,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   font-family:'Black Ops One',Impact,sans-serif;box-shadow:0 5px 0 #000,inset 0 2px 0 rgba(255,255,255,.2);text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
 .best{margin-top:14px;font-size:17px;color:var(--muted);font-weight:600}
-#installBtn,#moveBtn{width:100%;margin-top:12px;flex:none}
+#installBtn{width:100%;margin-top:12px;flex:none}.trow{display:flex;gap:8px;flex:none;align-items:center;justify-content:center;margin-top:8px}.trow:not(:has(>:not([hidden]))){display:none}.trow .btn{flex:1;margin:0;min-width:0;white-space:nowrap;padding:8px 6px;font-size:16px}
 .ioshint{margin:10px 0 0;font-size:16px;color:var(--muted)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:12px 0 0;font-size:18px}
 .stats div{display:flex;justify-content:space-between;border-bottom:2px dotted #565a3e;padding-bottom:2px}
@@ -468,7 +468,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button class="big" id="startBtn">Play</button>
       <div class="best" id="best"></div>
       <button class="btn" id="installBtn" hidden>Install app</button>
-      <button class="btn" id="moveBtn" hidden>Move my old progress</button>
+      <div class="trow"><button class="btn" id="moveBtn" hidden>Move old progress</button><button class="btn" id="cloudBtn" hidden>Google Play saving</button></div>
       <p class="ioshint" id="iosHint" hidden>Install: tap Share, then Add to Home Screen.</p>
       <div class="toggles" id="titleToggles"></div>
       </div>
@@ -1568,7 +1568,8 @@ function loadSave(){const s=store.get();s.silver=s.silver||0;s.mods=s.mods||[];s
   s.chassis=Array.isArray(s.chassis)?s.chassis:['standard'];s.selChassis=s.chassis.includes(s.selChassis)?s.selChassis:'standard';
   return s;}
 let SAVE=loadSave();
-function persist(){store.set(SAVE);}
+function persist(){store.set(SAVE);if(CLOUD.on)cloudSoon();}
+const CLOUD={can:false,on:false,who:'',data:null,at:0,due:0,seen:'',hold:false}; // saving to Google Play Games, see 'cloud save'
 const modUnlocked=id=>START_MODS.includes(id)||SAVE.mods.includes(id);
 
 /* ---------- quests ---------- */
@@ -3385,7 +3386,7 @@ function showTitle(){
   const b=SAVE;if(ensureDaily())persist();const dd=SAVE.daily.ids.filter(id=>SAVE.daily.done[id]).length;
   const bs=$('#best');bs.innerHTML='';if(b.runs)[['coin',b.silver+' silver','cold'],['flag',b.wins?b.wins+(b.wins>1?' clears':' clear'):'Stage '+Math.min(b.stage||1,4)],['chev','Level '+(b.level||1)],['star',dd+'/3 dailies']].forEach(a=>bs.appendChild(chip(...a)));
   const hw=$('#how');hw.innerHTML='';HOW.forEach(([ic,h,t])=>{const li=elt('li'),x=elt('span');x.append(elt('b','',h),document.createTextNode(t));li.append(icoEl('span','oct',ic),x);hw.appendChild(li);});
-  renderToggles($('#titleToggles'));moveOffer();
+  renderToggles($('#titleToggles'));moveOffer();cloudTurn();cloudShow();
 }
 function startRun(){
   newGame(SAVE.selMap,SAVE.selCap);mode='play';
@@ -3698,7 +3699,7 @@ const LEFT={k:'scrapjaw-left',get(k){try{return localStorage.getItem(this.k+(k||
 const APPV=+((/[?&]app=(\d+)/.exec((window.location||{}).search||'')||[])[1]||0);
 const exitURL=()=>'intent://exit#Intent;scheme=scrapjaw;package=com.koderium.scrapjaw;S.browser_fallback_url='+encodeURIComponent(location.origin+location.pathname+location.search)+';end';
 function exitGame(){persist();snapshotRun();
-  if(APP){audioSleep();try{APP.exit();}catch(e){}setTimeout(byeScreen,900);return;}
+  if(APP){audioSleep();cloudSend();try{APP.exit();}catch(e){}setTimeout(byeScreen,900);return;}
   if(APPV>=3){LEFT.set(String(Date.now()));audioSleep();try{location.href=exitURL();}catch(e){}setTimeout(byeScreen,900);return;}
   if(LEFT.get('-no')){byeScreen();return;}
   LEFT.set(String(Date.now()));audioSleep();try{window.close();}catch(e){}
@@ -5399,7 +5400,7 @@ function selectPlot(id,snap){const p=MAP.plots[id];if(!p)return;MAP.sel=id;if(MA
 function openMap(){
   mode='map';releaseJoy();['#title','#over','#pause','#garage','#quests'].forEach(k=>$(k).classList.remove('show'));hideCards();$('#hud').classList.remove('on');
   if(ensureDaily())persist();checkQuests(false);
-  newGame(SAVE.selMap,SAVE.selCap);refreshMap();mapInit();$('#worldmap').classList.add('show');$('#mSilver').textContent=SAVE.silver;
+  cloudTurn();newGame(SAVE.selMap,SAVE.selCap);refreshMap();mapInit();$('#worldmap').classList.add('show');$('#mSilver').textContent=SAVE.silver;
   const nt=$('#mNote');nt.hidden=!SAVE.refunded;if(SAVE.refunded){nt.textContent=SAVE.refunded+' silver refunded for items that are no longer in the game.';SAVE.refunded=0;persist();}
   selectPlot(SAVE.selMap,true);
   const fr=SAVE.maps.filter(id=>!SAVE.seen.includes(id)&&MAP.plots[id]);MAP.fresh=null;if(fr.length){MAP.fresh={ids:fr,t:MAP.t+.9,i:-1,pan:!CALM};SAVE.seen=SAVE.maps.slice();persist();}
@@ -5944,7 +5945,7 @@ function moveSend(){const has=SAVE.runs>0||SAVE.silver>0,d=has?JSON.stringify(SA
   moveBox(has?'Move your progress':'No progress here',has?'Found '+saveLine(SAVE)+'. Send it to the new app?':'This browser has no saved Scrapjaw progress.','',has?'Send to the app':'Back to the app',()=>{location.href=to;});}
 // only known fields of the right kind get in; loadSave() then fills in the rest
 function cleanSave(t){let o;try{o=JSON.parse(t);}catch(e){return null;}if(!o||typeof o!=='object'||Array.isArray(o))return null;const s={},num=v=>Number.isFinite(v)&&v>=0?Math.floor(v):0,word=v=>typeof v==='string'&&/^[\w-]{0,40}$/.test(v);
-  for(const k of ['silver','runs','stage','level','wins'])s[k]=num(o[k]);
+  for(const k of ['silver','runs','stage','level','wins','moved'])s[k]=num(o[k]);
   for(const k of ['mods','caps','maps','seen','decOwn','crew','kit','chassis'])if(Array.isArray(o[k]))s[k]=o[k].filter(word);
   for(const k of ['selMap','selCap','selCrew','selKit','selMod','selChassis'])if(word(o[k]))s[k]=o[k];
   const obj=(v,f)=>{const r={};if(v&&typeof v==='object')for(const k of Object.keys(v))if(word(k)&&f(v[k]))r[k]=v[k];return r;},n_=v=>Number.isFinite(v),b_=v=>v===true||n_(v);
@@ -5954,6 +5955,51 @@ function cleanSave(t){let o;try{o=JSON.parse(t);}catch(e){return null;}if(!o||ty
 window.scrapSave=()=>{if(!APP)return;let t='';try{t=String(APP.takeSave()||'');}catch(e){}if(!t)return;const s=cleanSave(t);if(!s)return;if(mode==='play')pauseGame();
   moveBox('Progress found',saveLine(s)+'. '+(SAVE.runs?'It replaces the progress in this app ('+saveLine(SAVE)+').':'Use it in this app?'),'Cancel','Use it',()=>{s.moved=1;store.set(s);SAVE=loadSave();persist();$('#move').classList.remove('show');sfx('quest');showTitle();});};
 $('#moveBtn').addEventListener('click',()=>{sfx('click');moveBox('Move my old progress','Your phone opens Scrapjaw in Chrome. Tap Send to the app there, and your silver and unlocks come back here.','Cancel','Open Chrome',()=>{$('#move').classList.remove('show');try{APP.moveSave();}catch(e){}});});
+/* ---------- cloud save (Google Play Games, in the Android app from version 5 on) ---------- */
+// The app signs in by itself and hands over what Google has: scrapCloud({state:'none'|'out'|'in', who, data, other}). 'other' is a second copy when two
+// phones saved at once. The rule is that nothing gets lost: 'scrapjaw-cloud' remembers the progress both sides last agreed on (base).
+// Only the phone changed since then: send it. Only Google changed: take it. Both changed: combine them. The app refuses to overwrite a copy we haven't seen and sends that one here instead
+const CKEY='scrapjaw-cloud',cget=()=>{try{return JSON.parse(localStorage.getItem(CKEY))||{};}catch(e){return {};}},cset=v=>{try{localStorage.setItem(CKEY,JSON.stringify(v));}catch(e){}};
+const sorted=v=>Array.isArray(v)?v.slice().sort():v&&typeof v==='object'?Object.keys(v).sort().map(k=>[k,v[k]]).filter(q=>q[1]):v;
+const DONE_KEYS=['silver','runs','stage','level','wins'],HAVE_KEYS=['mods','caps','maps','decOwn','crew','kit','chassis'];
+// what counts as progress: settings and what is picked in the garage don't
+function saveMark(s){const t=JSON.stringify([DONE_KEYS.map(k=>s[k]||0),HAVE_KEYS.map(k=>sorted(s[k]||[])),sorted(s.cleared),sorted(s.best),sorted(s.ms.prog),sorted(s.ms.done)]);let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*33^c)|0;b=(b*31+c)|0;}return (a>>>0).toString(36)+(b>>>0).toString(36)+t.length;}
+const freshSave=s=>!s.runs&&!s.silver&&!s.mods.length;
+function fillSave(s){const keep=store.get();try{store.set(s);return loadSave();}finally{store.set(keep);}}
+function mergeSaves(a,b){ // a's settings and picks, and the best of both
+  const s=JSON.parse(JSON.stringify(a)),top=(x,y)=>{const r=Object.assign({},x);for(const k in y)r[k]=Math.max(r[k]||0,y[k]||0);return r;},any=(x,y)=>Object.assign({},y,x);
+  for(const k of DONE_KEYS)s[k]=Math.max(a[k]||0,b[k]||0);for(const k of HAVE_KEYS)s[k]=[...new Set([...(a[k]||[]),...(b[k]||[])])];s.seen=[...new Set([...(a.seen||[]),...(b.seen||[])])];
+  s.cleared=any(a.cleared,b.cleared);s.best=top(a.best,b.best);s.ms={prog:top(a.ms.prog,b.ms.prog),done:any(a.ms.done,b.ms.done)};
+  if(a.daily.date===b.daily.date)s.daily={date:a.daily.date,ids:a.daily.ids.length?a.daily.ids:b.daily.ids,prog:top(a.daily.prog,b.daily.prog),done:any(a.daily.done,b.daily.done)};else if(b.daily.date>a.daily.date)s.daily=b.daily;
+  return s;}
+function useSave(s){const old=store.get();try{localStorage.setItem('scrapjaw-v1-before',JSON.stringify(old));}catch(e){}
+  s.settings=Object.assign({},s.settings,SAVE.settings);s.moved=1;store.set(s);SAVE=loadSave();store.set(SAVE);}
+function cloudSend(){CLOUD.due=0;if(!CLOUD.on||CLOUD.hold||CLOUD.data)return;const m=saveMark(SAVE),c=cget();if(c.who===CLOUD.who&&c.base===m)return;
+  try{APP.cloudSave(JSON.stringify({v:1,m,save:SAVE}),saveLine(SAVE));}catch(e){}}
+function cloudSoon(){if(!CLOUD.due)CLOUD.due=setTimeout(cloudSend,4000);}
+const cloudRead=t=>{if(!t)return null;try{const o=JSON.parse(t),s=cleanSave(JSON.stringify(o.save));return s&&fillSave(s);}catch(e){return null;}};
+// runs only between runs (title screen and map), because it may replace SAVE
+function cloudTurn(){const m=CLOUD.data;if(!m||!CLOUD.on||$('#move').classList.contains('show'))return;CLOUD.data=null;
+  let g=cloudRead(m.data);const o=cloudRead(m.other);if(o)g=g?mergeSaves(g,o):o;const c=cget(),mine=saveMark(SAVE);
+  if(!g){if(m.data){CLOUD.hold=true;return;}CLOUD.hold=false;if(!freshSave(SAVE)){cset({who:CLOUD.who});cloudSend();}return;} // unreadable: leave it alone
+  CLOUD.hold=false;const his=saveMark(g),base=c.who===CLOUD.who?c.base:'',agree=()=>cset({who:CLOUD.who,base:saveMark(SAVE)}),push=()=>{cset({who:CLOUD.who,base:o?'':his});cloudSend();};
+  const both=()=>{useSave(mergeSaves(SAVE,g));push();cloudShow('Progress combined');};
+  if(his===mine){if(o)push();else agree();return;}
+  if(freshSave(SAVE)||base&&mine===base){useSave(g);if(o)push();else agree();cloudShow('Progress loaded');return;}
+  if(base&&his===base){push();return;}
+  if(c.who&&c.who!==CLOUD.who){CLOUD.hold=true; // another Google account: ask
+    moveBox('Another Google account','It has '+saveLine(g)+'. This phone has '+saveLine(SAVE)+'.','Combine both','Use Google\'s',()=>{$('#move').classList.remove('show');CLOUD.hold=false;useSave(g);if(o)push();else agree();showTitle();});
+    $('#mvNo').onclick=()=>{$('#move').classList.remove('show');CLOUD.hold=false;both();showTitle();};return;}
+  both();}
+let cloudNote='';
+function cloudShow(note){if(note)cloudNote=note;const b=$('#cloudBtn');b.hidden=!(CLOUD.can&&!CLOUD.on);const e=b.parentNode;for(const x of [...e.children])if(x.classList.contains('cl'))x.remove();if(CLOUD.on){const c=chip('star',cloudNote||'Google Play saving is on');c.classList.add('cl');e.appendChild(c);cloudNote='';}}
+window.scrapCloud=m=>{if(!APP||!m)return;if(typeof m==='string')try{m=JSON.parse(m);}catch(e){return;}
+  if(m.state==='saved'){if(CLOUD.on&&m.who===CLOUD.who)try{cset({who:CLOUD.who,base:JSON.parse(m.data).m});}catch(e){}return;} // exactly what Google confirmed, not what was sent last
+  CLOUD.can=m.state!=='none';CLOUD.on=m.state==='in';if(CLOUD.on){CLOUD.who=String(m.who||'');CLOUD.data={data:m.data||'',other:m.other||''};if(mode==='title'||mode==='map'){const was=SAVE;cloudTurn();if(SAVE!==was)mode==='map'?openMap():showTitle();}}
+  cloudShow();};
+function cloudLook(){if(APP&&typeof APP.cloudStart==='function'&&Date.now()-CLOUD.at>60000){CLOUD.at=Date.now();try{APP.cloudStart();}catch(e){}}}
+$('#cloudBtn').addEventListener('click',()=>{sfx('click');try{APP.cloudSignIn();}catch(e){}});
+if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudSend();else cloudLook();});
 $('#installBtn').addEventListener('click',()=>{if(!installEvt)return;installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;$('#installBtn').hidden=true;});});
 
 /* ---------- loop ---------- */
@@ -5988,7 +6034,7 @@ function frame(now){
   render();updateHUD();
   requestAnimationFrame(frame);
 }
-showTitle();byeCheck();if(MOVE)moveSend();else window.scrapSave();
+showTitle();byeCheck();if(MOVE)moveSend();else{window.scrapSave();cloudLook();}
 requestAnimationFrame(frame);
 if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,igniteTree,COMBOS,hasCombo,openLevelCards,showCards,comboOf,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,FILES,REC,recLoad,recPlay,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
 })();

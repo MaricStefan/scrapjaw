@@ -1,0 +1,74 @@
+# Saving to Google Play Games: two phones, a new phone, conflicts, another account, no internet. Google and the app's Cloud.java
+# are replaced by a stand-in with the same rules (never overwrite a copy the game hasn't seen). Run: py -3 tests/cloud.py
+import asyncio, functools, http.server, json, pathlib, threading
+from playwright.async_api import async_playwright
+ROOT=pathlib.Path(__file__).resolve().parent.parent
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+bad=[]
+def ok(c,t): print('ok  ' if c else 'FAIL',t); c or bad.append(t)
+APP="""{const H={who:%s,seen:null};const tell=(state,data='',other='')=>window.scrapCloud&&scrapCloud(JSON.stringify({state,who:H.who,data,other}));
+const take=async()=>{const g=JSON.parse(await srv('get',H.who,''));H.seen=g.data;tell('in',g.data,g.other);};window.__n=0;window.__H=H;
+window.ScrapjawApp={version:()=>5,exit(){},buzz(){},moveSave(){},takeSave:()=>'',
+ async cloudStart(){if(H.none)return tell('none');if(!H.who)return tell('out');if(H.off)return;await take();},
+ async cloudSignIn(){H.who=H.next||'anna';await take();},
+ async cloudSave(t){if(H.off||H.seen===null)return;const r=await srv('put',H.who,JSON.stringify([H.seen,t]));if(r==='ok'){H.seen=t;window.__n++;tell('saved',t);}else await take();}};
+window.__SJ_TEST=a=>window.__api=a;}"""
+async def main():
+    web=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(ROOT)));threading.Thread(target=web.serve_forever,daemon=True).start()
+    url=f'http://localhost:{web.server_address[1]}/';G={};errs=[]
+    def srv(op,who,arg):
+        g=G.setdefault(who,dict(data='',other=''))
+        if op=='get': return json.dumps(g)
+        seen,t=json.loads(arg)
+        if g['data']!=seen: return 'no'
+        G[who]=dict(data=t,other='');return 'ok'
+    cloud=lambda w='anna':json.loads(G[w]['data'])['save']
+    async with async_playwright() as p:
+        b=await p.chromium.launch()
+        async def phone(who='anna',save=None,last=None):
+            c=await b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,service_workers='block');await c.expose_function('srv',srv);await c.add_init_script(APP%json.dumps(who));await c.route('**/three.min.js',lambda r:r.abort())  # the simple 2D view is enough here
+            if save is not None: await c.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('scrapjaw-v1',%s);}"%json.dumps(json.dumps(save)))
+            if last: await c.add_init_script("if(!sessionStorage.y){sessionStorage.y=1;localStorage.setItem('scrapjaw-cloud',%s);}"%json.dumps(json.dumps(last)))
+            g=await c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));await start(g);return g
+        async def start(g): await g.goto(url);await g.wait_for_timeout(700)
+        S=lambda g:g.evaluate("JSON.parse(localStorage.getItem('scrapjaw-v1')||'{}')")
+        earn=lambda g,n,mod='':g.evaluate("([n,m])=>{const a=__api;a.startRun();a.G.p.totalXp=0;a.SAVE.silver+=n;if(m&&!a.SAVE.mods.includes(m))a.SAVE.mods.push(m);a.endRun('quit');a.endCine&&a.endCine();}",[n,mod])
+        flush=lambda g:g.wait_for_timeout(4500)
+        # first phone
+        a=await phone('');ok(await a.is_visible('#cloudBtn'),'signed out: the button is there');await earn(a,500,'plow');await flush(a);ok('anna' not in G,'nothing is sent before signing in')
+        await start(a);await a.tap('#cloudBtn');await a.wait_for_timeout(500);ok(cloud()['silver']==500 and cloud()['mods']==['plow'],'signing in saves the progress')
+        ok(not await a.is_visible('#cloudBtn') and 'Google Play' in await a.inner_text('.trow'),'and the title says so');await a.evaluate("__H.next='anna'")
+        A=await phone('anna',await S(a));await A.wait_for_timeout(200);n=await A.evaluate('__n');ok(n==0,'same progress: nothing to send')
+        await earn(A,100);await flush(A);ok(cloud()['silver']==600 and await A.evaluate('__n')==1,'a finished run is saved, once')
+        # a new phone
+        B=await phone('anna');s=await S(B);ok(s['silver']==600 and s['mods']==['plow'] and s['runs']==cloud()['runs'],'new phone or reinstall: everything is back')
+        # B spends silver, A was not played: A follows, silver goes DOWN on A
+        await B.evaluate("()=>{__api.SAVE.silver-=400;__api.SAVE.mods.push('saws');}");await earn(B,0);await flush(B);ok(cloud()['silver']==200,'spending is saved')
+        await start(A);s=await S(A);ok(s['silver']==200 and 'saws' in s['mods'],'the other phone takes the newer progress')
+        # both played without seeing each other
+        await A.evaluate("__H.off=1");await earn(A,1000,'tesla');await earn(B,50,'flamer');await flush(B)
+        await start(A);await A.wait_for_timeout(400);s=await S(A);ok(s['silver']==1200 and {'plow','saws','tesla','flamer'}<=set(s['mods']),'both played: combined, nothing lost');ok(cloud()['silver']==1200 and 'tesla' in cloud()['mods'],'and Google has it')
+        # Google changed while A is in a run: A's save is refused, then combined after the run
+        await start(B);await A.evaluate("__api.startRun()");await earn(B,300,'light');await flush(B);await A.evaluate("()=>{__api.SAVE.silver+=10;__api.endRun('quit');__api.endCine&&__api.endCine();}");await flush(A)
+        ok('light' in cloud()['mods'],'a copy the phone has not seen is never overwritten');await A.evaluate("document.querySelector('#menuBtn').click()");await A.wait_for_timeout(500);s=await S(A)
+        ok('light' in s['mods'] and s['silver']>=1500 and cloud()['mods'].count('light')==1,'back on the map it is combined');await flush(A)
+        # two copies at Google
+        x=json.loads(G['anna']['data']);y=json.loads(G['anna']['data']);x['save']['silver']=5000;y['save']['mods'].append('drone');G['anna']=dict(data=json.dumps(x),other=json.dumps(y));await start(A);await A.wait_for_timeout(500);s=await S(A)
+        ok(s['silver']==5000 and 'drone' in s['mods'] and G['anna']['other']=='' and cloud()['silver']==5000 and 'drone' in cloud()['mods'],'two copies at Google are settled')
+        # two quick saves: only what Google confirmed counts as stored
+        await A.evaluate("()=>{const a=ScrapjawApp,f=a.cloudSave;let n=0;a.cloudSave=t=>{if(++n===1)return f(t);};a.__f=f;}");await earn(A,7);await A.evaluate("()=>{Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));}")
+        await earn(A,9);await A.evaluate("document.dispatchEvent(new Event('visibilitychange'))");await A.wait_for_timeout(300);await start(A);s=await S(A);ok(s['silver']==5016 and cloud()['silver']==5016,'a lost second save is sent again, not forgotten')
+        # another account
+        G['bob']=dict(data=json.dumps(dict(v=1,save=dict(silver=77,runs=3,level=9,mods=['napalm'],ms={},daily={},best={},cleared={},decor={},settings={}))),other='')
+        await a.context.close();await B.context.close();C=await phone('bob',await S(A),dict(who='anna',base='x'));t=await C.inner_text('#mvM');ok('77 silver' in t and '5016 silver' in t,'another account: asks first');ok(cloud('bob')['silver']==77 and (await S(C))['silver']==5016,'and changes nothing until then')
+        await C.tap('#mvYes');await C.wait_for_timeout(300);s=await S(C);ok(s['silver']==77 and s['mods']==['napalm'],"Use Google's");ok(json.loads(await C.evaluate("localStorage.getItem('scrapjaw-v1-before')"))['silver']==5016,'the replaced progress is kept aside')
+        # damaged copy, no service, offline
+        G['cara']=dict(data='{broken',other='');D=await phone('cara',await S(A));await earn(D,5);await flush(D);ok(G['cara']['data']=='{broken' and (await S(D))['silver']==5021,'an unreadable copy is left alone, and so is the phone')
+        E=await phone('');await E.evaluate("()=>{__H.none=1;ScrapjawApp.cloudStart();}");ok(not await E.is_visible('#cloudBtn'),'no Google services: no button')
+        # settings stay with the phone
+        F=await phone('anna',dict(settings=dict(sound=False,music=False,haptic=False,autoAb=False)));s=await S(F);ok(s['silver']==5016 and s['settings']['sound'] is False,'sound settings stay with the phone')
+        n=len(G['anna']['data']);ok(n<20000,f'a save is small: {n} characters')
+        ok(not errs,'no page errors '+' '.join(errs)[:300]);await b.close()
+    web.shutdown();raise SystemExit(1 if bad else 0)
+asyncio.run(main())
