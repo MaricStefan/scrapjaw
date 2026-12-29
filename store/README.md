@@ -89,8 +89,10 @@ The project is `E:\IDEAS\scrapjaw-android` (outside this repo, because the signi
 - Setup in Play Console, once (Grow users → Play Games Services → Setup and management → Configuration):
   1. "No, my game doesn't use Google APIs", name Scrapjaw, Create. The project ID is under the name.
   2. Configure the OAuth consent screen (External, scopes `games` and `games_lite`) and publish it.
-  3. Add credential → Android → create an OAuth client: package `com.koderium.scrapjaw`, SHA-1 of the **App signing key** (Test and release → Setup → App signing). A second one with the **Upload key** SHA-1 lets a directly installed APK sign in too.
+  3. Credentials: Google signs this app with **three** keys, so there are three Android OAuth clients and three credentials (package `com.koderium.scrapjaw`), each with the SHA-1 from the App signing page: the key under "Previous app signing keys" (Android 16 and older, so most phones; this is the one for new installs), and the classical and post-quantum keys "in use" (Android 17 and newer). If Google changes a key, add its SHA-1 the same way.
   4. Edit properties: turn **Saved games** on.
   5. Testers → Release tracks: add Internal testing and Closed testing.
   6. Before the public release: publish the Play Games Services project first, then the app.
 - Same release: Data safety form and listing (`forms.md`).
+
+Done on 2026-12-29: steps 1 to 5, project ID 468458372262. Still open: step 6, before the public release.
