@@ -33,6 +33,8 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.window.OnBackInvokedDispatcher;
 
+import org.json.JSONObject;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.SecureRandom;
@@ -52,6 +54,7 @@ public class LauncherActivity extends Activity {
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private FrameLayout root;
+    private Cloud cloud;
     private WebView web;
     private View splash;
     private boolean shown;
@@ -75,6 +78,9 @@ public class LauncherActivity extends Activity {
         logo.setBackgroundColor(COLOR);
         logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         splash = logo;
+        cloud = new Cloud(this, json -> {
+            if (web != null) web.evaluateJavascript("window.scrapCloud&&scrapCloud(" + JSONObject.quote(json) + ")", null);
+        });
         takeIntent(getIntent());
         makeWeb();
         root.addView(splash, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -219,10 +225,10 @@ public class LauncherActivity extends Activity {
 
     @SuppressWarnings("unused")
     private class Bridge {
-        /** 4 = the first app version without Chrome. */
+        /** 4 = the first app version without Chrome, 5 = saving to Google Play Games. */
         @JavascriptInterface
         public int version() {
-            return 4;
+            return 5;
         }
 
         @JavascriptInterface
@@ -245,6 +251,22 @@ public class LauncherActivity extends Activity {
             } catch (RuntimeException e) {
                 // vibration is never worth a crash
             }
+        }
+
+        /** The three below answer through window.scrapCloud(). */
+        @JavascriptInterface
+        public void cloudStart() {
+            main.post(() -> cloud.start());
+        }
+
+        @JavascriptInterface
+        public void cloudSignIn() {
+            main.post(() -> cloud.signIn());
+        }
+
+        @JavascriptInterface
+        public void cloudSave(String text, String line) {
+            main.post(() -> cloud.save(text, line));
         }
 
         /** Opens the game in Chrome, where older app versions kept the progress, with a one-time code. */

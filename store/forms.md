@@ -11,7 +11,20 @@ Does your app contain ads? **No**
 ## App content → App access
 All functionality is available without special access (no login). **All functionality is available without any access restrictions**
 
-## App content → Data safety
+## App content → Data safety: from app version 1.3.0 on (saving with Google Play Games)
+Change the form in the same step as the first release with 1.3.0. Until then the answers in the next section are right. The answers follow Google's own list of what the Play Games software collects (https://developer.android.com/games/pgs/data-collection); you confirm them, so read them once.
+- Collect or share any of the required user data types? **Yes**
+- Encrypted in transit? **Yes**
+- Can users ask for their data to be deleted? **Yes**, in their Play Games profile (the privacy policy explains it)
+- Data types, all **Collected**, not Shared (Google handles them as our service provider), not ephemeral:
+  - Personal info → **User IDs** (the Play Games player): optional; purposes App functionality, Account management
+  - App activity → **Other actions** (saved game progress): optional; purpose App functionality
+  - App activity → **App interactions** (Google's own usage data): required; purpose Analytics
+  - App info and performance → **Diagnostics** (Google's own): required; purpose Analytics
+- App access stays the same: everything works without signing in.
+- Store listing: change "No ads, no accounts, no data collected" to "No ads, no account needed".
+
+## App content → Data safety: up to 1.2.0
 - Does your app collect or share any of the required user data types? **No**
 - (If asked) Is all user data encrypted in transit? Not applicable: no user data is sent. The game is served over HTTPS.
 - (If asked) Do you provide a way for users to request that their data is deleted? Not applicable: no data is collected. Progress lives only on the device and is removed by clearing storage or uninstalling.

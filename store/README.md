@@ -77,8 +77,20 @@ Without this, the app shows a browser address bar at the top.
 The project is `E:\IDEAS\scrapjaw-android` (outside this repo, because the signing key is there). Copies of its own files are in `store/android/`; keep them the same.
 - `LauncherActivity.java` is the whole app: it loads the hosted game, so game updates still arrive by pushing to `main`. Offline, the game's service worker takes over; for a first start without internet there's a copy of the game inside the app (`packGame` in `app/build.gradle` takes it from this repo at every build).
 - The game sees `window.ScrapjawApp` (`APP` in `index.html`): `version()`, `exit()`, `buzz(list)`, `moveSave()`, `takeSave()`. The phone's back button calls `scrapBack()`.
-- Progress from versions 1 to 3 is in Chrome's storage. "Move my old progress" on the title screen opens `?move=<one-time code>` in Chrome, and that page hands the progress back through `scrapjaw://save`. The app only accepts it with the code it gave out.
+- Progress from versions 1 to 3 is in Chrome's storage. "Move old progress" on the title screen opens `?move=<one-time code>` in Chrome, and that page hands the progress back through `scrapjaw://save`. The app only accepts it with the code it gave out.
 - **Never run `bubblewrap update`, and answer No if `bubblewrap build` offers to update the project**: both would bring the Chrome version back.
 - New version: raise `versionCode` and `versionName` in `app/build.gradle` and the same numbers in `twa-manifest.json`, write the SHA-1 of `twa-manifest.json` into `manifest-checksum.txt`, run `bubblewrap build`, upload the new `.aab`.
 - Test app: `gradlew assembleDebug` makes "Scrapjaw Test" (`com.koderium.scrapjaw.dev`), which installs next to the real one and needs no password.
 - Tests: `py -3 tests/app.py` (the game's side, with a stand-in for the app).
+
+### Saving with Google Play Games (app version 5, 1.3.0)
+- `Cloud.java` reads and writes one saved game (`progress`). It never decides which copy is better and never overwrites one the game hasn't seen; the rules are in `index.html`, section `cloud save`. Tests: `py -3 tests/cloud.py`.
+- The project ID goes into `gradle.properties` (`playGamesId=`, not a secret). With 0, saving to Google is off and the app works like 1.2.0.
+- Setup in Play Console, once (Grow users → Play Games Services → Setup and management → Configuration):
+  1. "No, my game doesn't use Google APIs", name Scrapjaw, Create. The project ID is under the name.
+  2. Configure the OAuth consent screen (External, scopes `games` and `games_lite`) and publish it.
+  3. Add credential → Android → create an OAuth client: package `com.koderium.scrapjaw`, SHA-1 of the **App signing key** (Test and release → Setup → App signing). A second one with the **Upload key** SHA-1 lets a directly installed APK sign in too.
+  4. Edit properties: turn **Saved games** on.
+  5. Testers → Release tracks: add Internal testing and Closed testing.
+  6. Before the public release: publish the Play Games Services project first, then the app.
+- Same release: Data safety form and listing (`forms.md`).
