@@ -51,7 +51,7 @@ async def main():
             c,g=await page(APP,own);await g.goto(url);await g.wait_for_timeout(700);await g.evaluate("d=>{window.__save=d;scrapSave();}",data);return c,g
         c,g=await take(d);ok('4321 silver' in await g.inner_text('#mvM'),'the app shows it first');ok(await g.evaluate("__api.SAVE.silver")==0,'nothing changes before you agree')
         await g.tap('#mvYes');await g.wait_for_timeout(200);s=await g.evaluate("JSON.parse(localStorage.getItem('scrapjaw-v1'))")
-        ok(all(s[k]==OLD[k] for k in ('silver','runs','level','wins','mods','cleared','settings')) and 'greta' in s['caps'] and 'ridge' in s['maps'] and s['best']['time']==900 and s['ms']['prog']['m_scrap']==240,'everything arrives')
+        ok(all(s[k]==OLD[k] for k in ('silver','runs','level','wins','mods','cleared')) and s['settings']==dict(OLD['settings'],cloud=True) and 'greta' in s['caps'] and 'ridge' in s['maps'] and s['best']['time']==900 and s['ms']['prog']['m_scrap']==240,'everything arrives')
         ok(await g.evaluate("document.querySelector('#moveBtn').hidden"),'and the offer goes away');await g.reload();await g.wait_for_timeout(600);ok(await g.evaluate("__api.SAVE.silver")==4321,'it is still there after a restart');await c.close()
         c,g=await take(d,json.dumps(dict(silver=50,runs=2)));ok('replaces' in await g.inner_text('#mvM'),'progress already in the app: warns first');await g.tap('#mvNo');ok(await g.evaluate("__api.SAVE.silver")==50,'Cancel keeps it');await c.close()
         for junk in ('','{','[]','null','{"silver":"<img src=x onerror=alert(1)>","mods":["<b>",{},"plow"],"caps":5,"maps":{},"cleared":[1],"daily":"x","ms":null,"best":{"time":"x"},"settings":{"sound":"no"}}'):
