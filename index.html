@@ -188,7 +188,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #title{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 .xbtn{position:absolute;margin:0!important;top:calc(8px + var(--sat));right:calc(10px + var(--sar));width:44px;height:44px;z-index:3;border:3px solid #15130e;border-radius:6px;background:linear-gradient(#b8432c,#8a2a1c);color:#fff;font-size:30px;line-height:1;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.45)}
 .xbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
-#quitBox,#settings{z-index:5}#settings .panel{max-width:560px}.setl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#quitBox,#settings{z-index:5}#settings .panel{max-width:560px}.seth{display:flex;align-items:center;justify-content:space-between;gap:12px}.seth .btn{flex:none;min-width:120px;padding:7px 14px}
+.lang{display:flex;gap:6px;margin-top:8px}.lang button{flex:1 1 0;min-width:0;border:3px solid var(--line);border-radius:8px;background:linear-gradient(#4c5138,#393d2a);color:var(--ink);padding:8px 2px;font-size:16px;font-weight:700}.lang button[aria-checked="true"]{background:linear-gradient(#8bb055,#5f7f39)}
+.setl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .sw{display:flex;align-items:center;gap:8px;border:3px solid var(--line);border-radius:8px;background:linear-gradient(#4c5138,#393d2a);padding:9px 10px;font-size:18px;font-weight:700;text-align:left;color:var(--ink);min-width:0}.sw svg{width:20px;height:20px;flex:none}.sw span{flex:1;min-width:0}
 .sw i{flex:none;width:44px;height:24px;border-radius:13px;background:#1a1b13;border:2px solid #15130e;box-sizing:border-box;position:relative}.sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8d8f78;transition:left .15s,background .15s}.sw[aria-checked="true"] i{background:#5f7f39}.sw[aria-checked="true"] i::after{left:22px;background:#fff}.sw[aria-checked="false"] span,.sw[aria-checked="false"] svg{opacity:.65}
 .setg{display:flex;align-items:center;gap:12px;margin-top:8px;padding:9px 10px;border:3px solid var(--line);border-radius:8px;background:#1f2116}.setg[hidden]{display:none}.setg>div{flex:1;min-width:0}.setg b{display:block;font-size:18px;line-height:1.15}.setg small{display:block;font-size:15px;line-height:1.2;color:var(--muted)}.setg .btn{flex:none;min-width:104px;padding:8px 10px;font-size:17px}.setg .btn:disabled{opacity:.6}
@@ -423,6 +425,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   #overTitle{grid-area:h}#overSub{grid-area:p}#overRecs{grid-area:r;margin-top:6px}#overStats{grid-area:s;margin:14px 0 0}#overQuests{grid-area:q}#overBuild{grid-area:u}#over .btnrow{grid-area:b;align-self:end}
 }
 @keyframes toastL{0%{opacity:0;transform:translateY(-14px)}8%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0}}
+/* translations run longer than the English texts */
+html:not([lang="en"]) :is(#bName,.card .rib,.card .desc,.quest .txt b){overflow-wrap:break-word}html[lang="de"] :is(#bName,.card .rib,.card .desc,.quest .txt b){hyphens:auto}html:not([lang="en"]) .btabs button{font-size:14px}
+@media (orientation:landscape) and (max-height:560px){html:not([lang="en"]) .how{font-size:13.6px;padding:5px 8px}html:not([lang="en"]) .how li+li{margin-top:3px}html:not([lang="en"]) #pause .gi{font-size:13.5px;padding:2px 6px 2px 4px}html:not([lang="en"]) #pause .gi small{font-size:12px}html:not([lang="en"]) #pause .panel{padding-top:15px;padding-bottom:12px}html:not([lang="en"]) .btabs button{font-size:13px}html:not([lang="en"]) #bName{font-size:16px}}
 @media (prefers-reduced-motion: reduce){.xpcol .lvl.wait{animation:none!important}.fcoin{display:none}.hpbar.hit,.hpbar.low #hpf,.hpbar.low .crk,.cpop,.bbadge.got,.bi.got .r,.bstate.got{animation:none!important}.panel::before,.titlewrap .tr::before,.big::after,.jaw i,.card .ico,.card .ico::before,.card .ico::after,.quest .qbar i,#over.show .rec,#over.show .stats div,#over.show .gi,#over.show .stampx{animation:none!important}#cards.show .card{animation:none}#title.show .titlewrap,#startBtn,#garage.show .bleft,#garage.show .bmid,#garage.show .broll,#worldmap.show .mcard,.bi.view .r,#bName,#mName{animation:none}#banner.go{animation-duration:2.4s;animation-name:banr}@keyframes banr{0%,85%{opacity:1}100%{opacity:0}}
   #toast.go{animation-name:toastr}.slot.ready{animation:none}@keyframes toastr{0%,85%{opacity:1}100%{opacity:0}}}
 </style>
@@ -458,9 +463,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
   <div class="overlay" id="quitBox"><div class="panel"><h2 id="quitT">Leave Scrapjaw?</h2><p id="quitM">Your progress is saved.</p><div class="btnrow"><button class="btn" id="quitNo">Stay</button><button class="btn primary" id="quitYes">Leave</button></div></div></div>
   <div class="overlay" id="bye"><div class="panel"><h2>See you soon</h2><p>Your progress is saved and the game is off. Go to your home screen, or close the app from your recent apps.</p><div class="btnrow"><button class="btn primary" id="byeBack">Play again</button></div></div></div>
-  <div class="overlay" id="settings"><div class="panel"><h2>Settings</h2><div class="setl" id="setList"></div>
-    <div class="setg" id="setG" hidden><div><b>Google Play saving</b><small id="setGt" role="status" aria-live="polite"></small></div><button class="btn" id="cloudBtn"></button></div>
-    <div class="btnrow"><button class="btn primary" id="setBack">Done</button></div></div></div>
+  <div class="overlay" id="settings"><div class="panel"><div class="seth"><h2>Settings</h2><button class="btn primary" id="setBack">Done</button></div><div class="setl" id="setList"></div>
+    <div class="lang" id="setLang" role="radiogroup" aria-label="Language"></div>
+    <div class="setg" id="setG" hidden><div><b>Google Play saving</b><small id="setGt" role="status" aria-live="polite"></small></div><button class="btn" id="cloudBtn"></button></div></div></div>
   <div class="overlay" id="move"><div class="panel"><h2 id="mvT"></h2><p id="mvM"></p><div class="btnrow"><button class="btn" id="mvNo"></button><button class="btn primary" id="mvYes"></button></div></div></div>
   <div class="overlay show" id="title">
     <button class="xbtn" id="closeBtn" aria-label="Close the game">&times;</button>
@@ -1561,7 +1566,7 @@ function loadSave(){const s=store.get();s.silver=s.silver||0;s.mods=s.mods||[];s
   s.decOwn=Array.isArray(s.decOwn)?s.decOwn:[];s.decor=Object.assign({style:'',paint:'',emblem:'',pennant:''},s.decor||{});delete s.decor.mascot;
   {const r=s.decOwn.reduce((a,id)=>a+(PET_REFUND[id]||0),0);if(r){s.silver+=r;s.refunded=(s.refunded||0)+r;s.decOwn=s.decOwn.filter(id=>!PET_REFUND[id]);}}
   for(const k in s.decor)if(!s.decOwn.includes(s.decor[k]))s.decor[k]='';
-  s.settings=Object.assign({sound:true,music:true,haptic:true,autoAb:false,cloud:true},s.settings||{});s.selMap=s.maps.includes(s.selMap)?s.selMap:'dust';s.selCap=s.caps.includes(s.selCap)?s.selCap:'sarge';
+  s.settings=Object.assign({sound:true,music:true,haptic:true,autoAb:false,cloud:true,lang:''},s.settings||{});s.selMap=s.maps.includes(s.selMap)?s.selMap:'dust';s.selCap=s.caps.includes(s.selCap)?s.selCap:'sarge';
   s.runs=s.runs||0;s.stage=s.stage||0;s.level=s.level||0;s.wins=s.wins||0;
   s.best=Object.assign({time:0,gold:0,bosses:0},s.best||{});
   const d=s.daily||{};s.daily={date:typeof d.date==='string'?d.date:'',ids:Array.isArray(d.ids)?d.ids:[],prog:d.prog||{},done:d.done||{}};
@@ -2010,7 +2015,7 @@ function parts(x,y,n,col,spd,size,life){
   for(let i=0;i<n;i++){const a=Math.random()*TAU,s=rnd(spd*.3,spd);
     G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(life*.5,life),max:life,col,size:rnd(size*.6,size)});}
 }
-function addText(x,y,s,col){if(G.texts.length>40)G.texts.shift();G.texts.push({x,y,s,col,life:0.8});}
+function addText(x,y,s,col){if(G.texts.length>40)G.texts.shift();G.texts.push({x,y,s:tr(s),col,life:0.8});}
 let bannerTimer=null;
 function banner(t,s){
   const b=$('#banner');b.querySelector('b').textContent=t;b.querySelector('small').textContent=s||'';
@@ -2363,10 +2368,981 @@ function renderToggles(el){
     b.addEventListener('click',()=>{audioInit();SAVE.settings[k]=!SAVE.settings[k];persist();b.setAttribute('aria-pressed',String(SAVE.settings[k]));if(k==='haptic'&&SAVE.settings[k]){buzzEnd=0;buzz([90,60,140]);}});
     el.appendChild(b);});
 }
+/* ---------- languages ---------- */
+// The game is written in English; everything it shows is translated on the way to the screen. LANG_SRC has one line per text: English|Serbian|German|
+// Spanish|French, with {0} {1} for the parts that change (they are translated too when they are known). A text without a line stays English, and so do
+// place names, tank names and captains' first names. Country names come from the browser. A MutationObserver translates every text the menus and HUD
+// put on the page before it is painted; text drawn on the canvas goes through tr(). New texts need a line here: tests/lang.py lists what is missing.
+const LANGS=[['en','English'],['sr','Srpski'],['de','Deutsch'],['es','Español'],['fr','Français']];
+const LANG_SRC=`
+Main Gun|Glavni top|Hauptkanone|Cañón principal|Canon principal
+A turret that turns all the way around and fires heavy shells.|Kupola koja se okreće u krug i ispaljuje teške granate.|Ein Turm, der sich rundum dreht und schwere Granaten feuert.|Una torreta que gira por completo y dispara proyectiles pesados.|Une tourelle qui tourne sur 360° et tire des obus lourds.
+Ram Plow|Ralica|Rammpflug|Pala de embestida|Lame bélier
+Shreds whatever is in front and halves ramming damage you take.|Melje sve ispred tenka i prepolovljava štetu koju trpiš pri udaru.|Zerfetzt alles vor dir und halbiert den Rammschaden, den du nimmst.|Destroza lo que tengas delante y reduce a la mitad el daño que recibes al embestir.|Broie tout ce qui est devant et divise par deux les dégâts de collision subis.
+Side SMGs|Bočni automati|Seiten-MPs|Subfusiles laterales|Mitraillettes latérales
+Submachine guns on both flanks swivel up to 45° toward a target and fire rapid bursts.|Automati na oba boka okreću se do 45° ka meti i pucaju brzim rafalima.|Maschinenpistolen auf beiden Seiten schwenken bis zu 45° zum Ziel und feuern schnelle Salven.|Subfusiles en ambos costados giran hasta 45° hacia el objetivo y disparan ráfagas rápidas.|Des mitraillettes sur chaque flanc pivotent jusqu'à 45° vers la cible et tirent en rafales.
+Side Flamers|Bočni bacači plamena|Seiten-Flammenwerfer|Lanzallamas laterales|Lance-flammes latéraux
+Short burning cones on both flanks.|Kratki plameni mlazevi na oba boka.|Kurze Flammenkegel auf beiden Seiten.|Conos de fuego cortos en ambos costados.|De courts cônes de feu sur chaque flanc.
+Mine Dropper|Minopolagač|Minenleger|Soltaminas|Poseur de mines
+Leaves mines in your tracks while you drive.|Ostavlja mine za tobom dok voziš.|Legt beim Fahren Minen in deine Spur.|Deja minas a tu paso mientras conduces.|Laisse des mines derrière toi quand tu roules.
+Drone Bay|Dronovi|Drohnendock|Hangar de drones|Baie à drones
+A combat drone circles you and shoots.|Borbeni dron kruži oko tebe i puca.|Eine Kampfdrohne umkreist dich und schießt.|Un dron de combate te rodea y dispara.|Un drone de combat tourne autour de toi et tire.
+Turret Layer|Postavljač kupola|Geschützleger|Plantatorretas|Poseur de tourelles
+Plants sentry guns in your tracks. Each one fires at nearby enemies for a while.|Postavlja stražarske topove za tobom. Svaki neko vreme puca na bliske neprijatelje.|Stellt Wachgeschütze in deine Spur. Jedes feuert eine Weile auf nahe Gegner.|Planta torretas a tu paso. Cada una dispara un rato a los enemigos cercanos.|Pose des tourelles derrière toi. Chacune tire un moment sur les ennemis proches.
+Auto Turret|Automatska kupola|Auto-Geschütz|Torreta automática|Tourelle auto
+Spins 360° and fires at the nearest enemy.|Okreće se 360° i puca na najbližeg neprijatelja.|Dreht sich um 360° und feuert auf den nächsten Gegner.|Gira 360° y dispara al enemigo más cercano.|Tourne à 360° et tire sur l'ennemi le plus proche.
+Tesla Coil|Teslin kalem|Teslaspule|Bobina de Tesla|Bobine Tesla
+Lightning chains between enemies and slows them.|Munja skače s neprijatelja na neprijatelja i usporava ih.|Blitze springen zwischen Gegnern über und verlangsamen sie.|Los rayos saltan entre enemigos y los ralentizan.|La foudre saute d'un ennemi à l'autre et les ralentit.
+Twin Autocannon|Dvocevni automat|Zwillingskanone|Autocañón doble|Autocanon double
+Twin barrels on the turret spray small shells at the nearest enemy.|Dve cevi na kupoli zasipaju najbližeg neprijatelja malim granatama.|Zwei Rohre am Turm beschießen den nächsten Gegner mit kleinen Granaten.|Dos cañones en la torreta rocían de proyectiles al enemigo más cercano.|Deux canons sur la tourelle arrosent l'ennemi le plus proche de petits obus.
+Rocket Pods|Raketni lanseri|Raketenbehälter|Lanzacohetes|Paniers à roquettes
+Pods on both flanks fire rockets that fly through enemies.|Lanseri na oba boka ispaljuju rakete koje prolaze kroz neprijatelje.|Behälter auf beiden Seiten feuern Raketen, die durch Gegner fliegen.|Lanzadores en ambos costados disparan cohetes que atraviesan enemigos.|Des paniers sur chaque flanc tirent des roquettes qui traversent les ennemis.
+Napalm Sprayer|Raspršivač napalma|Napalmsprüher|Rociador de napalm|Pulvérisateur de napalm
+Leaves a burning trail behind you while you drive.|Ostavlja vatreni trag za tobom dok voziš.|Hinterlässt beim Fahren eine brennende Spur.|Deja un rastro de fuego mientras conduces.|Laisse une traînée de feu derrière toi quand tu roules.
+Rocket Booster|Raketni pogon|Raketenantrieb|Propulsor|Propulseur
+Boost recharges 30% faster, and its rocket flames scorch whatever is behind you.|Turbo se puni 30% brže, a njegov plamen prži sve iza tebe.|Turbo lädt 30% schneller, und seine Flammen versengen alles hinter dir.|El Turbo se recarga un 30% más rápido y sus llamas queman lo que tengas detrás.|Le Turbo se recharge 30% plus vite et ses flammes brûlent tout ce qui te suit.
+Howitzer|Haubica|Haubitze|Obús|Obusier
+Lobs heavy shells onto the thickest group of enemies.|Baca teške granate na najgušću grupu neprijatelja.|Wirft schwere Granaten in die dichteste Gegnergruppe.|Lanza proyectiles pesados al grupo de enemigos más denso.|Envoie des obus lourds sur le groupe d'ennemis le plus dense.
+Pressure Cannon|Vodeni top|Wasserkanone|Cañón de agua|Canon à eau
+A high-pressure water jet on the turret knocks enemies back and slows them.|Vodeni mlaz pod pritiskom sa kupole odbacuje neprijatelje i usporava ih.|Ein Hochdruckstrahl vom Turm stößt Gegner zurück und verlangsamt sie.|Un chorro a presión desde la torreta empuja a los enemigos y los ralentiza.|Un jet haute pression sur la tourelle repousse les ennemis et les ralentit.
+Troop Bay|Desant|Truppenraum|Compartimento de tropas|Soute à troupes
+Drops friendly riflemen from both flanks. Each pair fights for 15 seconds.|Iskrcava tvoje strelce sa oba boka. Svaki par se bori 15 sekundi.|Setzt auf beiden Seiten eigene Schützen ab. Jedes Paar kämpft 15 Sekunden.|Despliega fusileros aliados por ambos costados. Cada pareja lucha 15 segundos.|Dépose des fusiliers alliés sur les deux flancs. Chaque paire combat 15 secondes.
+Smoke Dischargers|Bacači dima|Nebelwerfer|Lanzahumos|Lance-fumigènes
+Enemy shots that come close have a chance to fizzle out in the smoke.|Neprijateljski hici koji priđu mogu da se ugase u dimu.|Gegnerische Schüsse in deiner Nähe können im Rauch verpuffen.|Los disparos enemigos que se acercan pueden disiparse en el humo.|Les tirs ennemis qui s'approchent peuvent se perdre dans la fumée.
+Escort Bay|Pratnja|Eskorte|Escolta|Escorte
+A small escort tank follows you and shoots at enemies.|Mali tenk te prati i puca na neprijatelje.|Ein kleiner Begleitpanzer folgt dir und schießt auf Gegner.|Un tanque pequeño te sigue y dispara a los enemigos.|Un petit char te suit et tire sur les ennemis.
+Missile Rack|Navođene rakete|Lenkraketen|Lanzamisiles|Lance-missiles
+Fires a homing missile at the toughest enemy, bosses first.|Ispaljuje navođenu raketu na najjačeg neprijatelja, prvo na bosove.|Feuert eine Lenkrakete auf den stärksten Gegner, Bosse zuerst.|Dispara un misil guiado al enemigo más duro, primero a los jefes.|Tire un missile guidé sur l'ennemi le plus coriace, les boss d'abord.
+Harpoon Gun|Harpun|Harpune|Arpón|Harpon
+Spears an enemy and reels it in on a chain, straight into your tracks.|Nabode neprijatelja i lancem ga dovuče pravo pod tvoje gusenice.|Spießt einen Gegner auf und zieht ihn an der Kette unter deine Ketten.|Ensarta a un enemigo y lo arrastra con una cadena hasta tus orugas.|Harponne un ennemi et le ramène par la chaîne sous tes chenilles.
+Saw Blades|Testere|Sägeblätter|Sierras|Lames de scie
+Spinning blades on both flanks cut whatever you drive past.|Rotirajuće testere na oba boka seku sve pored čega prođeš.|Rotierende Blätter auf beiden Seiten zersägen alles, woran du vorbeifährst.|Sierras giratorias en ambos costados cortan todo lo que rozas.|Des lames sur chaque flanc découpent tout ce que tu frôles.
+Junk Catapult|Katapult za otpad|Schrottkatapult|Catapulta de chatarra|Catapulte à ferraille
+What you eat is loaded as junk and thrown at the thickest group of enemies.|Ono što pojedeš puni katapult i leti na najgušću grupu neprijatelja.|Was du frisst, wird geladen und in die dichteste Gegnergruppe geworfen.|Lo que comes se carga como chatarra y se lanza al grupo de enemigos más denso.|Ce que tu manges est chargé puis lancé sur le groupe d'ennemis le plus dense.
+Searchlight|Reflektor|Suchscheinwerfer|Reflector|Projecteur
+Enemies in its beam take extra damage from everything you have.|Neprijatelji u snopu svetla trpe dodatnu štetu od svega što imaš.|Gegner im Lichtkegel nehmen von allem mehr Schaden.|Los enemigos en su haz reciben más daño de todo lo que tienes.|Les ennemis dans son faisceau subissent plus de dégâts de toutes tes armes.
+No special ability: it just keeps firing.|Nema posebnu sposobnost: samo puca bez prestanka.|Keine Spezialfähigkeit: Sie feuert einfach weiter.|Sin habilidad especial: simplemente sigue disparando.|Aucune capacité spéciale : il tire sans arrêt.
+Bulldoze|Buldožer|Planierstoß|Arrasar|Bulldozer
+A shockwave throws enemies in front back and stuns them.|Udarni talas odbacuje neprijatelje ispred tebe i ošamućuje ih.|Eine Druckwelle schleudert Gegner vor dir zurück und betäubt sie.|Una onda de choque lanza hacia atrás a los enemigos de delante y los aturde.|Une onde de choc repousse les ennemis devant toi et les étourdit.
+shockwave reach|domet talasa|Reichweite der Welle|alcance de la onda|portée de l'onde
+Spray Fire|Rafal levo-desno|Streufeuer|Ráfaga barrida|Tir de balayage
+Both SMGs sweep left and right, hosing the flanks with bullets.|Oba automata šaraju levo-desno i zasipaju bokove mecima.|Beide MPs schwenken hin und her und decken die Seiten mit Kugeln ein.|Ambos subfusiles barren a izquierda y derecha y cubren los costados de balas.|Les deux mitraillettes balaient de gauche à droite et arrosent les flancs.
+seconds of spray|trajanje rafala|Feuerdauer|duración de la ráfaga|durée du tir
+Firewall|Vatreni zid|Feuerwand|Muro de fuego|Mur de feu
+Burning strips on the ground to both sides.|Vatrene trake na zemlji sa obe strane.|Brennende Streifen am Boden auf beiden Seiten.|Franjas de fuego en el suelo a ambos lados.|Des bandes de feu au sol des deux côtés.
+burn time|trajanje vatre|Brenndauer|duración del fuego|durée du feu
+Minefield|Minsko polje|Minenfeld|Campo de minas|Champ de mines
+Scatters a ring of mines around you.|Razbacuje krug mina oko tebe.|Verstreut einen Ring aus Minen um dich.|Esparce un anillo de minas a tu alrededor.|Disperse un anneau de mines autour de toi.
+mines|mine|Minen|minas|mines
+Overdrive|Puni gas|Übersteuerung|Sobremarcha|Surrégime
+Drones fire three times faster for a few seconds.|Dronovi nekoliko sekundi pucaju tri puta brže.|Drohnen feuern einige Sekunden lang dreimal so schnell.|Los drones disparan tres veces más rápido unos segundos.|Les drones tirent trois fois plus vite pendant quelques secondes.
+overdrive time|trajanje|Dauer|duración|durée
+Lock-on Burst|Ciljani rafal|Zielsalve|Ráfaga fijada|Rafale verrouillée
+A rapid burst at the toughest enemy nearby, bosses first.|Brzi rafal na najjačeg neprijatelja u blizini, prvo na bosove.|Eine schnelle Salve auf den stärksten Gegner in der Nähe, Bosse zuerst.|Una ráfaga rápida al enemigo cercano más duro, primero a los jefes.|Une rafale sur l'ennemi proche le plus coriace, les boss d'abord.
+shots per burst|hitaca u rafalu|Schüsse pro Salve|disparos por ráfaga|tirs par rafale
+Storm|Oluja|Gewitter|Tormenta|Orage
+Lightning hits many enemies at once and slows them.|Munje pogađaju mnogo neprijatelja odjednom i usporavaju ih.|Blitze treffen viele Gegner auf einmal und verlangsamen sie.|Los rayos golpean a muchos enemigos a la vez y los ralentizan.|La foudre frappe beaucoup d'ennemis à la fois et les ralentit.
+targets|mete|Ziele|objetivos|cibles
+Fortify|Utvrđenje|Verstärken|Fortificar|Fortifier
+Refreshes every sentry and doubles its fire rate.|Obnavlja sve stražarske topove i udvostručuje im brzinu paljbe.|Erneuert alle Wachgeschütze und verdoppelt ihre Feuerrate.|Renueva todas las torretas y duplica su cadencia.|Renouvelle chaque tourelle et double sa cadence.
+fortify time|trajanje|Dauer|duración|durée
+Hailstorm|Grad|Hagelsturm|Granizada|Grêle
+Both barrels fire non-stop for a few seconds.|Obe cevi pucaju bez prestanka nekoliko sekundi.|Beide Rohre feuern einige Sekunden ohne Pause.|Ambos cañones disparan sin parar unos segundos.|Les deux canons tirent sans arrêt pendant quelques secondes.
+hailstorm time|trajanje|Dauer|duración|durée
+Salvo|Salva|Salve|Salva|Salve
+A wide fan of rockets from both flanks.|Široka lepeza raketa sa oba boka.|Ein breiter Raketenfächer von beiden Seiten.|Un amplio abanico de cohetes desde ambos costados.|Un large éventail de roquettes depuis les deux flancs.
+rockets|rakete|Raketen|cohetes|roquettes
+Firestorm|Vatrena oluja|Feuersturm|Tormenta de fuego|Tempête de feu
+Floods a wide strip behind you with fire.|Preplavljuje vatrom široku traku iza tebe.|Überflutet einen breiten Streifen hinter dir mit Feuer.|Inunda de fuego una franja ancha detrás de ti.|Inonde de feu une large bande derrière toi.
+Afterburner|Forsaž|Nachbrenner|Poscombustión|Postcombustion
+A very fast dash that smashes through enemies. You cannot be hurt while it lasts.|Munjevit nalet koji probija neprijatelje. Dok traje, niko ne može da te povredi.|Ein sehr schneller Vorstoß durch Gegner hindurch. Dabei bist du unverwundbar.|Una carrera velocísima que arrolla enemigos. Mientras dura, nada te daña.|Une charge très rapide qui défonce les ennemis. Tu es invulnérable tant qu'elle dure.
+dash time|trajanje naleta|Dauer|duración|durée
+Barrage|Baraž|Sperrfeuer|Bombardeo|Barrage
+Shells rain on a wide area behind you.|Granate zasipaju široko područje iza tebe.|Granaten regnen auf ein weites Gebiet hinter dir.|Llueven proyectiles sobre una zona amplia detrás de ti.|Une pluie d'obus s'abat sur une large zone derrière toi.
+shells|granate|Granaten|proyectiles|obus
+Riot Wave|Veliki talas|Flutwelle|Gran ola|Grande vague
+Pushes everything around you away and stuns it.|Odguruje sve oko tebe i ošamućuje.|Stößt alles um dich herum weg und betäubt es.|Empuja y aturde todo lo que te rodea.|Repousse et étourdit tout ce qui t'entoure.
+wave reach|domet talasa|Reichweite der Welle|alcance de la ola|portée de la vague
+Reinforcements|Pojačanje|Verstärkung|Refuerzos|Renforts
+A full squad lands around you and fights harder.|Ceo odred sleće oko tebe i bori se jače.|Ein ganzer Trupp landet um dich herum und kämpft härter.|Un pelotón entero aterriza a tu alrededor y lucha con más fuerza.|Une escouade entière arrive autour de toi et se bat plus fort.
+troops|vojnici|Soldaten|soldados|soldats
+Smoke Screen|Dimna zavesa|Nebelwand|Cortina de humo|Écran de fumée
+A thick cloud around the tank eats every enemy shot.|Gust oblak oko tenka guta svaki neprijateljski hitac.|Eine dichte Wolke um den Panzer schluckt jeden gegnerischen Schuss.|Una nube densa alrededor del tanque se traga todos los disparos enemigos.|Un nuage épais autour du char avale tous les tirs ennemis.
+screen time|trajanje zavese|Dauer|duración|durée
+Call Support|Pozovi podršku|Unterstützung rufen|Pedir apoyo|Appel de soutien
+A second escort tank joins you for a while.|Drugi prateći tenk ti se pridružuje na neko vreme.|Ein zweiter Begleitpanzer hilft dir eine Weile.|Un segundo tanque de escolta se te une un rato.|Un second char d'escorte te rejoint un moment.
+support time|trajanje podrške|Dauer|duración|durée
+Lock-on Swarm|Roj raketa|Raketenschwarm|Enjambre guiado|Essaim guidé
+A missile for each of the toughest enemies nearby.|Po jedna raketa za svakog od najjačih neprijatelja u blizini.|Je eine Rakete für die stärksten Gegner in der Nähe.|Un misil para cada uno de los enemigos cercanos más duros.|Un missile pour chacun des ennemis proches les plus coriaces.
+missiles|rakete|Raketen|misiles|missiles
+Chain Sweep|Zamah lancem|Kettenschwung|Barrido de cadena|Balayage de chaîne
+Swings the harpoon around the tank on its chain and drags enemies in.|Zavrti harpun na lancu oko tenka i privlači neprijatelje.|Schwingt die Harpune an der Kette um den Panzer und zieht Gegner heran.|Hace girar el arpón con su cadena alrededor del tanque y arrastra a los enemigos.|Fait tournoyer le harpon autour du char et attire les ennemis.
+sweep reach|domet zamaha|Reichweite|alcance|portée
+Blade Throw|Bacanje testera|Klingenwurf|Lanzar sierras|Lancer de lames
+Both blades fly out in a wide curve, cut everything twice and come back.|Obe testere lete u širokom luku, seku sve dvaput i vraćaju se.|Beide Blätter fliegen in weitem Bogen, schneiden alles zweimal und kehren zurück.|Ambas sierras vuelan en una curva amplia, cortan todo dos veces y regresan.|Les deux lames partent en large courbe, coupent tout deux fois et reviennent.
+throw reach|domet bacanja|Wurfweite|alcance|portée
+Dump Load|Istovar|Volle Ladung|Descarga total|Tout balancer
+Throws a whole load of junk at the enemies around you.|Zasipa neprijatelje oko tebe celim tovarom otpada.|Wirft eine ganze Ladung Schrott auf die Gegner um dich.|Lanza toda una carga de chatarra a los enemigos que te rodean.|Balance tout un chargement de ferraille sur les ennemis autour de toi.
+pieces of junk|komada otpada|Schrottteile|piezas de chatarra|morceaux de ferraille
+Blinding Flash|Zaslepljujući blesak|Blendblitz|Destello cegador|Éclair aveuglant
+Wipes out enemy shots nearby and stuns the enemies who fired them.|Briše bliske neprijateljske hice i ošamućuje one koji su ih ispalili.|Löscht gegnerische Schüsse in der Nähe aus und betäubt die Schützen.|Borra los disparos enemigos cercanos y aturde a quienes los hicieron.|Efface les tirs ennemis proches et étourdit ceux qui les ont tirés.
+flash reach|domet bleska|Reichweite|alcance|portée
+Meat Grinder|Mlin za meso|Fleischwolf|Picadora|Hachoir
+Reeled-in enemies take four times the harpoon damage.|Dovučeni neprijatelji trpe četiri puta veću štetu od harpuna.|Herangezogene Gegner nehmen den vierfachen Harpunenschaden.|Los enemigos arrastrados reciben cuatro veces el daño del arpón.|Les ennemis ramenés subissent quatre fois les dégâts du harpon.
+Scorched Earth|Spržena zemlja|Verbrannte Erde|Tierra quemada|Terre brûlée
+Fire on the ground burns 60% hotter.|Vatra na zemlji pali 60% jače.|Feuer am Boden brennt 60% heißer.|El fuego del suelo quema un 60% más.|Le feu au sol brûle 60% plus fort.
+Live Wire|Pod naponom|Unter Strom|Alta tensión|Haute tension
+Lightning hits 50% harder and jumps to two more enemies.|Munja udara 50% jače i skače na još dva neprijatelja.|Blitze treffen 50% härter und springen auf zwei weitere Gegner über.|Los rayos golpean un 50% más y saltan a dos enemigos más.|La foudre frappe 50% plus fort et touche deux ennemis de plus.
+Painted Targets|Obeležene mete|Markierte Ziele|Blancos marcados|Cibles marquées
+Rockets chase enemies in the searchlight.|Rakete jure neprijatelje u snopu reflektora.|Raketen verfolgen Gegner im Scheinwerferlicht.|Los cohetes persiguen a los enemigos bajo el reflector.|Les roquettes suivent les ennemis éclairés par le projecteur.
+Battering Ram|Ovan|Rammbock|Ariete|Bélier
+Ramming hurts 60% more while you Boost.|Udar čini 60% više štete dok je Turbo uključen.|Rammen richtet im Turbo 60% mehr Schaden an.|Embestir hace un 60% más de daño con el Turbo.|Percuter fait 60% de dégâts en plus pendant le Turbo.
+Artillery Park|Artiljerija|Artilleriepark|Parque de artillería|Parc d'artillerie
+Mines and shells blast 25% wider.|Mine i granate eksplodiraju 25% šire.|Minen und Granaten explodieren 25% größer.|Las minas y los proyectiles explotan un 25% más lejos.|Mines et obus explosent 25% plus large.
+Crossfire|Unakrsna vatra|Kreuzfeuer|Fuego cruzado|Feu croisé
+Main Gun and Auto Turret reload 15% faster.|Glavni top i Automatska kupola pune se 15% brže.|Hauptkanone und Auto-Geschütz laden 15% schneller nach.|El Cañón principal y la Torreta automática recargan un 15% más rápido.|Le Canon principal et la Tourelle auto rechargent 15% plus vite.
+Combined Arms|Združene snage|Verbundene Waffen|Armas combinadas|Armes combinées
+Your troops and escorts hit 50% harder.|Tvoji vojnici i pratnja udaraju 50% jače.|Deine Truppen und Begleiter treffen 50% härter.|Tus tropas y escoltas golpean un 50% más.|Tes troupes et escortes frappent 50% plus fort.
+Dug In|Ukopani|Eingegraben|Atrincherados|Retranchés
+Sentries fire 40% faster.|Stražarski topovi pucaju 40% brže.|Wachgeschütze feuern 40% schneller.|Las torretas disparan un 40% más rápido.|Les tourelles tirent 40% plus vite.
+Spotter Drones|Izviđački dronovi|Späherdrohnen|Drones vigía|Drones éclaireurs
+Drones fire 60% faster.|Dronovi pucaju 60% brže.|Drohnen feuern 60% schneller.|Los drones disparan un 60% más rápido.|Les drones tirent 60% plus vite.
+Magnet Crane|Magnetna dizalica|Magnetkran|Grúa magnética|Grue magnétique
+Every lightning strike loads a piece of junk.|Svaki udar munje puni komad otpada.|Jeder Blitzschlag lädt ein Stück Schrott.|Cada rayo carga una pieza de chatarra.|Chaque éclair charge un morceau de ferraille.
+Lead Storm|Olovna kiša|Bleisturm|Lluvia de plomo|Pluie de plomb
+Autocannon and SMG bullets pierce one more enemy.|Meci automata probijaju još jednog neprijatelja.|Kugeln der Zwillingskanone und der MPs durchschlagen einen Gegner mehr.|Las balas del autocañón y los subfusiles atraviesan un enemigo más.|Les balles de l'autocanon et des mitraillettes percent un ennemi de plus.
+Rocket Battery|Raketna baterija|Raketenbatterie|Batería de cohetes|Batterie de roquettes
+Rockets and missiles reload 25% faster.|Rakete se pune 25% brže.|Raketen laden 25% schneller nach.|Los cohetes y misiles recargan un 25% más rápido.|Roquettes et missiles rechargent 25% plus vite.
+Combo: {0}|Kombo: {0}|Kombo: {0}|Combo: {0}|Combo : {0}
+Combo with {0}: {1}|Kombo sa: {0}. {1}|Kombo mit {0}: {1}|Combo con {0}: {1}|Combo avec {0} : {1}
+Twin Breech|Dupli zatvarač|Doppelverschluss|Recámara doble|Double culasse
+Every volley fires a second time a moment later.|Svaki plotun opali još jednom trenutak kasnije.|Jede Salve feuert kurz darauf ein zweites Mal.|Cada andanada se repite un instante después.|Chaque volée part une seconde fois juste après.
+Sabot Rounds|Potkalibarna municija|Treibkäfiggeschosse|Munición sabot|Obus-flèches
+Shells pierce two more enemies and hit 25% harder.|Granate probijaju još dva neprijatelja i udaraju 25% jače.|Granaten durchschlagen zwei Gegner mehr und treffen 25% härter.|Los proyectiles atraviesan dos enemigos más y golpean un 25% más.|Les obus percent deux ennemis de plus et frappent 25% plus fort.
+Grinder Teeth|Zubi za mlevenje|Mahlzähne|Dientes trituradores|Dents broyeuses
+Plow damage +80% and ramming damage +50%.|Šteta ralice +80% i šteta udara +50%.|Pflugschaden +80% und Rammschaden +50%.|Daño de la pala +80% y daño de embestida +50%.|Dégâts de la lame +80% et dégâts de collision +50%.
+Earthquake|Zemljotres|Erdbeben|Terremoto|Séisme
+Bulldoze hits everything around you, with more reach.|Buldožer pogađa sve oko tebe, sa većim dometom.|Planierstoß trifft alles um dich herum, mit mehr Reichweite.|Arrasar golpea todo lo que te rodea, con más alcance.|Bulldozer touche tout autour de toi, avec plus de portée.
+AP Rounds|Pancirna municija|Panzerbrechend|Balas perforantes|Balles perforantes
+Bullets pierce two enemies.|Meci probijaju dva neprijatelja.|Kugeln durchschlagen zwei Gegner.|Las balas atraviesan dos enemigos.|Les balles percent deux ennemis.
+Hose Down|Zalivanje|Dauerfeuer|Manguerazo|Arrosage
+Spray Fire lasts 50% longer and fires faster.|Rafal levo-desno traje 50% duže i puca brže.|Streufeuer hält 50% länger an und feuert schneller.|Ráfaga barrida dura un 50% más y dispara más rápido.|Tir de balayage dure 50% plus longtemps et tire plus vite.
+Hotter Mix|Jača mešavina|Heißere Mischung|Mezcla ardiente|Mélange brûlant
+Flames do 60% more damage and reach 25% further.|Plamen čini 60% više štete i doseže 25% dalje.|Flammen richten 60% mehr Schaden an und reichen 25% weiter.|Las llamas hacen un 60% más de daño y llegan un 25% más lejos.|Les flammes font 60% de dégâts en plus et portent 25% plus loin.
+Inferno Ring|Pakleni krug|Infernoring|Anillo infernal|Anneau infernal
+Firewall rings the whole tank.|Vatreni zid okružuje ceo tenk.|Die Feuerwand umringt den ganzen Panzer.|El Muro de fuego rodea todo el tanque.|Le Mur de feu entoure tout le char.
+Cluster Mines|Kasetne mine|Streuminen|Minas de racimo|Mines à fragments
+Each mine blast scatters three bomblets.|Svaka mina pri eksploziji izbaci tri male bombe.|Jede Minenexplosion verstreut drei kleine Bomben.|Cada mina suelta tres bombitas al explotar.|Chaque explosion de mine disperse trois petites bombes.
+Carpet|Tepih mina|Minenteppich|Alfombra de minas|Tapis de mines
+Minefield drops twice as many mines, already armed.|Minsko polje baca duplo više mina, odmah aktivnih.|Minenfeld wirft doppelt so viele Minen, sofort scharf.|Campo de minas suelta el doble de minas, ya activadas.|Champ de mines pose deux fois plus de mines, déjà armées.
+Swarm Bay|Roj dronova|Schwarmdock|Hangar de enjambre|Baie à essaim
+Two extra drones.|Dva dodatna drona.|Zwei zusätzliche Drohnen.|Dos drones más.|Deux drones de plus.
+Strafing Run|Nalet dronova|Tiefflug|Ataque rasante|Attaque en piqué
+During Overdrive your drones bomb what they fly over.|Dok traje Puni gas, dronovi bombarduju sve što prelete.|Bei Übersteuerung bombardieren deine Drohnen alles, was sie überfliegen.|Durante Sobremarcha, tus drones bombardean lo que sobrevuelan.|Pendant Surrégime, tes drones bombardent ce qu'ils survolent.
+Twin Mount|Dvostruki nosač|Zwillingslafette|Montaje doble|Affût double
+The turret fires 50% faster.|Kupola puca 50% brže.|Das Geschütz feuert 50% schneller.|La torreta dispara un 50% más rápido.|La tourelle tire 50% plus vite.
+Railgun Burst|Elektromagnetni rafal|Railgun-Salve|Ráfaga de riel|Rafale électromagnétique
+Lock-on Burst shots pierce everything and hit twice as hard.|Hici Ciljanog rafala probijaju sve i udaraju duplo jače.|Schüsse der Zielsalve durchschlagen alles und treffen doppelt so hart.|Los disparos de Ráfaga fijada atraviesan todo y golpean el doble.|Les tirs de Rafale verrouillée percent tout et frappent deux fois plus fort.
+Arc Field|Polje munja|Lichtbogenfeld|Campo de arcos|Champ d'arcs
+Lightning chains to three more enemies and slows longer.|Munja skače na još tri neprijatelja i duže usporava.|Blitze springen auf drei weitere Gegner über und verlangsamen länger.|Los rayos saltan a tres enemigos más y ralentizan más tiempo.|La foudre touche trois ennemis de plus et ralentit plus longtemps.
+Supercell|Superćelija|Superzelle|Supercélula|Supercellule
+Storm strikes a second time.|Oluja udara još jednom.|Gewitter schlägt ein zweites Mal zu.|Tormenta golpea una segunda vez.|Orage frappe une seconde fois.
+Heavy Sentries|Teška straža|Schwere Wachen|Torretas pesadas|Tourelles lourdes
+Sentries last and hit 50% more.|Stražarski topovi traju 50% duže i udaraju 50% jače.|Wachgeschütze halten 50% länger und treffen 50% härter.|Las torretas duran y golpean un 50% más.|Les tourelles durent et frappent 50% de plus.
+Airdrop|Pošiljka iz vazduha|Luftabwurf|Envío aéreo|Largage
+Fortify also drops two new sentries beside you.|Utvrđenje spušta i dva nova topa pored tebe.|Verstärken wirft auch zwei neue Wachgeschütze neben dir ab.|Fortificar también suelta dos torretas nuevas a tu lado.|Fortifier largue aussi deux nouvelles tourelles à côté de toi.
+Belt Feed|Redenici|Gurtzuführung|Cinta de munición|Bande de munitions
+Fires 40% faster.|Puca 40% brže.|Feuert 40% schneller.|Dispara un 40% más rápido.|Tire 40% plus vite.
+Tracer Storm|Svetleći meci|Leuchtspursturm|Lluvia trazadora|Déluge traçant
+Hailstorm shells pierce two enemies and hit 50% harder.|Granate Grada probijaju dva neprijatelja i udaraju 50% jače.|Granaten des Hagelsturms durchschlagen zwei Gegner und treffen 50% härter.|Los proyectiles de Granizada atraviesan dos enemigos y golpean un 50% más.|Les obus de Grêle percent deux ennemis et frappent 50% plus fort.
+Extra Pods|Dodatni lanseri|Extra-Behälter|Lanzadores extra|Paniers en plus
+One more rocket from each flank.|Još jedna raketa sa svakog boka.|Eine Rakete mehr pro Seite.|Un cohete más por cada costado.|Une roquette de plus par flanc.
+Ripple Fire|Dupla salva|Wellenfeuer|Fuego en cadena|Tir en chaîne
+Salvo fires a second time.|Salva se ispaljuje još jednom.|Salve feuert ein zweites Mal.|Salva dispara una segunda vez.|Salve tire une seconde fois.
+Sticky Gel|Lepljivi gel|Klebriges Gel|Gel pegajoso|Gel collant
+Fire lasts twice as long and burns 50% hotter.|Vatra traje duplo duže i pali 50% jače.|Feuer hält doppelt so lange und brennt 50% heißer.|El fuego dura el doble y quema un 50% más.|Le feu dure deux fois plus longtemps et brûle 50% plus fort.
+Wall of Fire|Vatreni obruč|Feuerring|Cerco de fuego|Cercle de feu
+Firestorm also rings the whole tank.|Vatrena oluja okružuje i ceo tenk.|Feuersturm umringt auch den ganzen Panzer.|Tormenta de fuego también rodea todo el tanque.|Tempête de feu entoure aussi tout le char.
+Afterglow|Dogorevanje|Nachglühen|Resplandor|Rémanence
+Boost recharges another 25% faster.|Turbo se puni još 25% brže.|Turbo lädt noch einmal 25% schneller.|El Turbo se recarga otro 25% más rápido.|Le Turbo se recharge encore 25% plus vite.
+Shock Exit|Udarni izlaz|Schockende|Salida explosiva|Sortie de choc
+Afterburner ends with a blast around you.|Forsaž se završava eksplozijom oko tebe.|Nachbrenner endet mit einer Explosion um dich herum.|Poscombustión termina con una explosión a tu alrededor.|Postcombustion se termine par une explosion autour de toi.
+Heavy Shells|Teške granate|Schwere Granaten|Proyectiles pesados|Obus lourds
+Bigger blasts that hit 40% harder.|Veće eksplozije koje udaraju 40% jače.|Größere Explosionen, die 40% härter treffen.|Explosiones mayores que golpean un 40% más.|De plus grandes explosions, 40% plus fortes.
+Creeping Barrage|Pokretni baraž|Feuerwalze|Barrera móvil|Barrage roulant
+Barrage fires twice as many shells.|Baraž ispaljuje duplo više granata.|Sperrfeuer schießt doppelt so viele Granaten.|Bombardeo dispara el doble de proyectiles.|Barrage tire deux fois plus d'obus.
+Ice Water|Ledena voda|Eiswasser|Agua helada|Eau glacée
+The jet reaches 30% further and slows twice as long.|Mlaz doseže 30% dalje i usporava duplo duže.|Der Strahl reicht 30% weiter und verlangsamt doppelt so lange.|El chorro llega un 30% más lejos y ralentiza el doble de tiempo.|Le jet porte 30% plus loin et ralentit deux fois plus longtemps.
+Tidal Wave|Plimni talas|Tsunami|Maremoto|Raz-de-marée
+Riot Wave also hurts and throws enemies twice as far.|Veliki talas i povređuje, a odbacuje duplo dalje.|Flutwelle verletzt auch und schleudert Gegner doppelt so weit.|Gran ola también daña y lanza a los enemigos el doble de lejos.|Grande vague blesse aussi et projette les ennemis deux fois plus loin.
+Veterans|Veterani|Veteranen|Veteranos|Vétérans
+Troops last 50% longer and hit 50% harder.|Vojnici ostaju 50% duže i udaraju 50% jače.|Truppen bleiben 50% länger und treffen 50% härter.|Las tropas duran un 50% más y golpean un 50% más.|Les troupes restent 50% plus longtemps et frappent 50% plus fort.
+Second Wave|Drugi talas|Zweite Welle|Segunda oleada|Seconde vague
+Reinforcements drops a second squad.|Pojačanje dovodi i drugi odred.|Verstärkung bringt einen zweiten Trupp.|Refuerzos trae un segundo pelotón.|Renforts amène une seconde escouade.
+Thick Smoke|Gust dim|Dichter Rauch|Humo denso|Fumée épaisse
+20% more shots fizzle, from further away.|Još 20% hitaca se gasi, i to sa veće daljine.|20% mehr Schüsse verpuffen, schon aus größerer Entfernung.|Se disipa un 20% más de disparos, desde más lejos.|20% de tirs en plus se perdent, et de plus loin.
+Blinding Screen|Zaslepljujuća zavesa|Blendender Nebel|Cortina cegadora|Écran aveuglant
+Enemies inside the Smoke Screen are slowed.|Neprijatelji u dimnoj zavesi su usporeni.|Gegner in der Nebelwand werden verlangsamt.|Los enemigos dentro de la Cortina de humo se ralentizan.|Les ennemis dans l'Écran de fumée sont ralentis.
+Twin Escort|Dupla pratnja|Doppelte Eskorte|Escolta doble|Double escorte
+Two escort tanks follow you.|Prate te dva tenka.|Zwei Begleitpanzer folgen dir.|Te siguen dos tanques de escolta.|Deux chars d'escorte te suivent.
+Heavy Support|Teška podrška|Schwere Unterstützung|Apoyo pesado|Soutien lourd
+Call Support brings two tanks that hit twice as hard.|Pozovi podršku dovodi dva tenka koji udaraju duplo jače.|Unterstützung rufen bringt zwei Panzer, die doppelt so hart treffen.|Pedir apoyo trae dos tanques que golpean el doble.|Appel de soutien amène deux chars qui frappent deux fois plus fort.
+Twin Rails|Duple šine|Doppelschienen|Rieles dobles|Doubles rails
+Two missiles per launch.|Dve rakete po ispaljivanju.|Zwei Raketen pro Start.|Dos misiles por lanzamiento.|Deux missiles par tir.
+Cluster Swarm|Kasetni roj|Streuschwarm|Enjambre explosivo|Essaim explosif
+Swarm missiles explode where they hit.|Rakete iz roja eksplodiraju gde pogode.|Schwarmraketen explodieren beim Einschlag.|Los misiles del enjambre explotan al impactar.|Les missiles de l'essaim explosent à l'impact.
+Whaler|Kitolovac|Walfänger|Ballenero|Baleinier
+Harpoons hit bosses, buildings and big machines for triple damage.|Harpuni čine trostruku štetu bosovima, zgradama i velikim mašinama.|Harpunen richten bei Bossen, Gebäuden und großen Maschinen dreifachen Schaden an.|Los arpones hacen triple daño a jefes, edificios y máquinas grandes.|Les harpons font triple dégâts aux boss, bâtiments et grosses machines.
+Double Swing|Dupli zamah|Doppelschwung|Doble barrido|Double balayage
+Chain Sweep swings a second time.|Zamah lancem se ponavlja.|Kettenschwung schwingt ein zweites Mal.|Barrido de cadena gira una segunda vez.|Balayage de chaîne tourne une seconde fois.
+Diamond Teeth|Dijamantski zubi|Diamantzähne|Dientes de diamante|Dents de diamant
+Blades do 60% more damage and are 25% bigger.|Testere čine 60% više štete i veće su 25%.|Sägeblätter richten 60% mehr Schaden an und sind 25% größer.|Las sierras hacen un 60% más de daño y son un 25% más grandes.|Les lames font 60% de dégâts en plus et sont 25% plus grandes.
+Four Blades|Četiri testere|Vier Blätter|Cuatro sierras|Quatre lames
+Blade Throw sends out four blades.|Bacanje testera šalje četiri testere.|Klingenwurf schickt vier Blätter los.|Lanzar sierras envía cuatro sierras.|Lancer de lames envoie quatre lames.
+Double Portion|Dupla porcija|Doppelte Portion|Ración doble|Double portion
+Everything you eat loads two pieces of junk.|Sve što pojedeš puni dva komada otpada.|Alles, was du frisst, lädt zwei Stück Schrott.|Todo lo que comes carga dos piezas de chatarra.|Tout ce que tu manges charge deux morceaux de ferraille.
+Scrapyard|Otpad|Schrottplatz|Chatarrería|Casse
+Dump Load throws twice as much.|Istovar baca duplo više.|Volle Ladung wirft doppelt so viel.|Descarga total lanza el doble.|Tout balancer en lance deux fois plus.
+Twin Lamps|Duple lampe|Doppellampen|Focos dobles|Doubles lampes
+A second beam shines the other way.|Drugi snop svetli na suprotnu stranu.|Ein zweiter Strahl leuchtet in die Gegenrichtung.|Un segundo haz alumbra al lado contrario.|Un second faisceau éclaire de l'autre côté.
+Burning Light|Goruća svetlost|Brennendes Licht|Luz ardiente|Lumière brûlante
+Blinding Flash also sets enemies on fire.|Zaslepljujući blesak i zapali neprijatelje.|Blendblitz setzt Gegner auch in Brand.|Destello cegador también prende fuego a los enemigos.|Éclair aveuglant enflamme aussi les ennemis.
+Front|Napred|Vorn|Frente|Avant
+Sides|Bokovi|Seiten|Lados|Flancs
+Rear|Pozadi|Hinten|Detrás|Arrière
+Top|Gore|Oben|Arriba|Toit
+front|napred|vorn|frente|avant
+sides|bokovi|Seiten|lados|flancs
+rear|pozadi|hinten|detrás|arrière
+top|gore|oben|arriba|toit
+Mounts on the {0}.|Mesto: {0}.|Platz: {0}.|Lugar: {0}.|Place : {0}.
+{0} slot.|Mesto: {0}.|Platz: {0}.|Lugar: {0}.|Place : {0}.
+Ability: {0}.|Sposobnost: {0}.|Fähigkeit: {0}.|Habilidad: {0}.|Capacité : {0}.
+Replaces the Main Gun.|Zamenjuje Glavni top.|Ersetzt die Hauptkanone.|Sustituye al Cañón principal.|Remplace le Canon principal.
+damage|šteta|Schaden|daño|dégâts
+reload|punjenje|Nachladen|recarga|recharge
+barrels|cevi|Rohre|cañones|canons
+drones|dronovi|Drohnen|drones|drones
+harpoons|harpuni|Harpunen|arpones|harpons
+reach|domet|Reichweite|alcance|portée
+hull|trup|Rumpf|casco|coque
+turning|okretanje|Wendigkeit|giro|maniabilité
+max HP|maks. HP|max. HP|HP máx.|HP max
+tank size|veličina tenka|Panzergröße|tamaño del tanque|taille du char
+top speed|najveća brzina|Höchsttempo|velocidad máxima|vitesse max
+shots that fizzle|ugašenih hitaca|verpuffte Schüsse|disparos disipados|tirs dissipés
+jet reach|domet mlaza|Strahlweite|alcance del chorro|portée du jet
+ability cooldown|punjenje sposobnosti|Abklingzeit|recarga de habilidad|recharge de capacité
+enemies pierced|probijenih neprijatelja|Gegner durchschlagen|enemigos atravesados|ennemis percés
+ramming damage|šteta udara|Rammschaden|daño de embestida|dégâts de collision
+guns per side|oružja po boku|Waffen pro Seite|armas por lado|armes par flanc
+flame reach|domet plamena|Flammenweite|alcance de llamas|portée des flammes
+blast radius|domet eksplozije|Explosionsradius|radio de explosión|rayon d'explosion
+mines per drop|mina odjednom|Minen pro Abwurf|minas por suelta|mines par largage
+sentries at once|topova odjednom|Geschütze zugleich|torretas a la vez|tourelles à la fois
+rockets per side|raketa po boku|Raketen pro Seite|cohetes por lado|roquettes par flanc
+blade size|veličina testere|Blattgröße|tamaño de sierra|taille des lames
+impact radius|domet udara|Einschlagradius|radio de impacto|rayon d'impact
+junk per throw|otpada po bacanju|Schrott pro Wurf|chatarra por tiro|ferraille par tir
+damage in the beam|šteta u snopu|Schaden im Licht|daño en el haz|dégâts éclairés
+beam reach|domet snopa|Lichtweite|alcance del haz|portée du faisceau
+targets hit|pogođenih meta|getroffene Ziele|blancos alcanzados|cibles touchées
+pickup range|domet skupljanja|Sammelweite|alcance de recogida|portée de ramassage
+damage blocked|zaustavljena šteta|Schaden geblockt|daño bloqueado|dégâts bloqués
+Boost cooldown|punjenje Turba|Turbo-Ladezeit|recarga del Turbo|recharge du Turbo
+Thicker armor|Deblji oklop|Dickere Panzerung|Blindaje grueso|Blindage épais
+Tuned engine|Podešen motor|Getunter Motor|Motor trucado|Moteur réglé
+Scrap magnet|Magnet za otpad|Schrottmagnet|Imán de chatarra|Aimant à ferraille
+Reactive armor|Reaktivni oklop|Reaktivpanzerung|Blindaje reactivo|Blindage réactif
+Ram spikes|Šiljci za udar|Rammdornen|Púas de embestida|Pointes de choc
+Bigger nitro tank|Veći rezervoar nitra|Größerer Nitrotank|Más nitro|Plus de nitro
+Field repair|Popravka na terenu|Feldreparatur|Reparación|Réparation
+Triple upgrade|Trostruko poboljšanje|Dreifach-Upgrade|Mejora triple|Triple amélioration
+Double upgrade|Dvostruko poboljšanje|Doppel-Upgrade|Mejora doble|Double amélioration
+Skip the upgrade and repair 40 hull.|Preskoči poboljšanje i popravi 40 trupa.|Überspringe das Upgrade und repariere 40 Rumpf.|Omite la mejora y repara 40 de casco.|Passe l'amélioration et répare 40 de coque.
+Snow Thrower|Bacač snega|Schneewerfer|Lanzanieves|Canon à neige
+Its shells leave freezing clouds that slow you. Keep moving!|Granate mu ostavljaju ledene oblake koji te usporavaju. Ne staj!|Seine Granaten hinterlassen Eiswolken, die dich bremsen. Bleib in Bewegung!|Sus proyectiles dejan nubes heladas que te frenan. ¡No pares!|Ses obus laissent des nuages glacés qui te ralentissent. Reste en mouvement !
+NKL-26 Aerosan|NKL-26 aerosanke|NKL-26 Aerosan|Aerosán NKL-26|Aérosan NKL-26
+Its propeller whips up snow that slows you. Stay out of its wake!|Elisa diže sneg koji te usporava. Ne vozi za njim!|Sein Propeller wirbelt Schnee auf, der dich bremst. Bleib aus seiner Spur!|Su hélice levanta nieve que te frena. ¡No sigas su estela!|Son hélice soulève de la neige qui te ralentit. Évite son sillage !
+SMK Heavy Tank|Teški tenk SMK|Schwerer Panzer SMK|Tanque pesado SMK|Char lourd SMK
+Two turrets, two targets: one aims at you, one ahead of you.|Dve kupole, dve mete: jedna cilja tebe, druga ispred tebe.|Zwei Türme, zwei Ziele: einer zielt auf dich, einer vor dich.|Dos torretas, dos blancos: una te apunta a ti, otra por delante de ti.|Deux tourelles, deux cibles : l'une te vise, l'autre vise devant toi.
+Tsar Tank|Car-tenk|Zarenpanzer|Tanque del Zar|Char du Tsar
+After a charge its rear wheel sinks into the snow. Hit it then!|Posle naleta zadnji točak mu propadne u sneg. Tada udari!|Nach dem Ansturm versinkt sein Hinterrad im Schnee. Dann schlag zu!|Tras embestir, su rueda trasera se hunde en la nieve. ¡Golpéalo entonces!|Après sa charge, sa roue arrière s'enfonce dans la neige. Frappe à ce moment !
+Object 279|Objekat 279|Objekt 279|Objeto 279|Objet 279
+Its curved hull deflects shots from the front. Dodge the glide, then flank it!|Zaobljen trup odbija hice spreda. Izbegni nalet, pa udari s boka!|Seine runde Wanne lenkt Schüsse von vorn ab. Weich aus, dann greif die Seite an!|Su casco curvo desvía los disparos frontales. ¡Esquiva y ataca su costado!|Sa coque courbe dévie les tirs de face. Esquive, puis attaque son flanc !
+Twin Duster|Dvocevni Daster|Zwillings-Duster|Duster doble|Duster double
+Its twin guns sweep from side to side. Slip past the stream!|Dvocevni top šara levo-desno. Provuci se pored rafala!|Seine Zwillingskanonen schwenken hin und her. Schlüpf am Strahl vorbei!|Sus cañones dobles barren de lado a lado. ¡Cuélate entre las balas!|Ses deux canons balaient de gauche à droite. Faufile-toi entre les tirs !
+Two drivers: it never turns around. Hit it when it stops to reverse!|Dva vozača: nikad se ne okreće. Udari kad stane da promeni smer!|Zwei Fahrer: Er wendet nie. Triff ihn, wenn er zum Umkehren anhält!|Dos conductores: nunca da la vuelta. ¡Golpéalo cuando pare a cambiar de marcha!|Deux conducteurs : il ne fait jamais demi-tour. Frappe quand il s'arrête pour repartir !
+It empties its magazine fast, then runs to reload. Chase it down!|Brzo isprazni šaržer, pa beži da ga napuni. Juri ga!|Er leert sein Magazin schnell und flieht dann zum Nachladen. Jag ihn!|Vacía el cargador rápido y huye a recargar. ¡Persíguelo!|Il vide vite son chargeur, puis fuit pour recharger. Rattrape-le !
+Fast, but thinly armored. Hit it when it stops to aim!|Brz, ali slabo oklopljen. Udari kad stane da nacilja!|Schnell, aber dünn gepanzert. Triff ihn, wenn er zum Zielen anhält!|Rápido, pero con poco blindaje. ¡Golpéalo cuando pare a apuntar!|Rapide, mais peu blindé. Frappe quand il s'arrête pour viser !
+No turret: it turns its whole hull to aim. Get around its side!|Nema kupolu: cilja okretanjem celog trupa. Zađi mu s boka!|Kein Turm: Er dreht den ganzen Rumpf zum Zielen. Komm von der Seite!|Sin torreta: gira todo el casco para apuntar. ¡Ve por su costado!|Pas de tourelle : il tourne toute sa coque pour viser. Passe sur son flanc !
+Object 268|Objekat 268|Objekt 268|Objeto 268|Objet 268
+Its shell bursts along the red line. Step aside, then strike while it reloads!|Granata mu eksplodira duž crvene linije. Skloni se, pa udari dok puni!|Seine Granate explodiert entlang der roten Linie. Weich aus und schlag beim Nachladen zu!|Su proyectil estalla por la línea roja. ¡Apártate y golpea mientras recarga!|Son obus éclate le long de la ligne rouge. Écarte-toi, puis frappe pendant qu'il recharge !
+Object 277|Objekat 277|Objekt 277|Objeto 277|Objet 277
+It always goes for your side. Hit it after its salvo!|Uvek ide na tvoj bok. Udari posle njegove salve!|Er greift immer deine Seite an. Schlag nach seiner Salve zu!|Siempre busca tu costado. ¡Golpéalo tras su salva!|Il vise toujours ton flanc. Frappe après sa salve !
+Slow, with a giant gun. Stay close and circle behind it!|Spor, sa ogromnim topom. Drži se blizu i zađi mu iza leđa!|Langsam, mit riesiger Kanone. Bleib nah dran und komm von hinten!|Lento, con un cañón gigante. ¡Pégate y rodéalo por detrás!|Lent, avec un canon géant. Reste près et passe derrière !
+Its nose shrugs off shots. Dodge the charge, then hit it from behind!|Prednji oklop odbija hice. Izbegni nalet, pa udari otpozadi!|Von vorn prallt alles ab. Weich dem Ansturm aus und triff ihn von hinten!|Su frontal aguanta todo. ¡Esquiva la embestida y golpéalo por detrás!|Son avant encaisse tout. Esquive la charge, puis frappe par derrière !
+It digs in on a ridge and fires steadily. Flank it, or strike when it moves!|Ukopa se na grebenu i puca bez prestanka. Zađi mu s boka ili udari kad krene!|Er gräbt sich am Kamm ein und feuert stetig. Umgeh ihn oder schlag zu, wenn er fährt!|Se atrinchera en una cresta y dispara sin parar. ¡Rodéalo o golpéalo cuando se mueva!|Il se retranche sur une crête et tire sans arrêt. Contourne-le, ou frappe quand il bouge !
+It sinks down and shots glance off. Hit it when it rises!|Spusti se i hici se odbijaju. Udari kad se podigne!|Er senkt sich ab und Schüsse prallen ab. Triff ihn, wenn er hochfährt!|Se agacha y los disparos rebotan. ¡Golpéalo cuando se levante!|Il s'abaisse et les tirs ricochent. Frappe quand il se relève !
+Its turret stops nearly every shot. Get behind it!|Kupola mu zaustavlja skoro svaki hitac. Zađi mu iza leđa!|Sein Turm stoppt fast jeden Schuss. Komm von hinten!|Su torreta detiene casi todo. ¡Ponte detrás!|Sa tourelle arrête presque tous les tirs. Passe derrière !
+Only its turret shows over the dune. Wait for its engine to fail!|Samo mu kupola viri iznad dine. Sačekaj da mu otkaže motor!|Nur der Turm ragt über die Düne. Warte, bis sein Motor versagt!|Solo asoma la torreta tras la duna. ¡Espera a que falle su motor!|Seule sa tourelle dépasse de la dune. Attends que son moteur lâche !
+Rally Carrier|Komandni transporter|Sammeltransporter|Transporte de mando|Transport de ralliement
+It shields every enemy inside its ring. Destroy it first!|Štiti sve neprijatelje u svom krugu. Uništi ga prvog!|Er schützt alle Gegner in seinem Ring. Zerstöre ihn zuerst!|Protege a los enemigos dentro de su anillo. ¡Destrúyelo primero!|Il protège tous les ennemis dans son cercle. Détruis-le d'abord !
+Ram Dozer|Udarni buldožer|Rammdozer|Topadora|Bulldozer bélier
+Dodge its charge, then hit it while it is stuck!|Izbegni nalet, pa udari dok je zaglavljen!|Weich dem Ansturm aus und triff ihn, solange er feststeckt!|¡Esquiva su embestida y golpéalo mientras está atascado!|Esquive sa charge, puis frappe tant qu'il est coincé !
+Fire Caller|Prizivač vatre|Feuerrufer|Invocafuegos|Appelle-feu
+It sends out rings of fire. Slip through the gaps!|Šalje vatrene krugove. Provuci se kroz otvore!|Er sendet Feuerringe aus. Schlüpf durch die Lücken!|Lanza anillos de fuego. ¡Cuélate por los huecos!|Il envoie des anneaux de feu. Passe par les trous !
+Its 152 mm turret turns slowly. Circle it!|Kupola od 152 mm se sporo okreće. Kruži oko njega!|Sein 152-mm-Turm dreht langsam. Umkreise ihn!|Su torreta de 152 mm gira despacio. ¡Rodéalo!|Sa tourelle de 152 mm tourne lentement. Tourne autour !
+Rocket salvos land in a wide pattern. Keep moving!|Salve raketa padaju na široko područje. Ne staj!|Raketensalven gehen weit verstreut nieder. Bleib in Bewegung!|Las salvas de cohetes caen muy dispersas. ¡No pares!|Ses salves de roquettes tombent partout. Reste en mouvement !
+A 60 cm siege mortar. Get out of the red ring!|Opsadni minobacač od 60 cm. Beži iz crvenog kruga!|Ein 60-cm-Belagerungsmörser. Raus aus dem roten Ring!|Un mortero de asedio de 60 cm. ¡Sal del círculo rojo!|Un mortier de siège de 60 cm. Sors du cercle rouge !
+Its front armor is very thick. Hit it from the side or rear!|Prednji oklop je veoma debeo. Udari s boka ili otpozadi!|Seine Frontpanzerung ist sehr dick. Triff ihn von der Seite oder von hinten!|Su blindaje frontal es muy grueso. ¡Golpéalo por el lado o por detrás!|Son blindage avant est très épais. Frappe sur le flanc ou l'arrière !
+A flamethrower in the bow. Stay off its nose!|Bacač plamena je napred. Ne stoj ispred njega!|Ein Flammenwerfer im Bug. Bleib nicht vor ihm!|Lleva un lanzallamas delante. ¡No te pongas enfrente!|Un lance-flammes à l'avant. Ne reste pas devant !
+Its mine flail blasts the ground ahead. Dodge the charge!|Lanci za mine razaraju tlo ispred njega. Izbegni nalet!|Sein Minenflegel sprengt den Boden vor ihm. Weich dem Ansturm aus!|Su mayal antiminas revienta el suelo. ¡Esquiva la embestida!|Son fléau à mines laboure le sol. Esquive la charge !
+One 38 cm rocket, then a long reload. Dodge, then strike!|Jedna raketa od 38 cm, pa dugo punjenje. Izbegni, pa udari!|Eine 38-cm-Rakete, dann langes Nachladen. Ausweichen, dann zuschlagen!|Un cohete de 38 cm y luego recarga despacio. ¡Esquiva y golpea!|Une roquette de 38 cm, puis une longue recharge. Esquive, puis frappe !
+Armored Train|Oklopni voz|Panzerzug|Tren blindado|Train blindé
+Destroy the gun cars to break its armor.|Uništi vagone sa topovima da mu probiješ oklop.|Zerstöre die Geschützwagen, um seine Panzerung zu brechen.|Destruye los vagones artillados para romper su blindaje.|Détruis les wagons à canon pour briser son blindage.
+Cultivator No. 6|Kultivator br. 6|Cultivator Nr. 6|Cultivator N.º 6|Cultivator n° 6
+It digs under the ground. Watch for the red ring!|Kopa pod zemljom. Pazi na crveni krug!|Er gräbt sich unter die Erde. Achte auf den roten Ring!|Excava bajo tierra. ¡Atento al círculo rojo!|Il creuse sous terre. Attention au cercle rouge !
+Front armor deflects shots. Flank it!|Prednji oklop odbija hice. Zađi mu s boka!|Die Frontpanzerung lenkt Schüsse ab. Greif von der Seite an!|Su blindaje frontal desvía los disparos. ¡Rodéalo!|Son blindage avant dévie les tirs. Contourne-le !
+Twin T-35s|Dva T-35|T-35-Zwillinge|T-35 gemelos|T-35 jumeaux
+Five turrets each. Kill one and the other goes berserk!|Svaki ima pet kupola. Uništi jedan i drugi će pobesneti!|Je fünf Türme. Zerstöre einen und der andere rastet aus!|Cinco torretas cada uno. ¡Destruye uno y el otro enloquece!|Cinq tourelles chacun. Détruis-en un et l'autre devient fou !
+Destroy the flak wagons to break its cover. Dodge the 80 cm shell!|Uništi protivavionske vagone da ga otkriješ. Izbegni granatu od 80 cm!|Zerstöre die Flakwagen, um seine Deckung zu brechen. Weich der 80-cm-Granate aus!|Destruye los vagones antiaéreos para dejarlo sin defensa. ¡Esquiva el proyectil de 80 cm!|Détruis les wagons antiaériens pour briser sa défense. Esquive l'obus de 80 cm !
+soldiers and scrap|vojnike i otpad|Soldaten und Schrott|soldados y chatarra|des soldats et de la ferraille
+trucks and huts|kamione i kolibe|Lastwagen und Hütten|camiones y chozas|des camions et des cabanes
+light tanks and fuel depots|lake tenkove i skladišta goriva|leichte Panzer und Treibstofflager|tanques ligeros y depósitos de combustible|des chars légers et des dépôts de carburant
+gun towers|topovske kule|Geschütztürme|torres de artillería|des tours à canon
+Common|Obično|Gewöhnlich|Común|Commun
+Rare|Retko|Selten|Raro|Rare
+Epic|Epsko|Episch|Épico|Épique
+New module|Nov modul|Neues Modul|Módulo nuevo|Nouveau module
+Mastery: passive|Majstorstvo: pasivno|Meisterschaft: passiv|Maestría: pasiva|Maîtrise : passive
+Mastery: ability|Majstorstvo: sposobnost|Meisterschaft: Fähigkeit|Maestría: habilidad|Maîtrise : capacité
+Artifact|Artefakt|Artefakt|Artefacto|Artefact
+Rank up|Viši rang|Rangaufstieg|Ascenso|Rang supérieur
+Bank it|Sigurno|Sicher|Asegurar|Sans risque
+High risk|Veliki rizik|Hohes Risiko|Alto riesgo|Risque élevé
+Easy. Thin patrols and light damage. Start here.|Lako. Retke patrole i mala šteta. Počni ovde.|Leicht. Wenige Patrouillen, wenig Schaden. Fang hier an.|Fácil. Pocas patrullas y poco daño. Empieza aquí.|Facile. Peu de patrouilles et de dégâts. Commence ici.
+Hard. Tougher enemies, more of them. 1.4× silver.|Teško. Jači neprijatelji i više njih. 1,4× srebra.|Schwer. Zähere Gegner und mehr davon. 1,4× Silber.|Difícil. Enemigos más duros y más numerosos. 1,4× plata.|Difficile. Ennemis plus coriaces et plus nombreux. 1,4× argent.
+Brutal. Everything hits hard. 1.8× silver.|Brutalno. Sve jako udara. 1,8× srebra.|Brutal. Alles trifft hart. 1,8× Silber.|Brutal. Todo golpea fuerte. 1,8× plata.|Brutal. Tout frappe fort. 1,8× argent.
+Tricky. More patrols, harder hits. 1.2× silver.|Nezgodno. Više patrola, jači udarci. 1,2× srebra.|Knifflig. Mehr Patrouillen, härtere Treffer. 1,2× Silber.|Peliagudo. Más patrullas, golpes más fuertes. 1,2× plata.|Corsé. Plus de patrouilles, coups plus forts. 1,2× argent.
+Tough. Dense patrols through the harvest. 1.35× silver.|Naporno. Guste patrole kroz žetvu. 1,35× srebra.|Hart. Dichte Patrouillen in den Feldern. 1,35× Silber.|Duro. Muchas patrullas entre la cosecha. 1,35× plata.|Rude. Patrouilles denses dans les moissons. 1,35× argent.
+Very hard. The Foundry digs in. 1.7× silver.|Vrlo teško. Livnica se ukopava. 1,7× srebra.|Sehr schwer. Die Gießerei gräbt sich ein. 1,7× Silber.|Muy difícil. La Fundición se atrinchera. 1,7× plata.|Très difficile. La Fonderie se retranche. 1,7× argent.
+Punishing. Every chimney is a gun. 2× silver.|Nemilosrdno. Svaki dimnjak je top. 2× srebra.|Gnadenlos. Jeder Schornstein ist ein Geschütz. 2× Silber.|Implacable. Cada chimenea es un cañón. 2× plata.|Éprouvant. Chaque cheminée est un canon. 2× argent.
+Savage. The clans never stop coming. 2.3× silver.|Divlje. Klanovi samo pristižu. 2,3× srebra.|Wild. Die Clans kommen ohne Ende. 2,3× Silber.|Salvaje. Los clanes no dejan de llegar. 2,3× plata.|Sauvage. Les clans arrivent sans fin. 2,3× argent.
+Merciless. The ground itself wants you dead. 2.7× silver.|Bez milosti. Čak i sama zemlja hoće da te ubije. 2,7× srebra.|Erbarmungslos. Selbst der Boden will dich töten. 2,7× Silber.|Despiadado. Hasta el suelo quiere matarte. 2,7× plata.|Sans pitié. Même le sol veut ta mort. 2,7× argent.
+Tricky. Ice shells slow you down. 1.3× silver.|Nezgodno. Ledene granate te usporavaju. 1,3× srebra.|Knifflig. Eisgranaten bremsen dich. 1,3× Silber.|Peliagudo. Los proyectiles de hielo te frenan. 1,3× plata.|Corsé. Les obus de glace te ralentissent. 1,3× argent.
+Hard. Deep woods and a supply line. 1.6× silver.|Teško. Duboka šuma i linija snabdevanja. 1,6× srebra.|Schwer. Tiefer Wald und eine Nachschublinie. 1,6× Silber.|Difícil. Bosque profundo y una línea de suministro. 1,6× plata.|Difficile. Forêt profonde et ligne de ravitaillement. 1,6× argent.
+Punishing. The storm hides an army. 2.1× silver.|Nemilosrdno. Oluja krije vojsku. 2,1× srebra.|Gnadenlos. Der Sturm verbirgt eine Armee. 2,1× Silber.|Implacable. La tormenta esconde un ejército. 2,1× plata.|Éprouvant. La tempête cache une armée. 2,1× argent.
+Tricky. Dug-in tanks and sandstorms. 1.5× silver.|Nezgodno. Ukopani tenkovi i peščane oluje. 1,5× srebra.|Knifflig. Eingegrabene Panzer und Sandstürme. 1,5× Silber.|Peliagudo. Tanques atrincherados y tormentas de arena. 1,5× plata.|Corsé. Chars enterrés et tempêtes de sable. 1,5× argent.
+Hard. Red cliffs hide the guns. 1.8× silver.|Teško. Crvene litice kriju topove. 1,8× srebra.|Schwer. Rote Klippen verbergen Geschütze. 1,8× Silber.|Difícil. Los acantilados rojos ocultan cañones. 1,8× plata.|Difficile. Les falaises rouges cachent des canons. 1,8× argent.
+Punishing. Everyone wants the water. 2.3× silver.|Nemilosrdno. Svi žele vodu. 2,3× srebra.|Gnadenlos. Alle wollen das Wasser. 2,3× Silber.|Implacable. Todos quieren el agua. 2,3× plata.|Éprouvant. Tout le monde veut l'eau. 2,3× argent.
+Sergeant Brick|Narednik Brick|Feldwebel Brick|Sargento Brick|Sergent Brick
+No perk, no drawback.|Bez prednosti i bez mane.|Kein Vorteil, kein Nachteil.|Sin ventajas ni desventajas.|Ni avantage, ni défaut.
+Gunner Greta|Nišandžija Greta|Schützin Greta|Artillera Greta|Artilleuse Greta
++35% weapon damage. Boost recharges 50% slower.|+35% štete oružja. Turbo se puni 50% sporije.|+35% Waffenschaden. Turbo lädt 50% langsamer.|+35% de daño de armas. El Turbo se recarga un 50% más lento.|+35% de dégâts des armes. Le Turbo se recharge 50% plus lentement.
+Rammer Rolf|Udarač Rolf|Rammer Rolf|Embestidor Rolf|Rolf le Bélier
++70% ramming damage and 10% faster. Takes 20% more damage.|+70% štete udara i 10% brži. Trpi 20% više štete.|+70% Rammschaden und 10% schneller. Nimmt 20% mehr Schaden.|+70% de daño de embestida y 10% más rápido. Recibe un 20% más de daño.|+70% de dégâts de collision et 10% plus rapide. Subit 20% de dégâts en plus.
+Scavenger Sid|Skupljač Sid|Sammler Sid|Chatarrero Sid|Sid le Récupérateur
++50% silver from every run. 20% less max HP.|+50% srebra iz svake partije. 20% manje HP.|+50% Silber aus jedem Einsatz. 20% weniger max. HP.|+50% de plata en cada partida. 20% menos de HP máx.|+50% d'argent à chaque partie. 20% de HP max en moins.
+Iron Ida|Gvozdena Ida|Eiserne Ida|Ida de Hierro|Ida de Fer
++60 max HP and 10% less damage taken. 15% slower.|+60 HP i 10% manje primljene štete. 15% sporija.|+60 max. HP und 10% weniger erlittener Schaden. 15% langsamer.|+60 de HP máx. y recibe un 10% menos de daño. 15% más lenta.|+60 HP max et 10% de dégâts subis en moins. 15% plus lente.
+Lucky Lou|Srećni Lou|Lucky Lou|Lou el Suertudo|Lou le Chanceux
+Rare and Epic upgrades twice as often, +2 rerolls. 10% less weapon damage.|Retka i epska poboljšanja duplo češća, +2 nove podele. 10% manje štete oružja.|Seltene und epische Upgrades doppelt so oft, +2 Neuwürfe. 10% weniger Waffenschaden.|Mejoras raras y épicas el doble de frecuentes, +2 cambios de cartas. 10% menos de daño de armas.|Améliorations rares et épiques deux fois plus fréquentes, +2 relances. 10% de dégâts d'armes en moins.
+Logger Lars|Drvoseča Lars|Holzfäller Lars|Leñador Lars|Bûcheron Lars
+Every 8 trees you flatten refill Boost. Boost recharges 60% slower.|Svakih 8 oborenih stabala puni Turbo. Turbo se puni 60% sporije.|Alle 8 gefällten Bäume füllen den Turbo. Turbo lädt 60% langsamer.|Cada 8 árboles derribados rellenan el Turbo. El Turbo se recarga un 60% más lento.|Tous les 8 arbres abattus, le Turbo est rempli. Il se recharge 60% plus lentement.
+Rally Rosa|Reli Rosa|Rallye-Rosa|Rosa Rally|Rosa Rallye
+Boost is 25% faster and lasts 30% longer. 12% slower the rest of the time.|Turbo je 25% brži i traje 30% duže. Inače 12% sporija.|Turbo ist 25% schneller und hält 30% länger. Sonst 12% langsamer.|El Turbo es un 25% más rápido y dura un 30% más. El resto del tiempo, 12% más lenta.|Le Turbo est 25% plus rapide et dure 30% de plus. Le reste du temps, 12% plus lente.
+Hoarder Hank|Sakupljač Hank|Hamster-Hank|Hank el Acaparador|Hank l'Amasseur
+Every vehicle you destroy adds 1 max HP for the run. Boost recharges 40% slower.|Svako uništeno vozilo dodaje 1 HP do kraja partije. Turbo se puni 40% sporije.|Jedes zerstörte Fahrzeug gibt 1 max. HP für den Einsatz. Turbo lädt 40% langsamer.|Cada vehículo destruido suma 1 HP máx. en la partida. El Turbo se recarga un 40% más lento.|Chaque véhicule détruit ajoute 1 HP max pour la partie. Le Turbo se recharge 40% plus lentement.
+Field Medic Marta|Bolničarka Marta|Sanitäterin Marta|Médica Marta|Infirmière Marta
+Every soldier you eat repairs 2 hull. No health crates drop.|Svaki pojedeni vojnik popravlja 2 trupa. Nema sanduka za popravku.|Jeder gefressene Soldat repariert 2 Rumpf. Keine Reparaturkisten.|Cada soldado que comes repara 2 de casco. No caen cajas de reparación.|Chaque soldat mangé répare 2 de coque. Aucune caisse de réparation.
+Cinder Cass|Plamena Cass|Feuer-Cass|Cass la Ardiente|Cass la Braise
+Ramming sets enemies on fire, and Boost leaves a burning track. 20% less max HP.|Udar pali neprijatelje, a Turbo ostavlja vatreni trag. 20% manje HP.|Rammen setzt Gegner in Brand, und Turbo hinterlässt eine Feuerspur. 20% weniger max. HP.|Embestir prende fuego a los enemigos y el Turbo deja un rastro ardiente. 20% menos de HP máx.|Percuter enflamme les ennemis et le Turbo laisse une traînée de feu. 20% de HP max en moins.
+Colonel Kat|Pukovnica Kat|Oberst Kat|Coronel Kat|Colonel Kat
+Repair and magnet carts show up twice as often. 25% slower.|Kolica za popravku i magnet stižu duplo češće. 25% sporija.|Reparatur- und Magnetwagen kommen doppelt so oft. 25% langsamer.|Los carros de reparación e imán aparecen el doble. 25% más lenta.|Les chariots de réparation et d'aimant viennent deux fois plus souvent. 25% plus lente.
+Trigger Tess|Brza Tess|Abzug-Tess|Tess Gatillo|Tess la Gâchette
+Weapons fire 40% faster. Abilities recharge 40% slower.|Oružja pucaju 40% brže. Sposobnosti se pune 40% sporije.|Waffen feuern 40% schneller. Fähigkeiten laden 40% langsamer.|Las armas disparan un 40% más rápido. Las habilidades se recargan un 40% más lento.|Les armes tirent 40% plus vite. Les capacités se rechargent 40% plus lentement.
+Tinker Tomo|Majstor Tomo|Tüftler Tomo|Tomo el Manitas|Tomo le Bricoleur
+Every module you bolt on starts at level 2. No rerolls.|Svaki novi modul počinje od nivoa 2. Bez nove podele karata.|Jedes neue Modul startet auf Level 2. Keine Neuwürfe.|Cada módulo que montas empieza en nivel 2. Sin cambios de cartas.|Chaque module monté commence au niveau 2. Aucune relance.
+Night Owl Nell|Noćna Nell|Nachteule Nell|Nell la Nocturna|Nell la Noctambule
+Overtime pays double silver, and every stage starts with Boost ready. 15% more enemies before Overtime.|Produžetak daje duplo srebra, a svaka etapa počinje sa punim Turbom. 15% više neprijatelja pre Produžetka.|Die Verlängerung zahlt doppelt Silber, und jede Etappe beginnt mit vollem Turbo. 15% mehr Gegner vor der Verlängerung.|La prórroga paga el doble de plata y cada etapa empieza con el Turbo listo. 15% más de enemigos antes de la prórroga.|La prolongation paie le double d'argent, et chaque étape commence avec le Turbo prêt. 15% d'ennemis en plus avant la prolongation.
+Overclock Ozzy|Ubrzani Ozzy|Turbo-Ozzy|Ozzy Acelerado|Ozzy l'Accéléré
+The whole game runs 1.4× faster. +40% silver.|Cela igra je 1,4× brža. +40% srebra.|Das ganze Spiel läuft 1,4× schneller. +40% Silber.|Todo el juego va 1,4× más rápido. +40% de plata.|Tout le jeu tourne 1,4× plus vite. +40% d'argent.
+Incendiary Rounds|Zapaljiva municija|Brandmunition|Munición incendiaria|Munitions incendiaires
+Your shots set enemies burning.|Tvoji hici pale neprijatelje.|Deine Schüsse setzen Gegner in Brand.|Tus disparos prenden fuego a los enemigos.|Tes tirs enflamment les ennemis.
+Nitro Mines|Nitro mine|Nitrominen|Minas de nitro|Mines nitro
+Boost drops a trail of mines.|Turbo ostavlja trag od mina.|Turbo legt eine Minenspur.|El Turbo deja un rastro de minas.|Le Turbo laisse une traînée de mines.
+Shock Boost|Udarni Turbo|Schockturbo|Turbo de choque|Turbo de choc
+Starting a Boost blasts everything around you.|Pokretanje Turba raznosi sve oko tebe.|Beim Start des Turbos explodiert alles um dich.|Al activar el Turbo estalla todo a tu alrededor.|Lancer le Turbo fait tout exploser autour de toi.
+Ricochet|Rikošet|Querschläger|Rebote|Ricochet
+Shots that hit bounce once to a nearby enemy.|Hici koji pogode jednom se odbiju ka bliskom neprijatelju.|Treffer prallen einmal zu einem nahen Gegner ab.|Los disparos que aciertan rebotan una vez a un enemigo cercano.|Les tirs qui touchent rebondissent une fois vers un ennemi proche.
+Overclock|Ubrzanje|Übertaktung|Aceleración|Surcadençage
+Abilities recharge 25% faster.|Sposobnosti se pune 25% brže.|Fähigkeiten laden 25% schneller.|Las habilidades se recargan un 25% más rápido.|Les capacités se rechargent 25% plus vite.
+Echo Chamber|Eho komora|Echokammer|Cámara de eco|Chambre d'écho
+Abilities have a 15% chance to skip their cooldown.|Sposobnosti imaju 15% šanse da se odmah napune.|Fähigkeiten sind mit 15% Chance sofort wieder bereit.|Las habilidades tienen un 15% de probabilidad de no gastar recarga.|Les capacités ont 15% de chances de ne pas se décharger.
+Vampire Treads|Vampirske gusenice|Vampirketten|Orugas vampíricas|Chenilles vampires
+Every ram kill repairs 3 hull.|Svako uništenje udarom popravlja 3 trupa.|Jeder Kill durch Rammen repariert 3 Rumpf.|Cada baja por embestida repara 3 de casco.|Chaque ennemi percuté à mort répare 3 de coque.
+Scrap Plating|Oklop od otpada|Schrottpanzer|Blindaje de chatarra|Blindage de ferraille
+Every 25 things eaten add 4 max HP.|Svakih 25 pojedenih stvari dodaje 4 HP.|Alle 25 gefressenen Dinge geben 4 max. HP.|Cada 25 cosas comidas suman 4 HP máx.|Tous les 25 objets mangés, +4 HP max.
+Magnet Core|Magnetno jezgro|Magnetkern|Núcleo magnético|Noyau magnétique
+Pickups fly to you from 60% further.|Predmeti ti doleću sa 60% veće daljine.|Beute fliegt aus 60% größerer Entfernung zu dir.|Los objetos vuelan hacia ti desde un 60% más lejos.|Le butin vole vers toi de 60% plus loin.
+Heavy Rounds|Teška municija|Schwere Munition|Munición pesada|Munitions lourdes
++25% weapon damage, 8% slower.|+25% štete oružja, 8% sporiji.|+25% Waffenschaden, 8% langsamer.|+25% de daño de armas, 8% más lento.|+25% de dégâts des armes, 8% plus lent.
+Lucky Coin|Srećni novčić|Glücksmünze|Moneda de la suerte|Pièce porte-bonheur
++2 rerolls; rare and epic upgrades show up more.|+2 nove podele; retka i epska poboljšanja su češća.|+2 Neuwürfe; seltene und epische Upgrades kommen öfter.|+2 cambios de cartas; más mejoras raras y épicas.|+2 relances ; plus d'améliorations rares et épiques.
+Gold Tooth|Zlatni zub|Goldzahn|Diente de oro|Dent en or
++20% silver from this run.|+20% srebra iz ove partije.|+20% Silber aus diesem Einsatz.|+20% de plata en esta partida.|+20% d'argent sur cette partie.
+Field Rations|Vojnička hrana|Feldrationen|Raciones|Rations
+Fighting crews attack 15% faster.|Borbene posade napadaju 15% brže.|Kampfbesatzungen greifen 15% schneller an.|Las tripulaciones de combate atacan un 15% más rápido.|Les équipages de combat attaquent 15% plus vite.
+Hull Down|Zaklon|In Deckung|A cubierto|À couvert
+While you stand still, weapons fire 50% faster.|Dok stojiš u mestu, oružja pucaju 50% brže.|Im Stand feuern Waffen 50% schneller.|Mientras estás quieto, las armas disparan un 50% más rápido.|À l'arrêt, tes armes tirent 50% plus vite.
+War Bonds|Ratne obveznice|Kriegsanleihen|Bonos de guerra|Bons de guerre
+Destroyed vehicles have a 10% chance to pay 10 silver.|Uništena vozila imaju 10% šanse da daju 10 srebra.|Zerstörte Fahrzeuge bringen mit 10% Chance 10 Silber.|Los vehículos destruidos tienen un 10% de probabilidad de dar 10 de plata.|Les véhicules détruits ont 10% de chances de donner 10 d'argent.
+Shrapnel Core|Šrapnel|Splitterkern|Núcleo de metralla|Noyau à éclats
+Destroyed vehicles burst into six shrapnel shots.|Uništena vozila se raspršuju u šest gelera.|Zerstörte Fahrzeuge zerplatzen in sechs Splitter.|Los vehículos destruidos sueltan seis trozos de metralla.|Les véhicules détruits éclatent en six éclats.
+Cowcatcher|Odbojnik|Schienenräumer|Quitapiedras|Chasse-pierres
+Ramming damage grows with your speed, up to +60%.|Šteta udara raste sa brzinom, do +60%.|Rammschaden steigt mit deinem Tempo, bis +60%.|El daño de embestida crece con tu velocidad, hasta +60%.|Les dégâts de collision augmentent avec ta vitesse, jusqu'à +60%.
+First Strike|Prvi udarac|Erstschlag|Primer golpe|Premier coup
++50% damage to enemies that are still unhurt.|+50% štete neoštećenim neprijateljima.|+50% Schaden an unverletzten Gegnern.|+50% de daño a enemigos aún intactos.|+50% de dégâts aux ennemis encore intacts.
+Metal Detector|Detektor metala|Metalldetektor|Detector de metales|Détecteur de métaux
+Destroyed vehicles have a 2% chance to drop a supply chest.|Uništena vozila imaju 2% šanse da daju sanduk sa zalihama.|Zerstörte Fahrzeuge bringen mit 2% Chance eine Nachschubkiste.|Los vehículos destruidos tienen un 2% de probabilidad de dar un cofre.|Les véhicules détruits ont 2% de chances de donner un coffre.
+Convoy Orders|Naređenje konvoju|Konvoibefehl|Órdenes de convoy|Ordres au convoi
+While you Boost, friendly troops, escorts and crews move and fire 50% faster.|Dok je Turbo uključen, vojnici, pratnja i posada kreću se i pucaju 50% brže.|Im Turbo bewegen sich Truppen, Begleiter und Besatzung 50% schneller und feuern schneller.|Con el Turbo, tus tropas, escoltas y tripulación se mueven y disparan un 50% más rápido.|Pendant le Turbo, tes troupes, escortes et équipages bougent et tirent 50% plus vite.
+Field Promotion|Unapređenje|Beförderung|Ascenso en campaña|Promotion
+Every level-up resets all ability cooldowns.|Svaki novi nivo odmah puni sve sposobnosti.|Jeder Levelaufstieg lädt alle Fähigkeiten auf.|Cada subida de nivel recarga todas las habilidades.|Chaque niveau gagné recharge toutes les capacités.
+Scrap Furnace|Peć za otpad|Schrottofen|Horno de chatarra|Four à ferraille
+Everything you eat takes 0.2 s off every ability cooldown.|Sve što pojedeš skraćuje punjenje sposobnosti za 0,2 s.|Alles, was du frisst, verkürzt jede Abklingzeit um 0,2 s.|Todo lo que comes resta 0,2 s a cada recarga de habilidad.|Tout ce que tu manges retire 0,2 s à chaque recharge de capacité.
+Thermite Shells|Termitne granate|Thermitgranaten|Proyectiles de termita|Obus à la thermite
+Main Gun and Autocannon shells leave a small fire where they hit.|Granate Glavnog topa i Dvocevnog automata ostavljaju malu vatru.|Granaten der Hauptkanone und Zwillingskanone hinterlassen kleine Feuer.|Los proyectiles del Cañón principal y del Autocañón dejan un pequeño fuego.|Les obus du Canon principal et de l'Autocanon laissent un petit feu à l'impact.
+Kill Tally|Recke na topu|Abschussliste|Marcas de bajas|Tableau de chasse
+Every vehicle destroyed makes rare and epic upgrades a little more likely.|Svako uništeno vozilo malo povećava šansu za retka i epska poboljšanja.|Jedes zerstörte Fahrzeug macht seltene und epische Upgrades etwas wahrscheinlicher.|Cada vehículo destruido hace un poco más probables las mejoras raras y épicas.|Chaque véhicule détruit rend les améliorations rares et épiques un peu plus probables.
+Dynamo|Dinamo|Dynamo|Dinamo|Dynamo
+Everything you eat recharges Boost a little.|Sve što pojedeš malo puni Turbo.|Alles, was du frisst, lädt den Turbo ein wenig.|Todo lo que comes recarga un poco el Turbo.|Tout ce que tu manges recharge un peu le Turbo.
+Adrenaline|Adrenalin|Adrenalin|Adrenalina|Adrénaline
+Ability cooldowns run 50% faster while you Boost.|Sposobnosti se pune 50% brže dok je Turbo uključen.|Im Turbo laden Fähigkeiten 50% schneller.|Las habilidades se recargan un 50% más rápido con el Turbo.|Les capacités se rechargent 50% plus vite pendant le Turbo.
+Salvage Wrench|Ključ za popravke|Bergeschlüssel|Llave de rescate|Clé de récupération
+Level-ups offer a fourth card: skip the upgrade and repair 40 hull.|Novi nivo nudi i četvrtu kartu: preskoči poboljšanje i popravi 40 trupa.|Beim Levelaufstieg gibt es eine vierte Karte: Upgrade überspringen und 40 Rumpf reparieren.|Al subir de nivel hay una cuarta carta: omitir la mejora y reparar 40 de casco.|Chaque niveau offre une quatrième carte : passer l'amélioration et réparer 40 de coque.
+Conscription|Regrutacija|Einberufung|Reclutamiento|Conscription
+Eating a soldier has a 20% chance to recruit a friendly rifleman.|Pojedeni vojnik ima 20% šanse da ti dovede novog strelca.|Ein gefressener Soldat bringt mit 20% Chance einen eigenen Schützen.|Comer un soldado tiene un 20% de probabilidad de reclutar un fusilero aliado.|Manger un soldat a 20% de chances de recruter un fusilier allié.
+No crew|Bez posade|Keine Besatzung|Sin tripulación|Sans équipage
+Just you and the tank.|Samo ti i tenk.|Nur du und der Panzer.|Solo tú y el tanque.|Juste toi et le char.
+Mechanic|Mehaničar|Mechaniker|Mecánico|Mécanicien
+Repairs 1.5 hull per second once you have not been hit for 5 seconds.|Popravlja 1,5 trupa u sekundi ako te 5 sekundi niko ne pogodi.|Repariert 1,5 Rumpf pro Sekunde, wenn du 5 Sekunden nicht getroffen wurdest.|Repara 1,5 de casco por segundo si pasas 5 segundos sin recibir golpes.|Répare 1,5 de coque par seconde après 5 secondes sans être touché.
+Loader|Punilac|Ladeschütze|Cargador|Chargeur
+Weapons reload 10% faster.|Oružja se pune 10% brže.|Waffen laden 10% schneller nach.|Las armas recargan un 10% más rápido.|Les armes rechargent 10% plus vite.
+Spotter|Osmatrač|Späher|Vigía|Guetteur
++15% weapon range.|+15% dometa oružja.|+15% Waffenreichweite.|+15% de alcance de armas.|+15% de portée des armes.
+Cook|Kuvar|Koch|Cocinero|Cuisinier
+Health crates heal 30% more.|Sanduci popravljaju 30% više.|Reparaturkisten heilen 30% mehr.|Las cajas de reparación curan un 30% más.|Les caisses de réparation soignent 30% de plus.
+Scrounger|Snalažljivko|Schnorrer|Rebuscador|Débrouillard
++15% gold from everything.|+15% zlata od svega.|+15% Gold von allem.|+15% de oro de todo.|+15% d'or sur tout.
+Riflemen|Strelci|Schützen|Fusileros|Fusiliers
+Two soldiers on the deck snipe the closest enemy.|Dva vojnika na tenku gađaju najbližeg neprijatelja.|Zwei Soldaten auf dem Deck beschießen den nächsten Gegner.|Dos soldados en cubierta disparan al enemigo más cercano.|Deux soldats sur le char visent l'ennemi le plus proche.
+Mortar Team|Minobacači|Mörsertrupp|Equipo de mortero|Équipe de mortier
+Every 4 seconds, a shell lands on the thickest group of enemies and leaves the ground burning.|Svake 4 sekunde granata pada na najgušću grupu neprijatelja i ostavlja vatru.|Alle 4 Sekunden trifft eine Granate die dichteste Gegnergruppe und setzt den Boden in Brand.|Cada 4 segundos, un proyectil cae en el grupo de enemigos más denso y deja el suelo ardiendo.|Toutes les 4 secondes, un obus tombe sur le groupe le plus dense et laisse le sol en feu.
+Bazooka Team|Bazukaši|Bazookatrupp|Equipo de bazuca|Équipe de bazooka
+Every 3 seconds, a rocket at the nearest vehicle. Double damage to tanks and heavies.|Svake 3 sekunde raketa na najbliže vozilo. Dupla šteta tenkovima i teškim vozilima.|Alle 3 Sekunden eine Rakete auf das nächste Fahrzeug. Doppelter Schaden an Panzern und schweren Gegnern.|Cada 3 segundos, un cohete al vehículo más cercano. Doble daño a tanques y pesados.|Toutes les 3 secondes, une roquette sur le véhicule le plus proche. Double dégâts aux chars et aux lourds.
+Marksman|Snajperista|Scharfschütze|Tirador|Tireur d'élite
+Every 2.5 seconds, a long-range shot at the toughest enemy, bosses first.|Svake 2,5 sekunde dalekometni hitac na najjačeg neprijatelja, prvo na bosove.|Alle 2,5 Sekunden ein Fernschuss auf den stärksten Gegner, Bosse zuerst.|Cada 2,5 segundos, un disparo lejano al enemigo más duro, primero a los jefes.|Toutes les 2,5 secondes, un tir longue portée sur l'ennemi le plus coriace, les boss d'abord.
+Radio Operator|Radista|Funker|Operador de radio|Opérateur radio
+Every 20 seconds, calls an artillery barrage onto the boss or the biggest crowd.|Svakih 20 sekundi poziva artiljeriju na bosa ili najveću gužvu.|Ruft alle 20 Sekunden Artillerie auf den Boss oder die größte Gruppe.|Cada 20 segundos pide artillería sobre el jefe o el grupo más grande.|Toutes les 20 secondes, appelle l'artillerie sur le boss ou la plus grosse foule.
+Standard|Standard|Standard|Estándar|Standard
+Balanced hull.|Uravnotežen trup.|Ausgewogener Rumpf.|Casco equilibrado.|Coque équilibrée.
+Scout|Izviđač|Aufklärer|Explorador|Éclaireur
+25% less HP, 20% faster, smaller hull.|25% manje HP, 20% brži, manji trup.|25% weniger HP, 20% schneller, kleinerer Rumpf.|25% menos de HP, 20% más rápido, casco más pequeño.|25% de HP en moins, 20% plus rapide, coque plus petite.
+Bulwark|Bedem|Bollwerk|Baluarte|Rempart
+40% more HP, 15% slower, starts bulky.|40% više HP, 15% sporiji, glomazan od početka.|40% mehr HP, 15% langsamer, von Anfang an wuchtig.|40% más de HP, 15% más lento, voluminoso desde el inicio.|40% de HP en plus, 15% plus lent, massif dès le départ.
+Soviet mediums|sovjetski srednji|sowjetische Mittlere|medianos soviéticos|moyens soviétiques
+American mediums|američki srednji|amerikanische Mittlere|medianos americanos|moyens américains
+French lights|francuski laki|französische Leichte|ligeros franceses|légers français
+American lights|američki laki|amerikanische Leichte|ligeros americanos|légers américains
+Soviet heavies|sovjetski teški|sowjetische Schwere|pesados soviéticos|lourds soviétiques
+British heavies|britanski teški|britische Schwere|pesados británicos|lourds britanniques
+Eat 100 soldiers in one run|Pojedi 100 vojnika u jednoj partiji|Friss 100 Soldaten in einem Einsatz|Come 100 soldados en una partida|Mange 100 soldats en une partie
+Destroy 2 bosses|Uništi 2 bosa|Zerstöre 2 Bosse|Destruye 2 jefes|Détruis 2 boss
+Collect 500 gold in one run|Skupi 500 zlata u jednoj partiji|Sammle 500 Gold in einem Einsatz|Reúne 500 de oro en una partida|Ramasse 500 d'or en une partie
+Destroy 300 enemies|Uništi 300 neprijatelja|Zerstöre 300 Gegner|Destruye 300 enemigos|Détruis 300 ennemis
+Eat 8 huts in one run|Pojedi 8 koliba u jednoj partiji|Friss 8 Hütten in einem Einsatz|Come 8 chozas en una partida|Mange 8 cabanes en une partie
+Take out 25 enemy tanks|Uništi 25 neprijateljskih tenkova|Schalte 25 gegnerische Panzer aus|Elimina 25 tanques enemigos|Élimine 25 chars ennemis
+Survive 5 minutes in one run|Preživi 5 minuta u jednoj partiji|Überlebe 5 Minuten in einem Einsatz|Sobrevive 5 minutos en una partida|Survis 5 minutes en une partie
+Eat 100 scrap|Pojedi 100 otpada|Friss 100 Schrott|Come 100 de chatarra|Mange 100 ferrailles
+Reach level 14 in one run|Stigni do nivoa 14 u jednoj partiji|Erreiche Level 14 in einem Einsatz|Llega al nivel 14 en una partida|Atteins le niveau 14 en une partie
+Eat 8 trucks|Pojedi 8 kamiona|Friss 8 Lastwagen|Come 8 camiones|Mange 8 camions
+Complete 3 orders|Izvrši 3 naređenja|Erfülle 3 Befehle|Cumple 3 órdenes|Accomplis 3 ordres
+Take out 6 veterans|Uništi 6 veterana|Schalte 6 Veteranen aus|Elimina 6 veteranos|Élimine 6 vétérans
+Blow up 15 fuel barrels|Raznesi 15 buradi goriva|Sprenge 15 Treibstofffässer|Explota 15 barriles de combustible|Fais sauter 15 barils de carburant
+Destroy 3 helper carts|Uništi 3 pomoćna kolica|Zerstöre 3 Hilfswagen|Destruye 3 carros de ayuda|Détruis 3 chariots d'aide
+Get Mine Dropper to level 10 in one run|Podigni Minopolagač na nivo 10 u jednoj partiji|Bring den Minenleger in einem Einsatz auf Level 10|Lleva Soltaminas al nivel 10 en una partida|Monte Poseur de mines au niveau 10 en une partie
+Eat 300 scrap|Pojedi 300 otpada|Friss 300 Schrott|Come 300 de chatarra|Mange 300 ferrailles
+Clear {0}|Osvoji: {0}|Bezwinge {0}|Supera {0}|Termine {0}
+Eat 1,000 soldiers|Pojedi 1.000 vojnika|Friss 1.000 Soldaten|Come 1000 soldados|Mange 1 000 soldats
+Destroy 10 bosses|Uništi 10 bosova|Zerstöre 10 Bosse|Destruye 10 jefes|Détruis 10 boss
+Reach level 20 in one run|Stigni do nivoa 20 u jednoj partiji|Erreiche Level 20 in einem Einsatz|Llega al nivel 20 en una partida|Atteins le niveau 20 en une partie
+Destroy 2,500 enemies|Uništi 2.500 neprijatelja|Zerstöre 2.500 Gegner|Destruye 2500 enemigos|Détruis 2 500 ennemis
+Destroy 100 tanks in total|Uništi ukupno 100 tenkova|Zerstöre insgesamt 100 Panzer|Destruye 100 tanques en total|Détruis 100 chars au total
+Get Side Flamers to level 10 in one run|Podigni Bočne bacače plamena na nivo 10 u jednoj partiji|Bring die Seiten-Flammenwerfer in einem Einsatz auf Level 10|Lleva Lanzallamas laterales al nivel 10 en una partida|Monte Lance-flammes latéraux au niveau 10 en une partie
+Get Side SMGs to level 10 in one run|Podigni Bočne automate na nivo 10 u jednoj partiji|Bring die Seiten-MPs in einem Einsatz auf Level 10|Lleva Subfusiles laterales al nivel 10 en una partida|Monte Mitraillettes latérales au niveau 10 en une partie
+Get Auto Turret to level 10 in one run|Podigni Automatsku kupolu na nivo 10 u jednoj partiji|Bring das Auto-Geschütz in einem Einsatz auf Level 10|Lleva Torreta automática al nivel 10 en una partida|Monte Tourelle auto au niveau 10 en une partie
+Complete 25 orders|Izvrši 25 naređenja|Erfülle 25 Befehle|Cumple 25 órdenes|Accomplis 25 ordres
+Stop 5 supply trains|Zaustavi 5 vozova sa zalihama|Stoppe 5 Nachschubzüge|Detén 5 trenes de suministros|Arrête 5 trains de ravitaillement
+Destroy 12 mini-bosses|Uništi 12 mini-bosova|Zerstöre 12 Minibosse|Destruye 12 minijefes|Détruis 12 mini-boss
+Catch 5 golden trucks|Uhvati 5 zlatnih kamiona|Fange 5 goldene Laster|Atrapa 5 camiones dorados|Attrape 5 camions dorés
+Destroy 5,000 enemies|Uništi 5.000 neprijatelja|Zerstöre 5.000 Gegner|Destruye 5000 enemigos|Détruis 5 000 ennemis
+Red|Crvena|Rot|Rojo|Rouge
+Orange|Narandžasta|Orange|Naranja|Orange
+Yellow|Žuta|Gelb|Amarillo|Jaune
+Green|Zelena|Grün|Verde|Vert
+Blue|Plava|Blau|Azul|Bleu
+Indigo|Indigo|Indigo|Índigo|Indigo
+Violet|Ljubičasta|Violett|Violeta|Violet
+Gold|Zlato|Gold|Oro|Or
+Skull|Lobanja|Schädel|Calavera|Crâne
+{0} Flag|Zastava: {0}|Flagge: {0}|Bandera: {0}|Drapeau : {0}
+Colors|Boje|Farben|Colores|Couleurs
+Europe|Evropa|Europa|Europa|Europe
+Asia|Azija|Asien|Asia|Asie
+Africa|Afrika|Afrika|África|Afrique
+Americas|Amerika|Amerika|América|Amériques
+Oceania|Okeanija|Ozeanien|Oceanía|Océanie
+Flies from the turret.|Vijori se sa kupole.|Weht am Turm.|Ondea en la torreta.|Flotte sur la tourelle.
+For commanders who like being seen.|Za komandante koji vole da ih svi vide.|Für Kommandanten, die gern gesehen werden.|Para comandantes que quieren que los vean.|Pour les commandants qui aiment être vus.
+Black, with a skull. Subtle.|Crna, sa lobanjom. Baš neupadljivo.|Schwarz, mit Schädel. Ganz dezent.|Negra, con una calavera. Muy discreta.|Noir, avec un crâne. Très discret.
+The flag of the {0}.|Zastava: {0}.|Flagge: {0}.|Bandera: {0}.|Drapeau : {0}.
+The flag of {0}.|Zastava: {0}.|Flagge: {0}.|Bandera: {0}.|Drapeau : {0}.
+Historical|Istorijski|Historisch|Históricos|Historiques
+Non-historical|Neistorijski|Nicht historisch|No históricos|Non historiques
+Fictional|Izmišljeni|Fiktiv|Ficticios|Fictifs
+Summer 1941|Leto 1941.|Sommer 1941|Verano de 1941|Été 1941
+Soviet Union. Green base with sand and dark brown patches.|Sovjetski Savez. Zelena osnova sa mrljama boje peska i tamnosmeđim mrljama.|Sowjetunion. Grüner Grund mit sandfarbenen und dunkelbraunen Flecken.|Unión Soviética. Base verde con manchas arena y marrón oscuro.|Union soviétique. Base verte avec taches sable et brun foncé.
+Whitewash|Krečena|Kalkanstrich|Encalado|Badigeon blanc
+Soviet Union. White wash brushed over the green, worn through where the crew climbs.|Sovjetski Savez. Beli kreč preko zelene, izlizan tamo gde se posada penje.|Sowjetunion. Weiße Tünche über dem Grün, abgewetzt, wo die Crew klettert.|Unión Soviética. Cal blanca sobre el verde, gastada donde sube la tripulación.|Union soviétique. Blanc brossé sur le vert, usé là où l'équipage grimpe.
+Winter Net|Zimska mreža|Winternetz|Red invernal|Filet d'hiver
+Soviet Union. White lines crossed over the green, tried out on tanks in autumn 1941.|Sovjetski Savez. Bele ukrštene linije preko zelene, isprobane u jesen 1941.|Sowjetunion. Gekreuzte weiße Linien auf Grün, im Herbst 1941 erprobt.|Unión Soviética. Líneas blancas cruzadas sobre verde, probadas en otoño de 1941.|Union soviétique. Lignes blanches croisées sur le vert, essayées à l'automne 1941.
+Black Waves|Crni talasi|Schwarze Wellen|Olas negras|Vagues noires
+United States. Olive drab broken up with sprayed black waves.|SAD. Maslinasta izlomljena crnim prskanim talasima.|USA. Oliv, von gesprühten schwarzen Wellen durchbrochen.|Estados Unidos. Verde oliva roto con olas negras pintadas a pistola.|États-Unis. Vert olive cassé par des vagues noires au pistolet.
+Four-Tone|Četiri boje|Vierfarbig|Cuatro tonos|Quatre tons
+United States. The four-color pattern of the 1970s: big green and brown waves, thin sand and black marks.|SAD. Šara od četiri boje iz 1970-ih: veliki zeleni i smeđi talasi, tanke peščane i crne crte.|USA. Das Vierfarbmuster der 1970er: große grüne und braune Wellen, dünne sandfarbene und schwarze Striche.|Estados Unidos. El patrón de cuatro colores de los 70: grandes olas verdes y marrones, marcas finas arena y negras.|États-Unis. Le motif quatre couleurs des années 1970 : grandes vagues vertes et brunes, fines marques sable et noires.
+Three-Tone|Tri boje|Dreifarbig|Tres tonos|Trois tons
+United States and NATO. Green, brown and black, the standard from the mid-1980s.|SAD i NATO. Zelena, smeđa i crna, standard od sredine 1980-ih.|USA und NATO. Grün, Braun und Schwarz, Standard ab Mitte der 1980er.|Estados Unidos y la OTAN. Verde, marrón y negro, el estándar desde mediados de los 80.|États-Unis et OTAN. Vert, brun et noir, le standard depuis le milieu des années 1980.
+Desert Angles|Pustinjski uglovi|Wüstenkanten|Ángulos del desierto|Angles du désert
+Britain, 1940. Straight-edged bands of stone, grey-green and slate from the North African desert.|Britanija, 1940. Prave trake boje kamena, sivozelene i škriljca iz severnoafričke pustinje.|Großbritannien, 1940. Gerade Bänder in Stein, Graugrün und Schiefer aus der Wüste Nordafrikas.|Gran Bretaña, 1940. Bandas rectas de piedra, verde grisáceo y pizarra del desierto norteafricano.|Grande-Bretagne, 1940. Bandes droites pierre, gris-vert et ardoise du désert d'Afrique du Nord.
+Round Blotch|Okrugle mrlje|Runde Flecken|Manchas redondas|Taches rondes
+Britain, 1944. Black circles brushed in clusters over brown, to break up the top of the vehicle.|Britanija, 1944. Crni krugovi u grozdovima preko smeđe, da razbiju obris vozila odozgo.|Großbritannien, 1944. Schwarze Kreise in Gruppen auf Braun, um die Umrisse von oben aufzulösen.|Gran Bretaña, 1944. Círculos negros agrupados sobre marrón, para romper la silueta desde arriba.|Grande-Bretagne, 1944. Cercles noirs groupés sur du brun, pour casser la silhouette vue du ciel.
+Berlin Brigade|Berlinska brigada|Berlin-Brigade|Brigada de Berlín|Brigade de Berlin
+Britain. City blocks of white, slate and brick for the streets of West Berlin in the 1980s.|Britanija. Gradski blokovi bele, škriljca i cigle za ulice Zapadnog Berlina 1980-ih.|Großbritannien. Blöcke in Weiß, Schiefer und Ziegel für die Straßen West-Berlins der 1980er.|Gran Bretaña. Bloques de blanco, pizarra y ladrillo para las calles de Berlín Oeste en los 80.|Grande-Bretagne. Blocs blancs, ardoise et brique pour les rues de Berlin-Ouest des années 1980.
+France 1940|Francuska 1940.|Frankreich 1940|Francia 1940|France 1940
+France. Ochre, green and brown fields with painted black outlines.|Francuska. Oker, zelena i smeđa polja sa crnim konturama.|Frankreich. Ocker, grüne und braune Felder mit schwarzen Konturen.|Francia. Campos ocre, verde y marrón con contornos negros pintados.|France. Zones ocre, vertes et brunes aux contours noirs peints.
+Army Green|Vojno zelena|Armeegrün|Verde militar|Vert armée
+France. The plain dark green of the post-war army.|Francuska. Obična tamnozelena posleratne vojske.|Frankreich. Das schlichte Dunkelgrün der Nachkriegsarmee.|Francia. El verde oscuro liso del ejército de posguerra.|France. Le vert foncé uni de l'armée d'après-guerre.
+Gulf 1991|Zaliv 1991.|Golf 1991|Golfo 1991|Golfe 1991
+France. Broad brown stripes over desert sand.|Francuska. Široke smeđe pruge preko pustinjskog peska.|Frankreich. Breite braune Streifen auf Wüstensand.|Francia. Anchas franjas marrones sobre arena del desierto.|France. Larges bandes brunes sur sable du désert.
+Desert Tiger|Pustinjski tigar|Wüstentiger|Tigre del desierto|Tigre du désert
+Sand paint with hand-sprayed stripes.|Boja peska sa ručno prskanim prugama.|Sandfarbe mit handgesprühten Streifen.|Pintura arena con rayas hechas a mano.|Peinture sable avec rayures faites à la main.
+Night Raider|Noćni jurišnik|Nachtjäger|Asaltante nocturno|Pillard de nuit
+Matte black for moonless nights.|Mat crna za noći bez meseca.|Mattschwarz für mondlose Nächte.|Negro mate para noches sin luna.|Noir mat pour les nuits sans lune.
+Digital|Digitalna|Digital|Digital|Numérique
+Small square pixels that blur the outline from far away.|Mali kvadrati koji zamute obris iz daljine.|Kleine Pixel, die den Umriss aus der Ferne verwischen.|Pequeños píxeles que difuminan la silueta de lejos.|De petits pixels qui brouillent la silhouette de loin.
+Autumn|Jesen|Herbst|Otoño|Automne
+For forests that have already turned.|Za šume koje su već požutele.|Für Wälder, die sich schon verfärbt haben.|Para bosques que ya cambiaron de color.|Pour les forêts qui ont déjà rougi.
+Ice Splinter|Ledene krhotine|Eissplitter|Astilla de hielo|Éclat de glace
+Sharp shards of snow, ice and rock.|Oštre krhotine snega, leda i stene.|Scharfe Splitter aus Schnee, Eis und Fels.|Fragmentos afilados de nieve, hielo y roca.|Éclats tranchants de neige, de glace et de roche.
+Jungle Stripe|Džungla|Dschungelstreifen|Rayas de jungla|Rayures de jungle
+Torn green and black stripes for deep undergrowth.|Iskidane zelene i crne pruge za gustiš.|Zerrissene grüne und schwarze Streifen für dichtes Unterholz.|Rayas rotas verdes y negras para la maleza densa.|Rayures vertes et noires déchirées pour les sous-bois épais.
+Red Desert|Crvena pustinja|Rote Wüste|Desierto rojo|Désert rouge
+Rust-red sand and burnt rock.|Pesak boje rđe i spržena stena.|Rostroter Sand und verbrannter Fels.|Arena rojo óxido y roca quemada.|Sable rouille et roche brûlée.
+Coastal Blue|Obalska plava|Küstenblau|Azul costero|Bleu côtier
+Sea haze for tanks that guard the shore.|Morska izmaglica za tenkove koji čuvaju obalu.|Seedunst für Panzer, die die Küste bewachen.|Bruma marina para tanques que vigilan la costa.|Brume marine pour les chars qui gardent la côte.
+Molten Core|Užareno jezgro|Glutkern|Núcleo fundido|Cœur en fusion
+Cooled rock with lava still moving in the cracks. It glows.|Ohlađena stena sa lavom koja još teče u pukotinama. Svetli.|Erkalteter Fels, in dessen Rissen noch Lava fließt. Er leuchtet.|Roca enfriada con lava aún viva en las grietas. Brilla.|Roche refroidie où la lave coule encore dans les fissures. Ça brille.
+Deep Space|Duboki svemir|Weltraum|Espacio profundo|Espace lointain
+A slice of night sky, stars included. They twinkle.|Parče noćnog neba sa sve zvezdama. Trepere.|Ein Stück Nachthimmel, Sterne inklusive. Sie funkeln.|Un trozo de cielo nocturno, estrellas incluidas. Titilan.|Un morceau de ciel nocturne, étoiles comprises. Elles scintillent.
+Solid Gold|Čisto zlato|Massives Gold|Oro macizo|Or massif
+Not solid. Still expensive.|Nije čisto. Ipak je skupo.|Nicht massiv. Trotzdem teuer.|No es macizo. Pero sí caro.|Pas massif. Mais cher quand même.
+Neon Grid|Neonska mreža|Neongitter|Red de neón|Grille néon
+Light lines on black plate. It glows.|Svetleće linije na crnoj ploči. Svetli.|Lichtlinien auf schwarzem Stahl. Sie leuchten.|Líneas de luz sobre negro. Brilla.|Lignes de lumière sur plaque noire. Ça brille.
+Dazzle|Zbunjujuća|Blendmuster|Desconcierto|Trompe-l'œil
+Borrowed from old warships: nobody can tell which way you are going.|Pozajmljena sa starih ratnih brodova: niko ne zna kuda ideš.|Von alten Kriegsschiffen geliehen: Niemand erkennt, wohin du fährst.|Prestado de viejos buques de guerra: nadie sabe hacia dónde vas.|Emprunté aux vieux navires de guerre : personne ne sait où tu vas.
+Candy Stripe|Slatkiš|Zuckerstange|Caramelo|Sucre d'orge
+Sweet on the outside.|Sladak spolja.|Außen süß.|Dulce por fuera.|Sucré à l'extérieur.
+Hazard Stripe|Opasnost|Warnstreifen|Franjas de peligro|Bandes de danger
+Keep clear. Moving parts.|Ne prilazi. Pokretni delovi.|Abstand halten. Bewegliche Teile.|No acercarse. Piezas móviles.|Ne pas approcher. Pièces mobiles.
+Royal Checker|Kraljevske kocke|Königskaro|Ajedrez real|Damier royal
+Violet and gold. The crown is sold separately.|Ljubičasta i zlatna. Kruna se prodaje posebno.|Violett und Gold. Krone nicht enthalten.|Violeta y oro. La corona se vende aparte.|Violet et or. La couronne est vendue à part.
+Winter Front|Zimski front|Winterfront|Frente invernal|Front d'hiver
+Whitewash, logs for soft ground, spare tracks as armor and snow that never quite melts.|Kreč, balvani za meko tlo, rezervne gusenice kao oklop i sneg koji se nikad ne otopi.|Kalkanstrich, Balken für weichen Boden, Ersatzketten als Panzerung und Schnee, der nie ganz schmilzt.|Cal, troncos para suelo blando, orugas de repuesto como blindaje y nieve que nunca se derrite.|Peinture blanche, rondins pour sol mou, chenilles de rechange en blindage et neige qui ne fond jamais.
+Sandbag Wall|Zid od džakova|Sandsackwall|Muro de sacos|Mur de sacs
+American crews stacked sandbags on their tanks against rockets. Heavy, ugly and comforting.|Američke posade su slagale džakove sa peskom protiv raketa. Teško, ružno i umirujuće.|US-Besatzungen stapelten Sandsäcke gegen Raketen. Schwer, hässlich und beruhigend.|Las tripulaciones estadounidenses apilaban sacos contra los cohetes. Pesado, feo y reconfortante.|Les équipages américains empilaient des sacs de sable contre les roquettes. Lourd, laid et rassurant.
+Bedframe 1945|Žičana zaštita 1945.|Drahtgitter 1945|Somier 1945|Grillage 1945
+Soviet tanks in Berlin wore wire screens against rockets and a white stripe so their own planes would know them.|Sovjetski tenkovi u Berlinu nosili su žičane mreže protiv raketa i belu traku da ih prepoznaju svoji avioni.|Sowjetische Panzer in Berlin trugen Drahtgitter gegen Raketen und einen weißen Streifen für die eigenen Flugzeuge.|En Berlín, los tanques soviéticos llevaban mallas contra cohetes y una franja blanca para que sus aviones los reconocieran.|À Berlin, les chars soviétiques portaient des grillages contre les roquettes et une bande blanche pour leurs avions.
+Desert Raider|Pustinjski jurišnik|Wüstenräuber|Asaltante del desierto|Pillard du désert
+Loaded for a month behind the lines: water, fuel, sand ladders and a bar of spotlights.|Natovaren za mesec dana iza linija: voda, gorivo, daske za pesak i red reflektora.|Beladen für einen Monat hinter den Linien: Wasser, Sprit, Sandbleche und eine Reihe Scheinwerfer.|Cargado para un mes tras las líneas: agua, combustible, planchas para arena y una barra de focos.|Chargé pour un mois derrière les lignes : eau, carburant, plaques à sable et rampe de phares.
+Night Ops|Noćna misija|Nachteinsatz|Operación nocturna|Opération de nuit
+Armor blocks, a muffled gun and green eyes that see in the dark. The radar never stops turning.|Blokovi oklopa, prigušen top i zelene oči koje vide u mraku. Radar se stalno okreće.|Panzerblöcke, gedämpfte Kanone und grüne Augen, die im Dunkeln sehen. Das Radar dreht sich immer.|Bloques de blindaje, cañón silenciado y ojos verdes que ven en la oscuridad. El radar nunca para.|Blocs de blindage, canon étouffé et yeux verts qui voient dans le noir. Le radar tourne toujours.
+Jungle Ghost|Duh džungle|Dschungelgeist|Fantasma de la jungla|Fantôme de la jungle
+Half tank, half hedge. The leaves move in the wind, so stand still and hope.|Pola tenk, pola žbun. Lišće se njiše na vetru, pa stoj mirno i nadaj se.|Halb Panzer, halb Hecke. Die Blätter wehen im Wind, also stillhalten und hoffen.|Mitad tanque, mitad seto. Las hojas se mueven con el viento: quédate quieto y reza.|Moitié char, moitié haie. Les feuilles bougent au vent, alors ne bouge plus et espère.
+Wasteland|Pustoš|Ödland|Yermo|Terres désolées
+Welded from what was left. Saw blades, spikes, and a skull that used to be somebody important.|Zavaren od onoga što je ostalo. Testere, šiljci i lobanja koja je nekad bila neko važan.|Aus Resten geschweißt. Sägeblätter, Dornen und ein Schädel, der mal jemand Wichtiges war.|Soldado con lo que quedaba. Sierras, púas y una calavera que fue alguien importante.|Soudé avec ce qui restait. Scies, pointes et un crâne qui fut quelqu'un d'important.
+Steamworks|Parna mašina|Dampfwerk|Máquina de vapor|Machine à vapeur
+Brass, boilers and clockwork. The engineer insists all the gears do something.|Mesing, kotlovi i zupčanici. Inženjer tvrdi da svaki nečemu služi.|Messing, Kessel und Uhrwerk. Der Ingenieur schwört, dass jedes Zahnrad etwas tut.|Latón, calderas y relojería. El ingeniero jura que cada engranaje sirve de algo.|Laiton, chaudières et rouages. L'ingénieur jure que chaque engrenage sert à quelque chose.
+Star Cruiser|Zvezdani krstaš|Sternenkreuzer|Crucero estelar|Croiseur stellaire
+Rails for a barrel, engines that hum, and a small drone that thinks it is in charge.|Šine umesto cevi, motori koji zuje i mali dron koji misli da je glavni.|Schienen statt Rohr, summende Triebwerke und eine kleine Drohne, die sich für den Chef hält.|Rieles por cañón, motores que zumban y un pequeño dron que cree que manda.|Des rails pour canon, des moteurs qui ronronnent et un petit drone qui se croit le chef.
+Magma Titan|Titan od magme|Magmatitan|Titán de magma|Titan de magma
+Grew out of a volcano and picked up tracks on the way. Warm to the touch.|Izrastao iz vulkana i usput pokupio gusenice. Topao na dodir.|Aus einem Vulkan gewachsen und unterwegs Ketten aufgesammelt. Fühlt sich warm an.|Nació de un volcán y recogió unas orugas por el camino. Está calentito.|Sorti d'un volcan, il a trouvé des chenilles en route. Chaud au toucher.
+Red Star|Crvena zvezda|Roter Stern|Estrella roja|Étoile rouge
+Soviet Union. The red star with a white edge.|Sovjetski Savez. Crvena zvezda sa belom ivicom.|Sowjetunion. Der rote Stern mit weißem Rand.|Unión Soviética. La estrella roja con borde blanco.|Union soviétique. L'étoile rouge à bord blanc.
+Allied Star|Saveznička zvezda|Alliierter Stern|Estrella aliada|Étoile alliée
+United States. White star in a broken ring, so planes know who you are.|SAD. Bela zvezda u isprekidanom krugu, da te avioni prepoznaju.|USA. Weißer Stern im unterbrochenen Ring, damit Flugzeuge dich erkennen.|Estados Unidos. Estrella blanca en un anillo partido, para que los aviones te reconozcan.|États-Unis. Étoile blanche dans un anneau brisé, pour que les avions te reconnaissent.
+Lorraine|Lorena|Lothringen|Lorena|Lorraine
+France. The double cross of the Free French on the tricolor.|Francuska. Dvostruki krst Slobodne Francuske na trobojci.|Frankreich. Das Doppelkreuz des Freien Frankreichs auf der Trikolore.|Francia. La doble cruz de la Francia Libre sobre la tricolor.|France. La double croix de la France libre sur le tricolore.
+Roundel|Kokarda|Kokarde|Escarapela|Cocarde
+France. Blue, white and red rings, painted on turrets in 1940.|Francuska. Plavi, beli i crveni krugovi, slikani na kupolama 1940.|Frankreich. Blaue, weiße und rote Ringe, 1940 auf Türme gemalt.|Francia. Anillos azul, blanco y rojo, pintados en las torretas en 1940.|France. Anneaux bleu, blanc et rouge, peints sur les tourelles en 1940.
+HQ Diamond|Štabni romb|Stabsraute|Rombo de mando|Losange de l'état-major
+Britain. An open diamond marks the headquarters squadron.|Britanija. Prazan romb označava štabni eskadron.|Großbritannien. Eine offene Raute kennzeichnet die Stabsschwadron.|Gran Bretaña. Un rombo vacío señala al escuadrón de mando.|Grande-Bretagne. Un losange vide marque l'escadron de commandement.
+Desert Flash|Pustinjska oznaka|Wüstenzeichen|Distintivo del desierto|Insigne du désert
+Britain. White, red, white: a quick way to tell friend from foe in the desert.|Britanija. Belo, crveno, belo: brz način da se u pustinji razlikuje prijatelj od neprijatelja.|Großbritannien. Weiß, Rot, Weiß: So erkennt man in der Wüste schnell Freund und Feind.|Gran Bretaña. Blanco, rojo, blanco: para distinguir rápido amigo de enemigo en el desierto.|Grande-Bretagne. Blanc, rouge, blanc : pour distinguer vite ami et ennemi dans le désert.
+Ace of Spades|As pik|Pik-Ass|As de picas|As de pique
+A lucky card, kept since the first battle.|Srećna karta, čuvana od prve bitke.|Eine Glückskarte, seit der ersten Schlacht dabei.|Una carta de la suerte, guardada desde la primera batalla.|Une carte porte-bonheur, gardée depuis la première bataille.
+Grease Skull|Mehaničarska lobanja|Schmierschädel|Calavera grasienta|Crâne graisseux
+Skull and crossed wrenches. The mechanics voted.|Lobanja i ukršteni ključevi. Mehaničari su glasali.|Schädel und gekreuzte Schraubenschlüssel. Die Mechaniker haben abgestimmt.|Calavera y llaves cruzadas. Lo votaron los mecánicos.|Crâne et clés croisées. Les mécanos ont voté.
+Crossed Shells|Ukrštene granate|Gekreuzte Granaten|Proyectiles cruzados|Obus croisés
+Two rounds, always loaded.|Dva metka, uvek spremna.|Zwei Granaten, immer geladen.|Dos proyectiles, siempre cargados.|Deux obus, toujours chargés.
+Winged Bolt|Krilata munja|Flügelblitz|Rayo alado|Éclair ailé
+For crews that arrive first.|Za posade koje stižu prve.|Für Besatzungen, die zuerst ankommen.|Para tripulaciones que llegan primero.|Pour les équipages qui arrivent les premiers.
+Iron Fist|Gvozdena pesnica|Eiserne Faust|Puño de hierro|Poing de fer
+A gauntlet inside a cog. Subtle it is not.|Oklopna rukavica u zupčaniku. Nimalo neupadljivo.|Ein Panzerhandschuh im Zahnrad. Dezent ist anders.|Un guantelete dentro de un engranaje. Discreto no es.|Un gantelet dans un engrenage. Pas très discret.
+Lucky 13|Srećna 13|Glückliche 13|El 13 de la suerte|13 porte-bonheur
+Nobody else wanted the number.|Niko drugi nije hteo taj broj.|Sonst wollte niemand die Nummer.|Nadie más quería el número.|Personne d'autre ne voulait ce numéro.
+Shark Jaw|Ajkulina čeljust|Haimaul|Fauces de tiburón|Mâchoire de requin
+A full set of teeth across the front plate.|Pun red zuba preko prednje ploče.|Ein volles Gebiss quer über die Frontplatte.|Una dentadura completa en la placa frontal.|Une dentition complète sur la plaque avant.
+The mark of the scrap eaters: a cog with teeth on the inside.|Znak gutača otpada: zupčanik sa zubima iznutra.|Das Zeichen der Schrottfresser: ein Zahnrad mit Zähnen innen.|La marca de los devoradores de chatarra: un engranaje con dientes por dentro.|La marque des mangeurs de ferraille : un engrenage aux dents tournées vers l'intérieur.
+Burning Skull|Goruća lobanja|Brennender Schädel|Calavera en llamas|Crâne en feu
+Went through the Ashlands once. Liked it.|Jednom je prošao kroz Ashlands. Svidelo mu se.|War einmal in den Ashlands. Hat ihm gefallen.|Pasó una vez por Ashlands. Le gustó.|A traversé les Ashlands une fois. A aimé.
+Overcharged|Prenapon|Überladen|Sobrecargado|Surchargé
+Glows in the dark. Probably paint.|Svetli u mraku. Verovatno je boja.|Leuchtet im Dunkeln. Wahrscheinlich Farbe.|Brilla en la oscuridad. Será la pintura.|Brille dans le noir. Sans doute la peinture.
+Dragon Eye|Zmajevo oko|Drachenauge|Ojo de dragón|Œil de dragon
+It follows you around the depot.|Prati te pogledom po garaži.|Es folgt dir durchs Depot.|Te sigue por el taller.|Il te suit dans le dépôt.
+Scrap King|Kralj otpada|Schrottkönig|Rey de la chatarra|Roi de la ferraille
+Bent pipes and bearings, but still a crown.|Krive cevi i ležajevi, ali ipak kruna.|Verbogene Rohre und Lager, aber trotzdem eine Krone.|Tubos doblados y rodamientos, pero corona al fin.|Tuyaux tordus et roulements, mais une couronne quand même.
+Style|Stil|Stil|Estilo|Style
+No style|Bez stila|Kein Stil|Sin estilo|Sans style
+Camo|Kamuflaža|Tarnung|Camuflaje|Camo
+Factory finish|Fabrička boja|Werkslack|Pintura de fábrica|Peinture d'usine
+Emblem|Amblem|Emblem|Emblema|Emblème
+No emblem|Bez amblema|Kein Emblem|Sin emblema|Sans emblème
+Flag|Zastava|Flagge|Bandera|Drapeau
+No flag|Bez zastave|Keine Flagge|Sin bandera|Sans drapeau
+Unlocks {0}|Otključava: {0}|Schaltet frei: {0}|Desbloquea: {0}|Débloque : {0}
+{0} unlocked|Otključano: {0}|Freigeschaltet: {0}|Desbloqueado: {0}|Débloqué : {0}
++{0} silver|+{0} srebra|+{0} Silber|+{0} de plata|+{0} argent
+{0} silver|{0} srebra|{0} Silber|{0} de plata|{0} argent
+Ambush!|Zaseda!|Hinterhalt!|¡Emboscada!|Embuscade !
+Fortress incoming. Destroy it to rank up.|Stiže tvrđava. Uništi je za viši rang.|Festung im Anmarsch. Zerstöre sie für den Rangaufstieg.|Llega una fortaleza. Destrúyela para ascender.|Une forteresse arrive. Détruis-la pour monter en rang.
+Stop the convoy|Zaustavi konvoj|Stoppe den Konvoi|Detén el convoy|Arrête le convoi
+Four supply trucks are passing. Catch them!|Prolaze četiri kamiona sa zalihama. Uhvati ih!|Vier Nachschublaster fahren vorbei. Fang sie!|Pasan cuatro camiones de suministros. ¡Atrápalos!|Quatre camions de ravitaillement passent. Attrape-les !
+Hold the radio post|Drži radio-stanicu|Halte den Funkposten|Defiende la radio|Tiens le poste radio
+Stay inside the ring to call an air strike.|Ostani u krugu da pozoveš vazdušni napad.|Bleib im Ring, um einen Luftschlag zu rufen.|Quédate en el círculo para pedir un ataque aéreo.|Reste dans le cercle pour appeler une frappe aérienne.
+Rescue the squad|Spasi odred|Rette den Trupp|Rescata al pelotón|Sauve l'escouade
+Break through and four soldiers join you.|Probij se i četiri vojnika ti se pridružuju.|Brich durch und vier Soldaten schließen sich dir an.|Ábrete paso y cuatro soldados se te unirán.|Perce les lignes et quatre soldats te rejoignent.
+Silence the battery|Ućutkaj bateriju|Batterie ausschalten|Silencia la batería|Fais taire la batterie
+Three field guns are shelling you. Destroy them!|Gađaju te tri topa. Uništi ih!|Drei Feldgeschütze beschießen dich. Zerstöre sie!|Tres cañones te bombardean. ¡Destrúyelos!|Trois canons te bombardent. Détruis-les !
+Ironclad|Oklopnik|Gepanzert|Acorazado|Cuirassé
+Furious|Besni|Wütend|Furioso|Furieux
+Volatile|Eksplozivni|Explosiv|Explosivo|Explosif
+Thunderstorm|Grmljavina|Gewittersturm|Tormenta eléctrica|Orage violent
+Lightning strikes your enemies.|Munje gađaju tvoje neprijatelje.|Blitze treffen deine Gegner.|Los rayos caen sobre tus enemigos.|La foudre frappe tes ennemis.
+Dust storm|Prašina|Staubsturm|Polvareda|Tempête de poussière
+Enemies can't shoot as far.|Neprijatelji ne mogu da pucaju daleko.|Gegner schießen nicht so weit.|Los enemigos no disparan tan lejos.|Les ennemis tirent moins loin.
+Ash storm|Oluja pepela|Aschesturm|Tormenta de ceniza|Tempête de cendres
+Enemies wade through it slowly.|Neprijatelji se kroz nju sporo kreću.|Gegner kommen darin nur langsam voran.|Los enemigos avanzan despacio.|Les ennemis y avancent lentement.
+Snowstorm|Mećava|Schneesturm|Ventisca|Tempête de neige
+Enemies lose sight of you sooner.|Neprijatelji te brže gube iz vida.|Gegner verlieren dich schneller aus den Augen.|Los enemigos te pierden de vista antes.|Les ennemis te perdent de vue plus tôt.
+Sandstorm|Peščana oluja|Sandsturm|Tormenta de arena|Tempête de sable
+Drive with the wind to go faster!|Vozi niz vetar da ideš brže!|Fahr mit dem Wind, um schneller zu sein!|¡Conduce a favor del viento para ir más rápido!|Roule dans le sens du vent pour aller plus vite !
+The convoy got away.|Konvoj je pobegao.|Der Konvoi ist entkommen.|El convoy escapó.|Le convoi s'est échappé.
+The squad had to retreat.|Odred je morao da se povuče.|Der Trupp musste sich zurückziehen.|El pelotón tuvo que retirarse.|L'escouade a dû se replier.
+The radio post fell silent.|Radio-stanica je utihnula.|Der Funkposten ist verstummt.|La radio quedó en silencio.|Le poste radio s'est tu.
+The battery packed up.|Baterija se povukla.|Die Batterie ist abgezogen.|La batería se marchó.|La batterie a plié bagage.
+Order complete|Naređenje izvršeno|Befehl erfüllt|Orden cumplida|Ordre accompli
+Veteran +{0} silver|Veteran +{0} srebra|Veteran +{0} Silber|Veterano +{0} de plata|Vétéran +{0} argent
+Rampage!|Pomama!|Raserei!|¡Frenesí!|Carnage !
+Faster driving, faster guns.|Brža vožnja, brži topovi.|Schneller fahren, schneller feuern.|Más velocidad, más disparos.|Conduite et tirs plus rapides.
+Boost to smash it|Turbo da ga razbiješ|Mit Turbo rammen|Usa Turbo para romperlo|Turbo pour le casser
+Supply train|Voz sa zalihama|Nachschubzug|Tren de suministros|Train de ravitaillement
+Destroy the engine to stop it, then eat the wagons.|Uništi lokomotivu da ga zaustaviš, pa pojedi vagone.|Zerstöre die Lok, um ihn zu stoppen, dann friss die Waggons.|Destruye la locomotora para pararlo y cómete los vagones.|Détruis la locomotive pour l'arrêter, puis mange les wagons.
+Train stopped!|Voz zaustavljen!|Zug gestoppt!|¡Tren detenido!|Train arrêté !
+Take the wagons!|Uzmi vagone!|Hol dir die Waggons!|¡Toma los vagones!|Prends les wagons !
+Golden truck!|Zlatni kamion!|Goldener Laster!|¡Camión dorado!|Camion doré !
+Catch it before it gets away.|Uhvati ga pre nego što pobegne.|Fang ihn, bevor er entkommt.|Atrápalo antes de que escape.|Attrape-le avant qu'il ne file.
+Golden truck caught!|Zlatni kamion uhvaćen!|Goldener Laster gefangen!|¡Camión dorado atrapado!|Camion doré attrapé !
+{0} destroyed|Uništeno: {0}|{0} zerstört|{0}: destruido|{0} : détruit
+The train got away.|Voz je pobegao.|Der Zug ist entkommen.|El tren escapó.|Le train s'est échappé.
+The golden truck got away.|Zlatni kamion je pobegao.|Der goldene Laster ist entkommen.|El camión dorado escapó.|Le camion doré s'est échappé.
+Sound|Zvuk|Ton|Sonido|Son
+Music|Muzika|Musik|Música|Musique
+Vibration|Vibracija|Vibration|Vibración|Vibration
+Auto abilities|Auto sposobnosti|Auto-Fähigkeiten|Habilidades automáticas|Capacités auto
+Supply drop incoming!|Stižu zalihe!|Nachschub im Anflug!|¡Llegan suministros!|Ravitaillement en approche !
+The other tank is enraged!|Drugi tenk je pobesneo!|Der andere Panzer ist wütend!|¡El otro tanque está furioso!|L'autre char est furieux !
+Artillery inbound!|Stiže artiljerija!|Artillerie im Anflug!|¡Artillería en camino!|Tir d'artillerie en approche !
+No target|Nema mete|Kein Ziel|Sin objetivo|Aucune cible
+Echo!|Eho!|Echo!|¡Eco!|Écho !
+Stuck!|Zaglavljen!|Steckt fest!|¡Atascado!|Coincé !
+Reversing!|Menja smer!|Kehrt um!|¡Da marcha atrás!|Marche arrière !
+Reloading!|Puni!|Lädt nach!|¡Recargando!|Recharge !
+Aiming!|Cilja!|Zielt!|¡Apuntando!|Il vise !
+Digging out!|Izlazi!|Gräbt sich aus!|¡Saliendo!|Il se dégage !
+Changing position!|Menja položaj!|Wechselt Position!|¡Cambia de posición!|Change de position !
+Rising up!|Podiže se!|Fährt hoch!|¡Se levanta!|Il se relève !
+Engine trouble!|Kvar motora!|Motorschaden!|¡Fallo de motor!|Panne moteur !
+Stalled!|Stao!|Abgewürgt!|¡Calado!|Calé !
+New battlefield unlocked: {0}.|Novo bojište otključano: {0}.|Neues Schlachtfeld freigeschaltet: {0}.|Nuevo campo de batalla: {0}.|Nouveau champ de bataille : {0}.
+New battlefields unlocked: {0}.|Nova bojišta otključana: {0}.|Neue Schlachtfelder freigeschaltet: {0}.|Nuevos campos de batalla: {0}.|Nouveaux champs de bataille : {0}.
+Finish run|Završi partiju|Einsatz beenden|Terminar partida|Finir la partie
+Roll home and collect your silver.|Vrati se kući i pokupi srebro.|Fahr heim und hol dein Silber ab.|Vuelve a casa y cobra tu plata.|Rentre et empoche ton argent.
+Enter Overtime|Uđi u Produžetak|In die Verlängerung|Ir a la prórroga|Jouer la prolongation
+Night falls and enemies flood in.|Pada noć i neprijatelji naviru.|Die Nacht bricht herein und Gegner strömen herbei.|Cae la noche y llegan enemigos en masa.|La nuit tombe et les ennemis affluent.
+Earn silver every {0} seconds you survive.|Dobijaš srebro na svakih {0} sekundi koje preživiš.|Silber für alle {0} Sekunden, die du überlebst.|Gana plata cada {0} segundos que sobrevivas.|Gagne de l'argent toutes les {0} secondes de survie.
+Your hull gets patched first.|Pre toga ti krpimo trup.|Vorher wird dein Rumpf geflickt.|Antes te reparan el casco.|Ta coque est réparée d'abord.
+{0} cleared|{0}: osvojeno|{0} bezwungen|{0}: superado|{0} : terminé
+Finish now, or push on into Overtime.|Završi sada ili nastavi u Produžetak.|Beende jetzt oder mach weiter in der Verlängerung.|Termina ahora o sigue en la prórroga.|Finis maintenant, ou continue en prolongation.
+Overtime|Produžetak|Verlängerung|Prórroga|Prolongation
+Survive as long as you can.|Preživi što duže možeš.|Überlebe, so lange du kannst.|Sobrevive todo lo que puedas.|Survis aussi longtemps que possible.
+Armor plating|Oklopne ploče|Panzerplatten|Blindaje|Blindage
+Engine overhaul|Remont motora|Motorüberholung|Motor renovado|Moteur révisé
+Becomes the {0} ({1}).|Postaje {0} ({1}).|Wird zum {0} ({1}).|Se convierte en {0} ({1}).|Devient le {0} ({1}).
+Fortress destroyed|Tvrđava uništena|Festung zerstört|Fortaleza destruida|Forteresse détruite
+Your tank grows to rank {0}.|Tvoj tenk raste do ranga {0}.|Dein Panzer wächst auf Rang {0}.|Tu tanque crece hasta el rango {0}.|Ton char passe au rang {0}.
+You can now devour {0}.|Sada možeš da gutaš {0}.|Du kannst jetzt {0} fressen.|Ya puedes devorar {0}.|Tu peux maintenant dévorer {0}.
+Level {0}|Nivo {0}|Level {0}|Nivel {0}|Niveau {0}
+Bolt a new module onto your tank.|Dodaj novi modul na tenk.|Montiere ein neues Modul an deinen Panzer.|Monta un módulo nuevo en tu tanque.|Monte un nouveau module sur ton char.
+{0} levels at once: every card holds {1} upgrades.|{0} nivoa odjednom: svaka karta nosi {1} poboljšanja.|{0} Level auf einmal: Jede Karte bringt {1} Upgrades.|{0} niveles a la vez: cada carta trae {1} mejoras.|{0} niveaux d'un coup : chaque carte donne {1} améliorations.
+Pick an upgrade.|Izaberi poboljšanje.|Wähle ein Upgrade.|Elige una mejora.|Choisis une amélioration.
+Supply chest|Sanduk sa zalihama|Nachschubkiste|Cofre de suministros|Coffre de ravitaillement
+Pick an artifact.|Izaberi artefakt.|Wähle ein Artefakt.|Elige un artefacto.|Choisis un artefact.
+It lasts the whole run.|Traje celu partiju.|Es hält den ganzen Einsatz.|Dura toda la partida.|Il dure toute la partie.
+{0} mastery|Majstorstvo: {0}|Meisterschaft: {0}|Maestría: {0}|Maîtrise : {0}
+Pick one.|Izaberi jedno.|Wähle eins.|Elige una.|Choisis-en une.
+This choice is final.|Izbor je konačan.|Die Wahl ist endgültig.|La elección es definitiva.|Ce choix est définitif.
+Drag|Prevuci|Ziehe|Arrastra|Glisse
+anywhere to steer. Guns fire themselves.|bilo gde da voziš. Topovi pucaju sami.|irgendwo, um zu lenken. Waffen feuern selbst.|donde sea para conducir. Las armas disparan solas.|n'importe où pour conduire. Les armes tirent seules.
+Turn|Skreći|Drehe|Gira|Tourne
+to aim side guns. The turret aims itself.|da naciljaš bočnim oružjem. Kupola cilja sama.|dich, um seitlich zu zielen. Der Turm zielt selbst.|para apuntar a los lados. La torreta apunta sola.|pour viser sur les côtés. La tourelle vise seule.
+Eat|Jedi|Friss|Come|Mange
+small things. Beat bosses to eat bigger ones.|sitne stvari. Pobedi bosove da jedeš veće.|kleine Dinge. Besiege Bosse, um größere zu fressen.|cosas pequeñas. Vence jefes para comer más grandes.|les petites choses. Bats des boss pour en manger de plus grosses.
+Boost|Turbo|Turbo|Turbo|Turbo
+to ram. Tap modules for abilities.|za udar. Dodirni module za sposobnosti.|zum Rammen. Tippe auf Module für Fähigkeiten.|para embestir. Toca los módulos para usar habilidades.|pour percuter. Touche les modules pour les capacités.
+Reroll ({0} left)|Nove karte (još {0})|Neu würfeln (noch {0})|Cambiar cartas (quedan {0})|Relancer (reste {0})
+Reroll|Nove karte|Neu würfeln|Cambiar cartas|Relancer
+Time|Vreme|Zeit|Tiempo|Temps
+Stage|Etapa|Etappe|Etapa|Étape
+Stage {0}|Etapa {0}|Etappe {0}|Etapa {0}|Étape {0}
+Destroyed|Uništeno|Zerstört|Destruidos|Détruits
+Eaten|Pojedeno|Gefressen|Comidos|Mangés
+Run abandoned|Partija prekinuta|Einsatz abgebrochen|Partida abandonada|Partie abandonnée
+Your tank was scrapped|Tenk je otišao u otpad|Dein Panzer ist Schrott|Tu tanque quedó hecho chatarra|Ton char est à la casse
+You lasted {0} in Overtime for {1} bonus silver.|U Produžetku: {0}, za {1} srebra više.|Du hast {0} in der Verlängerung überlebt: {1} Bonus-Silber.|Aguantaste {0} en la prórroga: {1} de plata extra.|Tu as tenu {0} en prolongation : {1} argent en bonus.
+All four fortresses fell.|Pale su sve četiri tvrđave.|Alle vier Festungen sind gefallen.|Cayeron las cuatro fortalezas.|Les quatre forteresses sont tombées.
+You keep the silver you earned.|Zadržavaš osvojeno srebro.|Du behältst dein verdientes Silber.|Conservas la plata ganada.|Tu gardes l'argent gagné.
+Destroyed in stage {0} of 4.|Tenk uništen u etapi {0} od 4.|Zerstört in Etappe {0} von 4.|Destruido en la etapa {0} de 4.|Détruit à l'étape {0} sur 4.
+You earned {0} silver.|Tvoja zarada: {0} srebra.|Du hast {0} Silber verdient.|Ganaste {0} de plata.|Tu as gagné {0} argent.
+You earned {0} silver plus {1} from quests.|Tvoja zarada: {0} srebra i još {1} od zadataka.|Du hast {0} Silber verdient, plus {1} aus Quests.|Ganaste {0} de plata más {1} por misiones.|Tu as gagné {0} argent plus {1} grâce aux quêtes.
+Cleared|Osvojeno|Bezwungen|Superado|Terminé
+Retreat|Povlačenje|Rückzug|Retirada|Retraite
+Scrapped|U otpad|Schrott|Chatarra|À la casse
+Bosses|Bosovi|Bosse|Jefes|Boss
+New best|Novi rekord|Neuer Rekord|Nuevo récord|Nouveau record
+Best {0}|Rekord {0}|Rekord {0}|Récord {0}|Record {0}
+Silver earned|Zarađeno srebro|Silber verdient|Plata ganada|Argent gagné
+Silver total|Ukupno srebra|Silber gesamt|Plata total|Argent total
+Level|Nivo|Level|Nivel|Niveau
+Enemies destroyed|Uništeni neprijatelji|Gegner zerstört|Enemigos destruidos|Ennemis détruits
+Things eaten|Pojedene stvari|Dinge gefressen|Cosas comidas|Choses mangées
+Captain|Kapetan|Kapitän|Capitán|Capitaine
+Quests completed|Ispunjeni zadaci|Erfüllte Quests|Misiones cumplidas|Quêtes accomplies
+None this run.|Nijedan ovog puta.|Keine in diesem Einsatz.|Ninguna en esta partida.|Aucune cette fois.
+Check Quests on the world map for today's quests.|Današnje zadatke nađi na mapi sveta, pod Zadaci.|Die Quests von heute findest du auf der Weltkarte.|Mira las misiones de hoy en el mapa del mundo.|Regarde les quêtes du jour sur la carte du monde.
+{0} clears|Pobede: {0}|{0} Siege|{0} victorias|{0} victoires
+{0} clear|Pobede: {0}|{0} Sieg|{0} victoria|{0} victoire
+{0} dailies|{0} dnevna|{0} täglich|{0} diarias|{0} du jour
+Eat, grow, survive.|Jedi, rasti, preživi.|Friss, wachse, überlebe.|Come, crece, sobrevive.|Mange, grandis, survis.
+Boss in {0} seconds.|Bos stiže za {0} sekundi.|Boss in {0} Sekunden.|Jefe en {0} segundos.|Boss dans {0} secondes.
+Now driving the {0}.|Sada voziš {0}.|Du fährst jetzt den {0}.|Ahora conduces el {0}.|Tu conduis maintenant le {0}.
+Show less|Prikaži manje|Weniger zeigen|Ver menos|Voir moins
+Show all ({0} more)|Prikaži sve (još {0})|Alle zeigen (noch {0})|Ver todas ({0} más)|Tout voir ({0} de plus)
+Change ({0} more)|Promeni (još {0})|Ändern (noch {0})|Cambiar ({0} más)|Changer ({0} de plus)
+Chassis|Šasija|Wanne|Chasis|Châssis
+Crew|Posada|Crew|Equipo|Équipage
+Module|Modul|Modul|Módulo|Module
+Kit|Oprema|Kit|Kit|Kit
+Starts as the {0}.|Počinje kao {0}.|Startet als {0}.|Empieza como {0}.|Commence comme {0}.
+Speed: {0}|Brzina: {0}|Tempo: {0}|Velocidad: {0}|Vitesse : {0}
+Armor: {0}|Oklop: {0}|Panzerung: {0}|Blindaje: {0}|Blindage : {0}
+Main Gun only|Samo Glavni top|Nur Hauptkanone|Solo cañón principal|Canon principal seul
+Start with the Main Gun.|Počni sa Glavnim topom.|Starte mit der Hauptkanone.|Empieza con el Cañón principal.|Commence avec le Canon principal.
+Other modules arrive on level-up cards.|Ostali moduli stižu na kartama za novi nivo.|Andere Module kommen über Levelkarten.|Los demás módulos llegan en las cartas de nivel.|Les autres modules arrivent sur les cartes de niveau.
+No kit|Bez opreme|Kein Kit|Sin kit|Sans kit
+Artifacts only from supply chests.|Artefakti samo iz sanduka sa zalihama.|Artefakte nur aus Nachschubkisten.|Artefactos solo de los cofres.|Artefacts uniquement dans les coffres.
+A full 3D makeover for your tank.|Potpuno novi 3D izgled tenka.|Ein komplett neuer 3D-Look für deinen Panzer.|Un cambio de aspecto 3D completo para tu tanque.|Un nouveau look 3D complet pour ton char.
+Nothing fitted.|Ništa nije postavljeno.|Nichts montiert.|Nada montado.|Rien de monté.
+Fits every tank.|Odgovara svakom tenku.|Passt auf jeden Panzer.|Sirve para todos los tanques.|Convient à tous les chars.
+Fits every tank, upgrades included.|Odgovara svakom tenku, i unapređenom.|Passt auf jeden Panzer, auch nach Upgrades.|Sirve para todos los tanques, incluso mejorados.|Convient à tous les chars, même améliorés.
+Own camouflage; your flag and roof emblem stay.|Ima svoju kamuflažu; zastava i amblem na krovu ostaju.|Eigene Tarnung; Flagge und Dachemblem bleiben.|Camuflaje propio; tu bandera y el emblema del techo se quedan.|Camouflage propre ; ton drapeau et l'emblème du toit restent.
+Reacts when you drive, fire, eat, boost and get hit.|Reaguje kad voziš, pucaš, jedeš, uključiš Turbo i kad te pogode.|Reagiert beim Fahren, Feuern, Fressen, Turbo und bei Treffern.|Reacciona cuando conduces, disparas, comes, usas Turbo y recibes golpes.|Réagit quand tu roules, tires, manges, lances le Turbo ou prends un coup.
+Looks only: no effect on stats.|Samo izgled: ne utiče na snagu.|Nur Optik: kein Einfluss auf Werte.|Solo estética: no afecta a las estadísticas.|Visuel seulement : aucun effet sur les stats.
+None|Ništa|Nichts|Nada|Rien
+Quest|Zadatak|Quest|Misión|Quête
+Fitted|Postavljeno|Montiert|Montado|Monté
+Owned|U posedu|Im Besitz|Tuyo|Possédé
+Quest reward|Nagrada za zadatak|Questbelohnung|Premio de misión|Prix de quête
+Trying on|Probaš|Anprobe|Probando|Essai
+Milestone reward: {0}.|Nagrada za cilj: {0}.|Meilenstein: {0}.|Premio de objetivo: {0}.|Récompense d'objectif : {0}.
+Hull|Trup|Rumpf|Casco|Coque
+Speed|Brzina|Tempo|Rapidez|Vitesse
+Size|Veličina|Größe|Tamaño|Taille
+Locked|Zaključano|Gesperrt|Bloqueado|Verrouillé
+Buy: {0} silver|Kupi: {0} srebra|Kaufen: {0} Silber|Comprar: {0} de plata|Acheter : {0} argent
+{0} daily|{0} dnevna|{0} täglich|{0} diarias|{0} du jour
+{0} milestones|{0} ciljeva|{0} Meilensteine|{0} objetivos|{0} objectifs
+Three new quests every day.|Svakog dana tri nova zadatka.|Jeden Tag drei neue Quests.|Tres misiones nuevas cada día.|Trois nouvelles quêtes chaque jour.
+Next ones in {0}.|Sledeći za {0}.|Nächste in {0}.|Las próximas en {0}.|Les prochaines dans {0}.
+{0} best run|{0} najbolja partija|{0} bester Einsatz|{0} mejor partida|{0} meilleure partie
+Done|Gotovo|Fertig|Listo|Terminé
+Settings|Podešavanja|Einstellungen|Ajustes|Réglages
+Swarm|Najezda|Schwarm|Oleada|Nuée
+Hold the line, they're pouring in.|Drži liniju, naviru sa svih strana.|Halte die Stellung, sie strömen herbei.|Aguanta, vienen en masa.|Tiens bon, ils arrivent en masse.
+A magnet cart is nearby. Destroy it!|Magnetna kolica su blizu. Uništi ih!|Ein Magnetwagen ist in der Nähe. Zerstöre ihn!|Hay un carro imán cerca. ¡Destrúyelo!|Un chariot aimant est tout près. Détruis-le !
+A repair cart is nearby. Destroy it!|Kolica za popravku su blizu. Uništi ih!|Ein Reparaturwagen ist in der Nähe. Zerstöre ihn!|Hay un carro de reparación cerca. ¡Destrúyelo!|Un chariot de réparation est tout près. Détruis-le !
+Magnet|Magnet|Magnet|Imán|Aimant
+Every scrap on the map is flying to you.|Sav otpad sa mape leti ka tebi.|Aller Schrott der Karte fliegt zu dir.|Toda la chatarra del mapa vuela hacia ti.|Toute la ferraille de la carte vole vers toi.
+Repaired|Popravljeno|Repariert|Reparado|Réparé
++{0} max HP|+{0} maks. HP|+{0} max. HP|+{0} HP máx.|+{0} HP max
+Boost ready|Turbo spreman|Turbo bereit|Turbo listo|Turbo prêt
+Locked.|Zaključano.|Gesperrt.|Bloqueado.|Verrouillé.
+Beat all four bosses of {0} to open it.|Pobedi sva četiri bosa ({0}) da otključaš.|Besiege alle vier Bosse von {0}, um es zu öffnen.|Vence a los cuatro jefes de {0} para abrirlo.|Bats les quatre boss de {0} pour l'ouvrir.
+Silver ×{0}|Srebro ×{0}|Silber ×{0}|Plata ×{0}|Argent ×{0}
+Enemy HP ×{0}|HP neprijatelja ×{0}|Gegner-HP ×{0}|HP enemigo ×{0}|HP ennemi ×{0}
+Enemy damage ×{0}|Šteta neprijatelja ×{0}|Gegnerschaden ×{0}|Daño enemigo ×{0}|Dégâts ennemis ×{0}
+Choose build|Opremi tenk|Panzer wählen|Elegir tanque|Choisir le char
+{0} silver refunded for items that are no longer in the game.|Vraćeno ti je {0} srebra za stvari kojih više nema u igri.|{0} Silber erstattet für Dinge, die es im Spiel nicht mehr gibt.|{0} de plata devueltos por objetos que ya no están en el juego.|{0} argent remboursé pour des objets retirés du jeu.
+{0} cleared, Overtime|{0}, Produžetak|{0}, Verlängerung|{0}, prórroga|{0}, prolongation
+{0}, stage {1} of 4|{0}, etapa {1} od 4|{0}, Etappe {1} von 4|{0}, etapa {1} de 4|{0}, étape {1} sur 4
+Overtime {0}|Produžetak {0}|Verlängerung {0}|Prórroga {0}|Prolongation {0}
+{0} (mirror)|{0} (ogledalo)|{0} (Spiegel)|{0} (espejo)|{0} (miroir)
+{0} (shield {1}%)|{0} (štit {1}%)|{0} (Schild {1}%)|{0} (escudo {1}%)|{0} (bouclier {1}%)
+{0} (2 left)|{0} (još 2)|{0} (noch 2)|{0} (quedan 2)|{0} (reste 2)
+{0} (burrowed)|{0} (pod zemljom)|{0} (vergraben)|{0} (enterrado)|{0} (enterré)
+{0} mastered|{0}: majstorstvo|{0} gemeistert|{0}: dominado|{0} : maîtrisé
+{0} silver, {1} run and best level {2}|srebro: {0}, partije: {1}, najbolji nivo: {2}|Silber: {0}, Einsätze: {1}, bestes Level: {2}|plata: {0}, partidas: {1}, mejor nivel: {2}|argent : {0}, parties : {1}, meilleur niveau : {2}
+{0} silver, {1} runs and best level {2}|srebro: {0}, partije: {1}, najbolji nivo: {2}|Silber: {0}, Einsätze: {1}, bestes Level: {2}|plata: {0}, partidas: {1}, mejor nivel: {2}|argent : {0}, parties : {1}, meilleur niveau : {2}
+Move your progress|Prenesi napredak|Fortschritt übertragen|Mover tu progreso|Transférer ta progression
+No progress here|Ovde nema napretka|Hier ist kein Fortschritt|Aquí no hay progreso|Aucune progression ici
+Found {0}.|Pronađeno: {0}.|Gefunden: {0}.|Encontrado: {0}.|Trouvé : {0}.
+Send it to the new app?|Poslati u novu aplikaciju?|An die neue App senden?|¿Enviarlo a la nueva app?|L'envoyer à la nouvelle appli ?
+This browser has no saved Scrapjaw progress.|U ovom pregledaču nema sačuvanog napretka.|In diesem Browser ist kein Scrapjaw-Fortschritt gespeichert.|Este navegador no tiene progreso guardado de Scrapjaw.|Ce navigateur n'a pas de progression Scrapjaw.
+Send to the app|Pošalji u aplikaciju|An die App senden|Enviar a la app|Envoyer à l'appli
+Back to the app|Nazad u aplikaciju|Zurück zur App|Volver a la app|Retour à l'appli
+Progress found|Napredak pronađen|Fortschritt gefunden|Progreso encontrado|Progression trouvée
+It replaces the progress in this app ({0}).|Zameniće napredak u ovoj aplikaciji ({0}).|Er ersetzt den Fortschritt in dieser App ({0}).|Reemplaza el progreso de esta app ({0}).|Elle remplace la progression de cette appli ({0}).
+Use it in this app?|Koristiti ga u ovoj aplikaciji?|In dieser App verwenden?|¿Usarlo en esta app?|L'utiliser dans cette appli ?
+Cancel|Otkaži|Abbrechen|Cancelar|Annuler
+Use it|Koristi|Verwenden|Usar|Utiliser
+Move my old progress|Prenesi stari napredak|Alten Fortschritt übertragen|Mover mi progreso anterior|Transférer mon ancienne progression
+Move old progress|Prenesi stari napredak|Alten Stand holen|Mover progreso|Ancienne progression
+Your phone opens Scrapjaw in Chrome. Tap Send to the app there, and your silver and unlocks come back here.|Telefon otvara Scrapjaw u Chrome-u. Tamo dodirni Pošalji u aplikaciju, i tvoje srebro i otključane stvari stižu ovde.|Dein Handy öffnet Scrapjaw in Chrome. Tippe dort auf An die App senden, dann kommen Silber und Freischaltungen hierher.|Tu teléfono abre Scrapjaw en Chrome. Toca allí Enviar a la app y tu plata y desbloqueos vuelven aquí.|Ton téléphone ouvre Scrapjaw dans Chrome. Touche Envoyer à l'appli, et ton argent et tes déblocages reviennent ici.
+Open Chrome|Otvori Chrome|Chrome öffnen|Abrir Chrome|Ouvrir Chrome
+Progress combined|Napredak je spojen|Fortschritt kombiniert|Progreso combinado|Progression combinée
+Progress loaded|Napredak je učitan|Fortschritt geladen|Progreso cargado|Progression chargée
+Another Google account|Drugi Google nalog|Anderes Google-Konto|Otra cuenta de Google|Autre compte Google
+It has {0}.|Tamo je: {0}.|Dort: {0}.|Allí hay: {0}.|Il contient : {0}.
+This phone has {0}.|Na ovom telefonu: {0}.|Auf diesem Handy: {0}.|En este teléfono: {0}.|Sur ce téléphone : {0}.
+Combine both|Spoji oba|Beide kombinieren|Combinar ambos|Combiner les deux
+Use Google's|Uzmi sa Google-a|Von Google nehmen|Usar el de Google|Prendre celle de Google
+Wait|Sačekaj|Warte|Espera|Attends
+Turn off|Isključi|Ausschalten|Desactivar|Désactiver
+Connect|Poveži|Verbinden|Conectar|Connecter
+Connecting to Google...|Povezivanje sa Google-om...|Verbinde mit Google...|Conectando con Google...|Connexion à Google...
+On. Your progress is saved to your Google account.|Uključeno. Napredak se čuva na tvom Google nalogu.|An. Dein Fortschritt wird in deinem Google-Konto gespeichert.|Activado. Tu progreso se guarda en tu cuenta de Google.|Activé. Ta progression est sauvegardée sur ton compte Google.
+Not connected. Check the internet and try again.|Nije povezano. Proveri internet i pokušaj ponovo.|Nicht verbunden. Prüfe das Internet und versuch es erneut.|Sin conexión. Revisa internet e inténtalo de nuevo.|Non connecté. Vérifie internet et réessaie.
+Off. Optional: get your progress back on a new phone.|Isključeno. Po želji: vrati napredak na novom telefonu.|Aus. Optional: Fortschritt auf ein neues Handy holen.|Desactivado. Opcional: recupera tu progreso en otro teléfono.|Désactivé. Facultatif : retrouve ta progression sur un nouveau téléphone.
+Turn your phone sideways|Okreni telefon vodoravno|Dreh dein Handy quer|Gira el teléfono|Tourne ton téléphone
+Scrapjaw plays in landscape. Your left thumb steers, your right thumb fires Boost and abilities.|Scrapjaw se igra vodoravno. Levi palac vozi, desni uključuje Turbo i sposobnosti.|Scrapjaw spielt man quer. Der linke Daumen lenkt, der rechte zündet Turbo und Fähigkeiten.|Scrapjaw se juega en horizontal. El pulgar izquierdo conduce; el derecho usa el Turbo y las habilidades.|Scrapjaw se joue à l'horizontale. Le pouce gauche conduit, le droit lance le Turbo et les capacités.
+Touch and drag anywhere to drive|Dodirni i prevuci bilo gde da voziš|Berühren und ziehen, um zu fahren|Toca y arrastra donde sea para conducir|Touche et glisse n'importe où pour conduire
+Quest complete|Zadatak ispunjen|Quest erfüllt|Misión cumplida|Quête accomplie
+Leave Scrapjaw?|Izaći iz igre?|Scrapjaw verlassen?|¿Salir de Scrapjaw?|Quitter Scrapjaw ?
+Your progress is saved.|Napredak je sačuvan.|Dein Fortschritt ist gespeichert.|Tu progreso está guardado.|Ta progression est sauvegardée.
+Stay|Ostani|Bleiben|Quedarse|Rester
+Leave|Izađi|Verlassen|Salir|Quitter
+See you soon|Vidimo se|Bis bald|Hasta pronto|À bientôt
+Your progress is saved and the game is off. Go to your home screen, or close the app from your recent apps.|Napredak je sačuvan i igra je ugašena. Idi na početni ekran ili zatvori aplikaciju iz nedavnih.|Dein Fortschritt ist gespeichert und das Spiel ist aus. Geh zum Startbildschirm oder schließe die App.|Tu progreso está guardado y el juego está apagado. Ve a la pantalla de inicio o cierra la app.|Ta progression est sauvegardée et le jeu est éteint. Va à l'écran d'accueil ou ferme l'appli.
+Play again|Igraj ponovo|Nochmal spielen|Jugar de nuevo|Rejouer
+Google Play saving|Čuvanje na Google Play|Speichern bei Google Play|Guardado en Google Play|Sauvegarde Google Play
+Drive a tank that eats the battlefield. Swallow scrap and soldiers, bolt on guns, flatten four fortresses.|Vozi tenk koji jede bojište. Gutaj otpad i vojnike, dodaj oružje, sravni četiri tvrđave.|Fahr einen Panzer, der das Schlachtfeld frisst. Schluck Schrott und Soldaten, montiere Waffen, zerstöre vier Festungen.|Conduce un tanque que devora el campo de batalla. Traga chatarra y soldados, monta armas y arrasa cuatro fortalezas.|Conduis un char qui dévore le champ de bataille. Avale ferraille et soldats, monte des armes, rase quatre forteresses.
+Play|Igraj|Spielen|Jugar|Jouer
+Install app|Instaliraj|Installieren|Instalar|Installer
+Install: tap Share, then Add to Home Screen.|Instalacija: dodirni Podeli, pa Dodaj na početni ekran.|Installieren: Teilen antippen, dann Zum Home-Bildschirm.|Instalar: toca Compartir y luego Añadir a inicio.|Installer : touche Partager, puis Sur l'écran d'accueil.
+‹ Menu|‹ Meni|‹ Menü|‹ Menú|‹ Menu
+‹ Map|‹ Mapa|‹ Karte|‹ Mapa|‹ Carte
+Quests|Zadaci|Quests|Misiones|Quêtes
+Loadout|Oprema|Ausrüstung|Equipo|Équipement
+Decor|Izgled|Deko|Aspecto|Déco
+Roll out|Kreni|Abfahrt|En marcha|En route
+Daily quests|Dnevni zadaci|Tagesquests|Misiones diarias|Quêtes du jour
+Milestones|Ciljevi|Meilensteine|Objetivos|Objectifs
+Permanent goals. Some unlock new gear.|Trajni ciljevi. Neki otključavaju novu opremu.|Dauerhafte Ziele. Manche schalten neue Ausrüstung frei.|Metas permanentes. Algunas desbloquean equipo.|Objectifs permanents. Certains débloquent de l'équipement.
+Paused|Pauza|Pausiert|Pausa|Pause
+Quit run|Prekini|Aufgeben|Abandonar|Abandonner
+Resume|Nastavi|Weiter|Seguir|Reprendre
+World map|Mapa sveta|Weltkarte|Mapa del mundo|Carte du monde
+Roll again|Igraj ponovo|Nochmal|Otra vez|Rejouer
+Pause|Pauza|Pause|Pausa|Pause
+Fire abilities automatically|Automatski koristi sposobnosti|Fähigkeiten automatisch auslösen|Usar habilidades automáticamente|Utiliser les capacités automatiquement
+Close the game|Zatvori igru|Spiel schließen|Cerrar el juego|Fermer le jeu
+Back to the map|Nazad na mapu|Zurück zur Karte|Volver al mapa|Retour à la carte
+NEW|NOVO|NEU|NUEVO|NEW
+Language|Jezik|Sprache|Idioma|Langue
+and|i|und|y|et
+`;
+let LANG='en',trD=null,trP=[],trC=null,trMem=new Map(),trObs=null;const trOld=new WeakMap(),trMiss=new Set();
+const langPick=()=>{const c=SAVE.settings.lang,n=String((typeof navigator!=='undefined'&&navigator.language)||'').slice(0,2).toLowerCase();return LANGS.some(l=>l[0]===c)?c:LANGS.some(l=>l[0]===n)?n:'en';};
+function trOne(s){
+  if(trD.has(s))return trD.get(s);
+  if(trC&&trC[s])try{const c=trC[s];return typeof c==='string'?c:(trC[s]=c());}catch(e){return s;}
+  for(const p of trP){if(!s.includes(p.k))continue;const m=p.re.exec(s);if(m)return p.t.replace(/\{(\d)\}/g,(_,i)=>trAll(m[+i+1]));}
+  if(s.length>1&&s.endsWith('.')&&trD.has(s.slice(0,-1)))return trD.get(s.slice(0,-1))+'.';
+}
+// a whole text, or else sentence by sentence, longest known beginning first
+function trAll(s){
+  const a=trOne(s);if(a!==undefined)return a;
+  const cut=[];for(const m of s.matchAll(/[.!?] /g))cut.push(m.index+1);
+  for(let i=cut.length-1;i>=0;i--){const h=trOne(s.slice(0,cut[i]));if(h!==undefined)return h+' '+trAll(s.slice(cut[i]+1));}
+  if(cut.length)return s.slice(0,cut[0])+' '+trAll(s.slice(cut[0]+1));
+  if(window.__SJ_TEST)trMiss.add(s);return s;
+}
+function tr(v){
+  if(LANG==='en'||typeof v!=='string'||!/[A-Za-z]{2}/.test(v))return v;
+  let r=trMem.get(v);if(r!==undefined)return r;
+  const s=v.trim();r=v.replace(s,()=>trAll(s));if(trMem.size>4000)trMem.clear();trMem.set(v,r);return r;
+}
+function trNode(n){const p=n.parentNode;if(p&&/^(SCRIPT|STYLE)$/.test(p.nodeName))return;const o=trOld.get(n),src=o&&o.out===n.data?o.src:n.data,out=tr(src);if(out!==n.data){trOld.set(n,{src,out});n.data=out;}}
+function trAttr(e){for(const k of ['aria-label','title']){const v=e.getAttribute(k);if(!v)continue;const m=k==='title'?'trTitle':'trLabel',o=e[m],src=o&&o.out===v?o.src:v,out=src.split(': ').map(tr).join(': ');if(out!==v){e[m]={src,out};e.setAttribute(k,out);}}}
+function trTree(r){if(r.nodeType===3)return trNode(r);if(r.nodeType!==1)return;trAttr(r);const w=document.createTreeWalker(r,5);while(w.nextNode()){const n=w.currentNode;n.nodeType===3?trNode(n):trAttr(n);}}
+function setLang(l){
+  if(typeof MutationObserver==='undefined')return;const i=LANGS.findIndex(x=>x[0]===l);LANG=i<0?'en':l;trMem.clear();if(trObs){trObs.disconnect();trObs=null;}
+  if(LANG!=='en'){trD=new Map();trP=[];
+    for(const ln of LANG_SRC.trim().split('\n')){const c=ln.split('|');if(LANG==='fr')c[i]=c[i].replace(/ ([:;!?])/g,'\u00a0$1');if(!/\{\d\}/.test(c[0])){trD.set(c[0],c[i]);continue;}
+      const lit=c[0].split(/\{\d\}/),esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');trP.push({re:new RegExp('^'+lit.map(esc).join('((?:(?!\\. ).)+?)')+'$'),k:lit.reduce((a,b)=>b.length>a.length?b:a),n:lit.join('').length,t:c[i]});}
+    trP.sort((a,b)=>b.n-a.n);
+    trC=null;try{const N=new Intl.DisplayNames([LANG==='sr'?'sr-Latn':LANG],{type:'region'});trC={};for(const f of FLAG_ITEMS)if(f.id.startsWith('f_'))trC[f.name]=()=>N.of(f.id.slice(2).toUpperCase())||f.name;}catch(e){}}
+  document.documentElement.lang=LANG==='sr'?'sr-Latn':LANG;trTree(document.body);
+  if(LANG!=='en'){trObs=new MutationObserver(L=>{for(const m of L){if(m.type==='childList')m.addedNodes.forEach(trTree);else if(m.type==='characterData')trNode(m.target);else trAttr(m.target);}});
+    trObs.observe(document.body,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['aria-label','title']});}
+}
 // the settings menu, opened from the title screen (the pause screen keeps its own quick switches)
 function renderSettings(){const box=$('#setList');box.innerHTML='';const opts=[['sound','Sound','sound'],['music','Music','music']];if(CAN_BUZZ)opts.push(['haptic','Vibration','buzz']);opts.push(['autoAb','Auto abilities','star']);
   for(const [k,label,ic] of opts){const b=elt('button','sw');b.innerHTML=svgIcon(ic);b.append(elt('span','',label),elt('i'));b.setAttribute('role','switch');const say=()=>b.setAttribute('aria-checked',String(!!SAVE.settings[k]));say();
     b.addEventListener('click',()=>{audioInit();SAVE.settings[k]=!SAVE.settings[k];persist();say();if(k==='autoAb')syncAuto();if(k==='haptic'&&SAVE.settings[k]){buzzEnd=0;buzz([90,60,140]);}});box.appendChild(b);}
+  const lg=$('#setLang');lg.innerHTML='';for(const [id,name] of LANGS){const b=elt('button','',name);b.setAttribute('role','radio');b.setAttribute('aria-checked',String(id===LANG));
+    b.addEventListener('click',()=>{SAVE.settings.lang=id;persist();setLang(id);lg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));});lg.appendChild(b);}
   cloudShow();}
 document.addEventListener('pointerdown',audioInit,true);
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('button'))sfx('click');},true);
@@ -2404,7 +3380,7 @@ function kill(e){
   if(e.d.boss){
     if(e.twin&&!e.twin.dead){const o=e.twin;o.twin=null;o.enraged=true;if(G.boss===e)G.boss=o; // first kiln down: the other goes berserk
       explode(e.x,e.y,120,0,false,false);for(let i=0;i<8;i++)G.pick.push({x:e.x+rnd(-50,50),y:e.y+rnd(-50,50),v:6+G.stage*2,big:true});
-      banner('','The other kiln is enraged!');sfx('bossdie');return;}
+      banner('','The other tank is enraged!');sfx('bossdie');return;}
     bossDown(e);return;}
   if(!e.d.neutral)rageUp(e.r>=14?2:1);if(e.vet)vetDown(e);evDown(e);
   if(!e.d.neutral){p.kills++;if(e.r>=14){G.fires.push({x:e.x,y:e.y,r:e.r*1.7,life:0.38,ml:0.38});if(G.fires.length>30)G.fires.shift();G.rings.push({x:e.x,y:e.y,r:e.r*0.5,max:e.r*2.6,life:0.3,ml:0.3});smoke(e.x,e.y,3,e.r*1.5);debris(e.x,e.y,4,200);sfx('boom',0.45);}else sfx('pop');}else sfx('pop');
@@ -3089,7 +4065,7 @@ function bossDown(e){
 function clearMap(){ // the 4th boss fell: the clear and its unlocks count right away, even if Overtime follows
   if(G.cleared)return;G.cleared=true;const md=G.mapDef;SAVE.wins++;
   if(!SAVE.cleared[md.id]){SAVE.cleared[md.id]=true;const nx=MAPS.filter(m=>m.req===md.id&&!SAVE.maps.includes(m.id));
-    nx.forEach(m=>SAVE.maps.push(m.id));if(nx.length)G.unlockMsg='New battlefield'+(nx.length>1?'s':'')+' unlocked: '+nx.map(m=>m.name).join(' and ')+'.';}
+    nx.forEach(m=>SAVE.maps.push(m.id));if(nx.length)G.unlockMsg='New battlefield'+(nx.length>1?'s':'')+' unlocked: '+nx.map(m=>m.name).join(tr(' and '))+'.';}
   checkQuests(false);persist();
 }
 function openBossReward(){
@@ -3631,10 +4607,10 @@ function renderGarage(){
   const bt=$('#bState');bt.textContent=cur.sel?'Fitted':cur.own?'Owned':cur.quest?'Quest reward':'Trying on';bt.className='bstate'+(cur.sel?' on':cur.own?'':' no');
   // everything picked so far, one tap from its list
   const su=$('#bSum');su.innerHTML='';tabs.forEach(t=>{const it=gItems(t).find(i=>i.sel)||gItems(t)[0],b=elt('button',t===gTab?'on':''),o=elt('span','p');pic(o,it);b.append(o,elt('small','',it.id||!DECOR[t]&&t!=='crew'&&t!=='kit'?t==='cap'?it.name.split(' ').pop():it.name.replace(/ (Flag|only)$/,''):'None'));b.setAttribute('aria-label',G_TAB[t]+': '+it.name);b.addEventListener('click',()=>{gTab=t;gView=null;gGrp='';sfx('click');renderGarage();});su.appendChild(b);});
-  const dc=$('#bDesc');dc.innerHTML='';if(cur.quest){const p=document.createElement('p');p.className='g';p.textContent='Milestone reward: '+cur.quest.t.toLowerCase()+'.';dc.appendChild(p);}
+  const dc=$('#bDesc');dc.innerHTML='';if(cur.quest){const p=document.createElement('p');p.className='g';p.textContent='Milestone reward: '+(LANG==='en'?cur.quest.t.toLowerCase():cur.quest.t)+'.';dc.appendChild(p);}
   if(gTab==='chassis'){const q={maxHp:120,hp:120,spdMult:1,bulk:0,rMul:1},w=elt('div','bars');CHASSIS.find(c=>c.id===cur.id).ap(q);[['Hull',q.maxHp/175],['Speed',q.spdMult/1.25],['Size',(q.rMul+q.bulk*.02)/1.2]].forEach(([k,v])=>{const d=elt('div','',k),i=elt('i');i.style.setProperty('--v',Math.round(100*v)+'%');d.appendChild(i);w.appendChild(d);});dc.appendChild(w);}
   cur.lines.forEach(l=>{const p=document.createElement('p');if(Array.isArray(l)){p.className=l[0];p.textContent=l[1];}else p.textContent=l;dc.appendChild(p);});
-  const bb=$('#bBuy');bb.hidden=cur.own;bb.disabled=!!cur.quest||SAVE.silver<cur.price;bb.textContent=cur.quest?'Locked':'Buy: '+cur.price+' silver';bb.onclick=()=>gBuy(gTab,cur.id);
+  const bb=$('#bBuy');bb.hidden=cur.own;bb.disabled=!!cur.quest||SAVE.silver<cur.price;bb.textContent=cur.quest?'Locked':'Buy: '+(cur.price||0)+' silver';bb.onclick=()=>gBuy(gTab,cur.id);
 }
 function renderQuests(){
   if(ensureDaily())persist();checkQuests(false);
@@ -5434,7 +6410,7 @@ function mapLabels(){
   for(const id in MAP.plots){const p=MAP.plots[id],sel=MAP.sel===id,open=SAVE.maps.includes(id);
     const q=mapScr(p.cx,0,p.cz+78);ctx.save();ctx.translate(q[0],q[1]);ctx.rotate((p.cx*.37%.12)-.05);ctx.font=(24*k)+"px 'Black Ops One',Impact,sans-serif";ctx.lineWidth=3;ctx.strokeStyle='rgba(20,18,12,.55)';ctx.strokeText(p.m.name,0,0);ctx.fillStyle=sel?'#fff':open?'rgba(245,238,220,.88)':'rgba(190,188,175,.7)';ctx.fillText(p.m.name,0,0);ctx.restore();
     const c=mapScr(p.cx,open?100:58,p.cz),n=p.m.rank,w=8*k+4;ctx.fillStyle='rgba(21,19,14,.85)';ctx.beginPath();ctx.arc(c[0],c[1],13*k+6,0,TAU);ctx.fill();ctx.strokeStyle=open?'#e8ad2c':'#8a8678';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;ctx.fillStyle=ctx.strokeStyle;ctx.font='700 '+(9*k+6)+'px Barlow Condensed,sans-serif';
-    if(MAP.fresh&&MAP.fresh.ids.includes(id)&&MAP.t>MAP.fresh.t){const y=c[1]-(24*k+8)-Math.abs(Math.sin(MAP.t*3))*5*k;ctx.save();ctx.font='700 '+(11*k+8)+'px Barlow Condensed,sans-serif';const wd=ctx.measureText('NEW').width/2+7;ctx.fillStyle='#c9402b';ctx.beginPath();ctx.rect(c[0]-wd,y-(6*k+5),wd*2,12*k+10);ctx.fill();ctx.strokeStyle='#ffe9c0';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('NEW',c[0],y+1);ctx.restore();ctx.fillStyle=ctx.strokeStyle='#e8ad2c';ctx.lineWidth=2;}
+    if(MAP.fresh&&MAP.fresh.ids.includes(id)&&MAP.t>MAP.fresh.t){const y=c[1]-(24*k+8)-Math.abs(Math.sin(MAP.t*3))*5*k;ctx.save();ctx.font='700 '+(11*k+8)+'px Barlow Condensed,sans-serif';const wd=ctx.measureText(tr('NEW')).width/2+7;ctx.fillStyle='#c9402b';ctx.beginPath();ctx.rect(c[0]-wd,y-(6*k+5),wd*2,12*k+10);ctx.fill();ctx.strokeStyle='#ffe9c0';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(tr('NEW'),c[0],y+1);ctx.restore();ctx.fillStyle=ctx.strokeStyle='#e8ad2c';ctx.lineWidth=2;}
     ctx.fillText(n,c[0]+w*.62,c[1]+.5);ctx.beginPath();ctx.moveTo(c[0]-w,c[1]+2);ctx.lineTo(c[0]-w*.45,c[1]-4);ctx.lineTo(c[0]+w*.1,c[1]+2);ctx.moveTo(c[0]-w,c[1]+7);ctx.lineTo(c[0]-w*.45,c[1]+1);ctx.lineTo(c[0]+w*.1,c[1]+7);ctx.stroke();}
 }
 function renderMap(){
@@ -5868,7 +6844,7 @@ function drawOverlay3D(){
     ctx.textAlign='center';ctx.font='700 16px "Barlow Condensed", "Arial Narrow", sans-serif';
     for(const t of G.texts){const s=proj(t.x,30,t.y),big=+t.s>=100,k=(1+Math.max(0,t.life-.62)*3)*(big?1.35:1);ctx.save();ctx.translate(s.x,s.y);ctx.scale(k,k);ctx.globalAlpha=Math.min(1,t.life*2);ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(t.s,0,0);ctx.fillStyle=big?'#ffd25a':t.col;ctx.fillText(t.s,0,0);ctx.restore();}
     ctx.globalAlpha=1;
-    if(G.mini&&!G.mini.dead){const s=proj(G.mini.x,G.mini.r*1.5+30,G.mini.y);ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(G.mini.d.name,s.x,s.y-4);ctx.fillStyle='#ffb347';ctx.fillText(G.mini.d.name,s.x,s.y-4);}
+    if(G.mini&&!G.mini.dead){const s=proj(G.mini.x,G.mini.r*1.5+30,G.mini.y);ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(tr(G.mini.d.name),s.x,s.y-4);ctx.fillStyle='#ffb347';ctx.fillText(tr(G.mini.d.name),s.x,s.y-4);}
     // arrows
     const arrow=(o,col)=>{const s=proj(o.x,0,o.y);if(s.x>0&&s.x<W&&s.y>0&&s.y<H&&s.z<1)return;
       const a=Math.atan2(s.y-H/2,s.x-W/2);const m=34,top=110;const bx=clamp(s.x,m,W-m),by=clamp(s.y,top,H-m-90);
@@ -5965,7 +6941,7 @@ function cleanSave(t){let o;try{o=JSON.parse(t);}catch(e){return null;}if(!o||ty
   const q=v=>({prog:obj(v&&v.prog,n_),done:obj(v&&v.done,b_)});s.ms=q(o.ms);s.daily=Object.assign(q(o.daily),{date:o.daily&&word(o.daily.date)?o.daily.date:'',ids:o.daily&&Array.isArray(o.daily.ids)?o.daily.ids.filter(word):[]});
   for(const k of ['caps','maps','chassis'])if(!s[k]||!s[k].length)delete s[k];return s;}
 window.scrapSave=()=>{if(!APP)return;let t='';try{t=String(APP.takeSave()||'');}catch(e){}if(!t)return;const s=cleanSave(t);if(!s)return;if(mode==='play')pauseGame();
-  moveBox('Progress found',saveLine(s)+'. '+(SAVE.runs?'It replaces the progress in this app ('+saveLine(SAVE)+').':'Use it in this app?'),'Cancel','Use it',()=>{s.moved=1;s.settings.cloud=SAVE.settings.cloud;store.set(s);SAVE=loadSave();persist();$('#move').classList.remove('show');sfx('quest');showTitle();});};
+  moveBox('Progress found',saveLine(s)+'. '+(SAVE.runs?'It replaces the progress in this app ('+saveLine(SAVE)+').':'Use it in this app?'),'Cancel','Use it',()=>{s.moved=1;s.settings.cloud=SAVE.settings.cloud;s.settings.lang=SAVE.settings.lang;store.set(s);SAVE=loadSave();persist();$('#move').classList.remove('show');sfx('quest');showTitle();});};
 $('#moveBtn').addEventListener('click',()=>{sfx('click');moveBox('Move my old progress','Your phone opens Scrapjaw in Chrome. Tap Send to the app there, and your silver and unlocks come back here.','Cancel','Open Chrome',()=>{$('#move').classList.remove('show');try{APP.moveSave();}catch(e){}});});
 /* ---------- cloud save (Google Play Games, in the Android app from version 5 on) ---------- */
 // The app signs in by itself and hands over what Google has: scrapCloud({state:'none'|'out'|'in', who, data, other}). 'other' is a second copy when two
@@ -6055,9 +7031,9 @@ function frame(now){
   render();updateHUD();
   requestAnimationFrame(frame);
 }
-showTitle();byeCheck();if(MOVE)moveSend();else{window.scrapSave();cloudLook();}
+setLang(langPick());showTitle();byeCheck();if(MOVE)moveSend();else{window.scrapSave();cloudLook();}
 requestAnimationFrame(frame);
-if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,igniteTree,COMBOS,hasCombo,openLevelCards,showCards,comboOf,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,FILES,REC,recLoad,recPlay,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
+if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},tr,setLang,trMiss,LANG_SRC,LANGS,txt:{MODS,AB,COMBOS,MASTERY,EN,ORDERS,VETS,WEATHER,MAPS,CAPS,ARTIFACTS,CREW,CHASSIS,LINES,DECOR,DAILY,MILESTONES,RAR,HOW,G_TAB,SLOT_NAME,RANK_EATS,FLAG_GRP,DEC_GRP},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,igniteTree,COMBOS,hasCombo,openLevelCards,showCards,comboOf,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,FILES,REC,recLoad,recPlay,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
 })();
 </script>
 </body>
