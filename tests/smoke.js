@@ -221,6 +221,29 @@ if(IN(3)){const S=api.SAVE,saved={crew:S.crew.slice(),selCrew:S.selCrew,selMap:S
  assert.ok(S.crew.includes('radio')&&S.ms.done.m_tanks,'Destroy 100 tanks unlocks the Radio Operator');api.endRun('quit');
  S.crew=saved.crew;S.selCrew=saved.selCrew;S.selMap=saved.selMap;S.ms.done.m_tanks=saved.done;S.ms.prog.m_tanks=saved.prog;
  console.log('fighting crews ok:',JSON.stringify(res));}
+// --- harpoon, saws, junk catapult, searchlight and the module combos ---
+if(IN(3)){api.SAVE.selMap='dust';api.SAVE.selCrew='';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=G.neutT=G.chestT=1e9;G.pickT=1e9;G.ents=[];G.barrels=[];for(const k in P.modules)P.modules[k]=null;
+ const dummy=(x,y,k)=>{const e=api.addEnt(k||'tank',x,y);e.hp=e.max=1e6;e.d=Object.assign({},e.d,{shoot:null,contact:0,lob:null,edible:-1});return e;};
+ const run=(s,f)=>{for(let i=0;i<60*s;i++){P.v=0;P.hp=P.maxHp;G.pickT=1e9;if(api.mode!=='play')api.setMode('play');api.update(1/60);if(i%4===0)api.render();if(f)f();}};
+ P.modules.front=api.mkMod('harpoon');let e=dummy(P.x+300,P.y);let near=1e9;run(3,()=>{near=Math.min(near,Math.hypot(e.x-P.x,e.y-P.y));});
+ assert.ok(near<P.r+e.r+40&&e.hp<1e6,'the harpoon reels a tank in: '+near);e.dead=true;run(1);assert.strictEqual(P.modules.front.hks.length,0,'the chain comes back');
+ const hut=dummy(P.x+230,P.y,'tower'),hx=hut.x;run(1.5);assert.ok(hut.hp<1e6&&Math.abs(hut.x-hx)<1,'buildings are hit but stay put '+[hut.hp,hut.x-hx,hut.dead,G.ents.length]);hut.dead=true;
+ e=dummy(P.x+150,P.y+60);const d0=Math.hypot(e.x-P.x,e.y-P.y);P.modules.front.t=1e9;assert.ok(api.useAbility('front'));assert.ok(Math.hypot(e.x-P.x,e.y-P.y)<d0-20&&e.hp<1e6,'Chain Sweep drags');run(.6);
+ P.modules.front=null;P.modules.side=api.mkMod('saws');e.x=P.x;e.y=P.y+P.r+e.r+12;P.a=0;let h=e.hp;run(.5);assert.ok(e.hp<h,'blades cut beside the tank');
+ e.x=P.x;e.y=P.y+240;e.d.spd=0;h=e.hp;run(.3);assert.strictEqual(e.hp,h);assert.ok(api.useAbility('side'));assert.ok(P.modules.side.fly);run(1.4);assert.ok(e.hp<h&&!P.modules.side.fly,'thrown blades reach far and come back');
+ P.modules.side=null;const B=P.modules.back=api.mkMod('catapult');h=e.hp;run(.1);assert.ok(B.junk>0);run(2.5);assert.ok(e.hp<h,'junk hits');B.junk=0;P.eaten+=30;run(.05);assert.ok(B.junk>10,'eating loads junk '+B.junk);assert.ok(api.useAbility('back')&&G.shells.length>=9);run(2);
+ P.modules.back=null;P.modules.top=api.mkMod('light');run(1);assert.ok(e.lit>G.t,'lit');h=e.hp;api.hurt(e,100);assert.ok(Math.abs(h-e.hp-130)<.01,'30% more damage in the beam: '+(h-e.hp));
+ G.eb.push({x:P.x+90,y:P.y,vx:0,vy:0,dmg:1,r:5,life:2,col:'#fff'});assert.ok(api.useAbility('top'));assert.ok(e.stun>2);api.update(1/60);assert.strictEqual(G.eb.length,0,'the flash wipes out shots');
+ for(const [k,c] of Object.entries(api.COMBOS)){for(const s in P.modules)P.modules[s]=null;assert.strictEqual(api.comboOf(c[0],{}),undefined);for(const id of c.slice(0,2)){assert.ok(api.MODS[id],k);P.modules[api.MODS[id].slot]=api.mkMod(id);}
+  assert.strictEqual(Object.values(P.modules).filter(Boolean).length,2,k+' uses two slots');assert.ok(api.comboOf(c[0],P.modules));e.x=P.x+130;e.y=P.y+90;run(.5);assert.ok(api.hasCombo(k),k);for(const s of ['front','side','back','top'])if(P.modules[s])api.useAbility(s);run(.6);assert.ok(isFinite(P.hp)&&isFinite(e.x));}
+ for(const id of ['harpoon','saws','catapult','light'])for(const w of ['p','a']){for(const s in P.modules)P.modules[s]=null;const m=P.modules[api.MODS[id].slot]=api.mkMod(id);m.lvl=8;m.mastery=w;m.extra=3;api.useAbility(api.MODS[id].slot);run(1.5);}
+ console.log('new modules ok, combos '+Object.keys(api.COMBOS).length);api.endRun('quit');}
+// --- aftermath: wrecks to eat, trees that burn ---
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p,R3=api.R3;G.spawnT=G.helperT=G.neutT=G.chestT=1e9;G.ents=[];for(const k in P.modules)P.modules[k]=null;const go=n=>{for(let i=0;i<n;i++){G.pickT=1e9;P.v=0;if(api.mode!=='play')api.setMode('play');api.update(1/60);api.render();}};
+ api.kill(api.addEnt('tank',P.x+300,P.y));api.kill(api.addEnt('grunt',P.x+200,P.y));assert.strictEqual(G.hulks.length,1,'a tank leaves a wreck, a soldier does not');go(40);P.hp=50;const e0=P.eaten,x0=P.totalXp;P.x+=290;go(3);assert.ok(G.hulks.length===0&&P.eaten===e0+1&&P.hp>=53&&P.totalXp>x0,'the wreck is eaten');
+ for(let i=0;i<14;i++)api.kill(api.addEnt('tank',P.x+400+i*9,P.y+300));assert.ok(G.hulks.length<=8);go(60*16);assert.strictEqual(G.hulks.length,0,'wrecks go away');
+ const t=R3.trees.find(t=>!t.flat);G.burns.push({x:t.x+4,y:t.z,r:24,life:2,max:2,dps:1});go(30);assert.ok(t.lit,'fire lights a tree');go(60*5);assert.ok(t.flat,'and it falls');go(60*25);assert.ok(R3.trees.filter(t=>t.lit).length<25,'the fire dies out: '+R3.trees.filter(t=>t.lit).length);
+ for(const k of [.9,.6,.4,.1,1]){P.hp=P.maxHp*k;go(3);}console.log('aftermath ok');api.endRun('quit');}
 // --- round 2 modules: smoke eats shots, troops and escorts fight, missiles home in, the water jet pushes ---
 if(IN(3)){api.SAVE.selMap='dust';api.SAVE.selCrew='';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.ents=G.ents.filter(e=>e.d.neutral);
  const dummy=(x,y)=>{const e=api.addEnt('tank',x,y);e.hp=e.max=1e6;e.d=Object.assign({},e.d,{spd:0,shoot:null,contact:0,lob:null});return e;};
@@ -345,7 +368,7 @@ if(IN(4)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p,R3=api.R3;G.
  assert.ok(kick>0.5,'enemy gun kicks when it fires '+kick);assert.ok(Math.abs(tk.mo.od)>3&&gr.mo.od>3,'driving and walking distance drive the animation');
  assert.ok(R3.fx.pad.count>=10&&R3.fx.leg.count===2&&R3.fx.detB.count>5,'track pads, legs and details are drawn');
  const od=tk.mo.od;api.render();api.render();assert.strictEqual(tk.mo.od,od,'nothing moves while the game clock stands still');
- api.hurt(tk,1e9);api.render();assert.ok(tk.dead&&G.fold.length===1,'a dead unit folds');go(25);assert.strictEqual(G.fold.length,0,'and is gone after a moment');
+ api.hurt(tk,1e9);api.hurt(gr,1e9);api.render();assert.ok(tk.dead&&G.hulks.some(h=>h.e===tk),'a dead tank stays as a wreck');assert.ok(gr.dead&&G.fold.length===1&&G.fold[0].e===gr,'a dead soldier folds');go(25);assert.strictEqual(G.fold.length,0,'and is gone after a moment');
  const t=R3.trees.find(q=>!q.flat);P.x=t.x;P.y=t.z;go(3);assert.ok(t.flat&&R3.fallT.includes(t)&&t.ft<1,'a tree starts to topple');go(40);assert.ok(t.ft>=1&&!R3.fallT.includes(t),'and comes to rest');
  // the crewman ducks when hit, wheels turn, a dead boss leaves a wreck whose turret flies off, and birds take off
  assert.ok(R3.player.cmd&&R3.player.whip,'the tank has a crewman and an antenna');P.hitT=G.t;go(20);assert.ok(R3.player.cmd.userData.d>0.5,'crewman ducks under fire');P.hitT=-9;
