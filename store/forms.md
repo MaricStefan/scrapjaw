@@ -15,7 +15,8 @@ All functionality is available without special access (no login). **All function
 Change the form in the same step as the first release with 1.3.0. Until then the answers in the next section are right. The answers follow Google's own list of what the Play Games software collects (https://developer.android.com/games/pgs/data-collection); you confirm them, so read them once.
 - Collect or share any of the required user data types? **Yes**
 - Encrypted in transit? **Yes**
-- Can users ask for their data to be deleted? **Yes**, in their Play Games profile (the privacy policy explains it)
+- Account creation: **My app does not allow users to create an account**; log in with outside accounts: **Yes** → Other: "Google Play Games profile, created by the player with Google. Signing in is optional."
+- Can users ask for their data to be deleted? **Yes**, link https://maricstefan.github.io/scrapjaw/privacy.html#delete
 - Data types, all **Collected**, not Shared (Google handles them as our service provider), not ephemeral:
   - Personal info → **User IDs** (the Play Games player): optional; purposes App functionality, Account management
   - App activity → **Other actions** (saved game progress): optional; purpose App functionality
