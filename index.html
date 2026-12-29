@@ -3689,7 +3689,12 @@ $('#startBtn').addEventListener('click',()=>{goLandscape();openMap();});
 // browsers only let a page close itself in some cases (installed apps, windows opened by script), and some phones open the app again right after it closes.
 // Both end on the goodbye screen, silent and standing still. LEFT remembers when you left, and that closing doesn't work on this phone ('no')
 const LEFT={k:'scrapjaw-left',get(k){try{return localStorage.getItem(this.k+(k||''));}catch(e){return null;}},set(v,k){try{localStorage.setItem(this.k+(k||''),v);}catch(e){}},del(){try{localStorage.removeItem(this.k);}catch(e){}}};
+// The Android app from version 3 on opens the game with ?app=3 and has a real exit: its ExitActivity closes the whole app.
+// If the exit can't be reached, the browser reloads the page instead (never the Play Store), and byeCheck() shows the goodbye screen
+const APPV=+((/[?&]app=(\d+)/.exec((window.location||{}).search||'')||[])[1]||0);
+const exitURL=()=>'intent://exit#Intent;scheme=scrapjaw;package=com.koderium.scrapjaw;S.browser_fallback_url='+encodeURIComponent(location.origin+location.pathname+location.search)+';end';
 function exitGame(){persist();snapshotRun();
+  if(APPV>=3){LEFT.set(String(Date.now()));audioSleep();try{location.href=exitURL();}catch(e){}setTimeout(byeScreen,900);return;}
   if(LEFT.get('-no')){byeScreen();return;}
   LEFT.set(String(Date.now()));audioSleep();try{window.close();}catch(e){}
   setTimeout(()=>{LEFT.del();byeScreen();},400);}

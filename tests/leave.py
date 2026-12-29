@@ -33,6 +33,19 @@ async def main():
         await g.click('#byeBack');await g.wait_for_timeout(300);await g.click('#closeBtn');await g.click('#quitYes');await g.wait_for_timeout(300)
         ok(await shown('#bye') and not await g.evaluate("window.__closed"),'next time it goes straight to the goodbye screen')
         await g.goto(url);await g.wait_for_timeout(700);ok(not await shown('#bye'),'opening the game later starts it normally')
+        # inside the Android app (version 3 on) Leave asks the app to close itself, every time
+        cdp=await c.new_cdp_session(g);nav=[];await cdp.send('Page.enable')
+        cdp.on('Page.frameRequestedNavigation',lambda e:nav.append(e['url']));cdp.on('Page.frameScheduledNavigation',lambda e:nav.append(e['url']))
+        for n in (1,2):
+            nav.clear();await g.evaluate("localStorage.removeItem('scrapjaw-left')");await g.goto(url+'?app=3');await g.wait_for_timeout(700);nav.clear()
+            await g.click('#closeBtn');await g.click('#quitYes');await g.wait_for_timeout(1300)
+            hit=[u for u in nav if u.startswith('intent://exit#Intent;scheme=scrapjaw;package=com.koderium.scrapjaw;')]
+            ok(hit and 'browser_fallback_url=' in hit[0] and not await g.evaluate("window.__closed"),f'app version 3: Leave opens the app exit ({n})')
+            ok(await shown('#bye') and await st()!='running','and the goodbye screen waits behind it, silent')
+        await g.goto(url+'?app=3');await g.wait_for_timeout(700);ok(await shown('#bye'),'if the exit fails and the page reloads: goodbye screen')
+        nav.clear();await g.goto(url+'?app=2');await g.wait_for_timeout(700)
+        if await shown('#bye'): await g.click('#byeBack')
+        await g.click('#closeBtn');await g.click('#quitYes');await g.wait_for_timeout(700);ok(not [u for u in nav if u.startswith('intent')],'older app versions never use it')
         await g.screenshot(path=str(ROOT/'shots'/'leave.png'));ok(not errs,'no page errors '+' '.join(errs));await b.close()
     srv.shutdown();raise SystemExit(1 if bad else 0)
 asyncio.run(main())
