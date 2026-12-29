@@ -60,7 +60,7 @@ Cleared the map? Push on into Overtime, where night falls, mortars rain down and
 ALSO IN SCRAPJAW
 • Daily quests and long-term milestones that unlock new modules and crew
 • Plays fully offline, no wifi needed
-• No ads, no accounts, no data collected
+• No ads, no account needed
 • Short runs that fit a coffee break
 • Made for phones in landscape, with haptics and an orchestral soundtrack
 
