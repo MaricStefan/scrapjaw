@@ -113,6 +113,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .arts span{width:26px;height:26px;border-radius:50%;background:#17121b;border:2px solid #ff9b5a;color:#ff9b5a;display:grid;place-items:center}
 .arts svg{width:16px;height:16px}
 .xpcol{position:absolute;left:8px;top:150px;display:flex;flex-direction:column;align-items:center;height:min(calc(var(--vh)*42),320px)}
+.xpcol .lvl.wait{animation:lvWait 1s ease-in-out infinite}.xpcol .lvl.wait::after{content:attr(data-n);position:absolute;left:32px;top:-5px;padding:1px 5px;border-radius:9px;background:var(--gold);color:#1a1510;font:700 14px/1.2 'Barlow Condensed',sans-serif}@keyframes lvWait{50%{box-shadow:0 0 0 4px rgba(255,210,90,.55)}}
 .xpcol .lvl{position:relative;z-index:1;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--xp);font-size:20px;line-height:1}
 .xpv{flex:1;width:16px;margin-top:-6px;border-radius:0 0 9px 9px;position:relative;overflow:hidden}
 .xpv i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(90deg,#ffd257,#f0951a);transition:height .15s linear}
@@ -173,6 +174,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card .st s{color:var(--muted)}
 .card .st em{font-style:normal;color:var(--rc);margin:0 4px}
 .card .st b{color:#fff}
+.card .mu{display:flex;align-items:center;gap:8px;line-height:1.12}.card .mu+.mu{margin-top:5px}.card .mt{min-width:0}.card .mt small{display:block;font-size:13px;color:var(--muted)}.card .mv{display:block;font-size:17px}.card .mi{flex:none;width:28px;height:28px;color:var(--rc)}.card .mi svg{width:100%;height:100%}.card.multi{padding-top:16px;padding-bottom:7px}.card.multi .body{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.card.multi .mu+.mu{margin-top:0}.card.multi .rar{align-self:center;margin:0}.card.m2 .rar{grid-column:1/-1}
 .card .desc{display:block;font-size:17px;line-height:1.25;color:#ddd2c2}
 .card .rar{display:block;margin-top:5px;font-size:13px;font-weight:700;color:var(--rc)}
 .card:active{transform:translateY(2px)}
@@ -185,7 +187,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #title{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 .xbtn{position:absolute;margin:0!important;top:calc(8px + var(--sat));right:calc(10px + var(--sar));width:44px;height:44px;z-index:3;border:3px solid #15130e;border-radius:6px;background:linear-gradient(#b8432c,#8a2a1c);color:#fff;font-size:30px;line-height:1;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.45)}
 .xbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
-#quitBox{z-index:5}
+#quitBox{z-index:5}#bye{z-index:60;background:#17131b}
 @keyframes panelL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 @keyframes panelR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes panelU{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
@@ -402,6 +404,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   #cardList{display:flex;gap:12px;align-items:stretch}
   #cardList .card{flex:1;flex-direction:column;text-align:center;gap:6px;padding:22px 10px 10px;margin-top:20px}
   #cardList .card .ico{width:50px;height:50px}
+  #cardList .card.multi .body{display:block}#cardList .card.multi .mu+.mu{margin-top:5px}#cardList .card.multi .rar{margin-top:5px}
   .cardhead h2{font-size:28px}.cardhead p{font-size:17px;margin:2px 0}
   .btnrow{margin-top:10px}
   .titlewrap .tag{margin:6px auto 0;font-size:18px;max-width:34ch}
@@ -415,7 +418,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   #overTitle{grid-area:h}#overSub{grid-area:p}#overRecs{grid-area:r;margin-top:6px}#overStats{grid-area:s;margin:14px 0 0}#overQuests{grid-area:q}#overBuild{grid-area:u}#over .btnrow{grid-area:b;align-self:end}
 }
 @keyframes toastL{0%{opacity:0;transform:translateY(-14px)}8%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion: reduce){.fcoin{display:none}.hpbar.hit,.hpbar.low #hpf,.hpbar.low .crk,.cpop,.bbadge.got,.bi.got .r,.bstate.got{animation:none!important}.panel::before,.titlewrap .tr::before,.big::after,.jaw i,.card .ico,.card .ico::before,.card .ico::after,.quest .qbar i,#over.show .rec,#over.show .stats div,#over.show .gi,#over.show .stampx{animation:none!important}#cards.show .card{animation:none}#title.show .titlewrap,#startBtn,#garage.show .bleft,#garage.show .bmid,#garage.show .broll,#worldmap.show .mcard,.bi.view .r,#bName,#mName{animation:none}#banner.go{animation-duration:2.4s;animation-name:banr}@keyframes banr{0%,85%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.xpcol .lvl.wait{animation:none!important}.fcoin{display:none}.hpbar.hit,.hpbar.low #hpf,.hpbar.low .crk,.cpop,.bbadge.got,.bi.got .r,.bstate.got{animation:none!important}.panel::before,.titlewrap .tr::before,.big::after,.jaw i,.card .ico,.card .ico::before,.card .ico::after,.quest .qbar i,#over.show .rec,#over.show .stats div,#over.show .gi,#over.show .stampx{animation:none!important}#cards.show .card{animation:none}#title.show .titlewrap,#startBtn,#garage.show .bleft,#garage.show .bmid,#garage.show .broll,#worldmap.show .mcard,.bi.view .r,#bName,#mName{animation:none}#banner.go{animation-duration:2.4s;animation-name:banr}@keyframes banr{0%,85%{opacity:1}100%{opacity:0}}
   #toast.go{animation-name:toastr}.slot.ready{animation:none}@keyframes toastr{0%,85%{opacity:1}100%{opacity:0}}}
 </style>
 </head>
@@ -449,6 +452,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
 
   <div class="overlay" id="quitBox"><div class="panel"><h2 id="quitT">Leave Scrapjaw?</h2><p id="quitM">Your progress is saved.</p><div class="btnrow"><button class="btn" id="quitNo">Stay</button><button class="btn primary" id="quitYes">Leave</button></div></div></div>
+  <div class="overlay" id="bye"><div class="panel"><h2>See you soon</h2><p>Your progress is saved and the game is off. Go to your home screen, or close the app from your recent apps.</p><div class="btnrow"><button class="btn primary" id="byeBack">Play again</button></div></div></div>
   <div class="overlay show" id="title">
     <button class="xbtn" id="closeBtn" aria-label="Close the game">&times;</button>
     <div class="titlewrap">
@@ -640,6 +644,8 @@ const MASTERY={
 const SLOT_NAME={front:'Front',side:'Sides',back:'Rear',top:'Top'};
 const SLOT_KEYS=['front','side','back','top'];
 const MOD_LEVELS=[3,6,10,15];
+// level-ups stop the game at most once per PICK_GAP seconds. Levels gained in between wait and come as one card that holds up to three upgrades
+const PICK_FIRST=8,PICK_GAP=20,PICK_MAX=3;
 const GUN_TURN=4; // Main Gun turret traverse, rad/s
 
 const EN={
@@ -1597,7 +1603,7 @@ function newGame(mapId,capId){
   if(MODS[SAVE.selMod]&&modUnlocked(SAVE.selMod)){const d=MODS[SAVE.selMod];P.modules[d.slot]=mkMod(SAVE.selMod,P.wdm);} // Starting module (a front pick replaces the Main Gun)
   G={t:0,stage:1,stageT:0,boss:null,bossSpawned:false,bossT:0,overtime:false,cleared:false,otT:0,otNext:OT_PAY,otSilver:0,unlockMsg:'',droneOD:0,burns:[],shells:[],allies:[],smokeT:0,spawnT:1.5,crateT:22,mortarT:2,neutT:0,
     toss:[],ents:[],pb:[],eb:[],mines:[],pick:[],parts:[],texts:[],strikes:[],bolts:[],drones:[],crates:[],tracks:[],drops:[],fires:[],helperT:38,helperN:0,rings:[],decals:[],flash:0,redflash:0,hitstop:0,combo:0,comboT:0,
-    p:P,mapDef,cap,capId:cap.id,crew:SAVE.selCrew,bossKills:0,lvQ:[],shake:0,cam:{x:WORLD/2,y:WORLD/2},
+    p:P,mapDef,cap,capId:cap.id,crew:SAVE.selCrew,bossKills:0,lvQ:[],pickT:PICK_FIRST,shake:0,cam:{x:WORLD/2,y:WORLD/2},
     sentries:[],hazards:[],mastQ:[],arts:[],chests:[],chestT:rnd(20,40),clouds:[],waves:[],rs:{on:false,eat:{},kill:{}},qDone:[],qT:0.5};
   if(hasCap('kat'))G.helperT/=2;
   if(ARTIFACTS[SAVE.selKit]&&SAVE.kit.includes(SAVE.selKit)){G.arts.push(SAVE.selKit);const A=ARTIFACTS[SAVE.selKit];if(A.ap)A.ap(P);} // Starting kit
@@ -1934,16 +1940,20 @@ function banner(t,s){
 /* ---------- audio & haptics ---------- */
 // Nothing here is an audio file. The sound lab (LAB, INST) computes every sound once as samples in memory: layered noise, struck metal, plucked strings,
 // sawtooth orchestras, all in plain JavaScript, one item at a time so the game never stutters. Playing one is then a cheap buffer with pan, distance and echo.
+const BYE={on:false}; // the screen after Leave: everything stands still and is silent
 const AU={ctx:null,sfx:null,mus:null,wet:null,duck:null,bufs:{},loops:{}};
 const SR=32000,SND={};
 if(!window.__SJ_TEST)setTimeout(()=>{if(SAVE.settings.sound||SAVE.settings.music)labStart();},500); // ready before the first tap
 function audioInit(){
   try{
-    if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return;}
+    if(BYE.on)return;AU.asleep=false;if(AU.ctx){if(AU.ctx.state!=='running')AU.ctx.resume();return;}
     const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
     audioBuild(new C());if(!window.__SJ_TEST)labStart();
   }catch(e){AU.ctx=null;}
 }
+// no sound while the game isn't on screen. Some phones keep a web page's audio going after you leave it, so it's switched off by hand
+function audioSleep(){if(!AU.ctx||AU.asleep)return;AU.asleep=true;try{const q=AU.ctx.suspend();if(q&&q.catch)q.catch(()=>{});}catch(e){}}
+function audioWake(){if(!AU.ctx||!AU.asleep||BYE.on||document.hidden)return;AU.asleep=false;try{const q=AU.ctx.resume();if(q&&q.catch)q.catch(()=>{});}catch(e){}}
 // builds the buses into any audio context (the tests render into an offline one)
 function audioBuild(ac){
   AU.ctx=ac;AU.bufs={};AU.loops={};AU.pans={};
@@ -3069,12 +3079,17 @@ function upgradePool(){
   if(p.hp<p.maxHp*0.8)L.push({bulk:0,t:'Field repair',icon:'repair',s:k=>[['hull',r1(p.hp),r1(Math.min(p.maxHp,p.hp+p.maxHp*0.3*k))]],ap:k=>{p.hp=Math.min(p.maxHp,p.hp+p.maxHp*0.3*k);}});
   return L;
 }
-function makeUpgradeCards(){
-  const pool=upgradePool();const out=[];
-  while(out.length<3&&pool.length){const i=Math.floor(Math.random()*pool.length);const u=pool.splice(i,1)[0];
+function makeUpgradeCards(n=1){
+  const pool=upgradePool(),out=[],one=()=>{const u=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
     const rar=u.fix?(Math.random()<0.25?'e':'r'):rollRar();const k=RAR[rar].k;
-    out.push({rar,t:u.t,icon:u.icon,stats:u.s(k),ap:()=>{u.ap(k);G.p.bulk=Math.max(0,G.p.bulk+(u.bulk===undefined?BULK.card:u.bulk));}});}
-  return out;
+    return {rar,t:u.t,icon:u.icon,stats:u.s(k),ap:()=>{u.ap(k);G.p.bulk=Math.max(0,G.p.bulk+(u.bulk===undefined?BULK.card:u.bulk));}};};
+  while(out.length<3&&pool.length>=n){
+    if(n<2){out.push(one());continue;}
+    // several levels at once: different upgrades on one card, never two that change the same number
+    const L=[],seen=new Set();let tries=0;while(L.length<n&&pool.length&&tries++<30){const c=one(),key=c.stats[0][0]==='ramming damage'?'ram':c.t+c.stats[0][0];if(!seen.has(key)){seen.add(key);L.push(c);}}
+    if(L.length<n)break;
+    out.push({rar:L.reduce((a,c)=>RAR[c.rar].k>RAR[a].k?c.rar:a,'c'),t:n>2?'Triple upgrade':'Double upgrade',icons:L.map(c=>c.icon),icon:L[0].icon,multi:L.map(c=>[c.t,c.stats[0]]),ap:()=>L.forEach(c=>c.ap())});}
+  return out.length||n<2?out:makeUpgradeCards(1);
 }
 function makeModuleCards(){
   const p=G.p;const opts=[];
@@ -3087,14 +3102,14 @@ function makeModuleCards(){
 let curLevel=0;
 const withWrench=c=>{if(hasArt('wrench'))c.push({rar:'c',t:'Field repair',icon:'repair',desc:'Skip the upgrade and repair 40 hull.',ap:()=>{G.p.hp=Math.min(G.p.maxHp,G.p.hp+40);}});return c;};
 function openLevel(){
-  sfx('level');buzz(15);mode='level';const p=G.p;curLevel=G.lvQ.shift();
+  sfx('level');buzz(15);mode='level';const p=G.p;
+  // a level that brings a module is picked by itself, and first
+  const mi=Object.values(p.modules).some(m=>!m)?G.lvQ.findIndex(l=>MOD_LEVELS.includes(l)):-1,isMod=mi>=0,got=isMod?G.lvQ.splice(mi,1):G.lvQ.splice(0,PICK_MAX),n=got.length;curLevel=got[n-1];
   G.rings.push({x:p.x,y:p.y,r:p.r,max:p.r*4,life:.45,ml:.45});parts(p.x,p.y,18,'#ffd25a',260,6,.5); // a golden burst on level-up
-  const empty=Object.values(p.modules).some(m=>!m);
-  const isMod=MOD_LEVELS.includes(curLevel)&&empty;
-  const cards=withWrench(isMod?makeModuleCards():makeUpgradeCards());
-  showCards('Level '+curLevel,isMod?'Bolt a new module onto your tank.':'Pick an upgrade.',cards,c=>{
+  const cards=withWrench(isMod?makeModuleCards():makeUpgradeCards(n));
+  showCards('Level '+curLevel,isMod?'Bolt a new module onto your tank.':n>1?n+' levels at once: every card holds '+n+' upgrades.':'Pick an upgrade.',cards,c=>{
     c.ap();hideCards();afterPick();
-  },!isMod,()=>openLevelCards(isMod));
+  },!isMod,()=>openLevelCards(isMod,n));
 }
 function openChest(){
   const left=Object.keys(ARTIFACTS).filter(id=>!G.arts.includes(id));if(!left.length)return;
@@ -3104,7 +3119,7 @@ function openChest(){
 }
 function afterPick(){
   const p=G.p;for(const k of SLOT_KEYS){const m=p.modules[k];if(m&&m.lvl>=MASTERY_LVL&&!m.mastery&&!m.mOffered){m.mOffered=true;G.mastQ.push(k);}}
-  if(G.mastQ.length)openMastery();else if(G.lvQ.length)openLevel();else resume();
+  if(G.mastQ.length)openMastery();else resume();
 }
 function openMastery(){
   mode='level';const k=G.mastQ.shift(),m=G.p.modules[k];if(!m){afterPick();return;}const M=MASTERY[m.id];sfx('quest');buzz([20,40,20]);
@@ -3124,8 +3139,8 @@ function applyMastery(m){ // one-off stat changes; the rest are checked where th
     if(m.id==='tesla')m.extra+=3;
   }
 }
-function openLevelCards(isMod){
-  const cards=withWrench(isMod?makeModuleCards():makeUpgradeCards());
+function openLevelCards(isMod,n){
+  const cards=withWrench(isMod?makeModuleCards():makeUpgradeCards(n));
   renderCardList(cards);
 }
 
@@ -3153,19 +3168,20 @@ function renderCardList(cards){
   const box=$('#cardList');box.innerHTML='';
   cards.forEach(c=>{const b=document.createElement('button');b.className='card'+(['e','b','mp','ma','art'].includes(c.rar)?' top':'');b.style.setProperty('--rc',RAR[c.rar].col);
     const rib=document.createElement('span');rib.className='rib';rib.textContent=c.t;
-    const ico=document.createElement('span');ico.className='ico';ico.innerHTML=svgIcon(c.icon);
+    const ico=document.createElement('span');ico.className='ico';ico.innerHTML=svgIcon(c.icon);if(c.multi){b.classList.add('multi');b.classList.add('m'+c.multi.length);ico.remove();}
     const body=document.createElement('span');body.className='body';
     if(c.stats)c.stats.forEach(([label,o,n])=>{const st=document.createElement('span');st.className='st';st.style.display='block';
       const so=document.createElement('s');so.textContent=o;const ar=document.createElement('em');ar.textContent='→';const bn=document.createElement('b');bn.textContent=n;
       st.append(so,ar,bn,document.createTextNode(' '+label));body.appendChild(st);});
+    if(c.multi)c.multi.forEach(([name,[label,o,n]],i)=>{const st=elt('span','st mu'),t=elt('span','mt'),v=elt('span','mv');t.append(elt('small','',name));v.append(elt('s','',String(o)),elt('em','','→'),elt('b','',String(n)),document.createTextNode(' '+label));t.append(v);st.append(icoEl('span','mi',c.icons[i]),t);body.appendChild(st);});
     if(c.desc){const d=document.createElement('span');d.className='desc';d.textContent=c.desc;body.appendChild(d);}
     const rr_=document.createElement('span');rr_.className='rar';for(let i=0;i<({c:1,r:2,e:3}[c.rar]||0);i++)rr_.appendChild(document.createElement('i'));rr_.appendChild(document.createTextNode(RAR[c.rar].name));body.appendChild(rr_);
-    b.append(rib,ico,body);b.addEventListener('click',()=>{if(onPick)onPick(c);});box.appendChild(b);});
+    if(c.multi)b.append(rib,body);else b.append(rib,ico,body);b.addEventListener('click',()=>{if(onPick)onPick(c);});box.appendChild(b);});
   box.classList.add('wait');setTimeout(()=>box.classList.remove('wait'),380);
 }
 function showCards(title,sub,cards,pick,allowReroll,rerollFn){
   releaseJoy();
-  $('#cardTitle').textContent=title;$('#cardSub').textContent=sub;onPick=pick;
+  if(G)G.pickT=PICK_GAP;$('#cardTitle').textContent=title;$('#cardSub').textContent=sub;onPick=pick;
   renderCardList(cards);
   const rb=$('#rerollBtn');const p=G.p;
   rb.hidden=!(allowReroll&&p.rerolls>0);
@@ -3514,9 +3530,17 @@ $('#pauseBtn').addEventListener('click',pauseGame);
 $('#resumeBtn').addEventListener('click',()=>{$('#pause').classList.remove('show');resume();});
 $('#quitBtn').addEventListener('click',()=>{$('#pause').classList.remove('show');endRun('quit');});
 $('#startBtn').addEventListener('click',()=>{goLandscape();openMap();});
-// browsers only let a page close itself in some cases (installed apps, windows opened by script), so say so if it stayed open
-function exitGame(){persist();try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}try{window.close();}catch(e){}
-  setTimeout(()=>{$('#quitT').textContent='Progress saved';$('#quitM').textContent='You can close this tab or app now.';$('#quitYes').hidden=true;$('#quitNo').textContent='Back to the game';},350);}
+// browsers only let a page close itself in some cases (installed apps, windows opened by script), and some phones open the app again right after it closes.
+// Both end on the goodbye screen, silent and standing still. LEFT remembers when you left, and that closing doesn't work on this phone ('no')
+const LEFT={k:'scrapjaw-left',get(k){try{return localStorage.getItem(this.k+(k||''));}catch(e){return null;}},set(v,k){try{localStorage.setItem(this.k+(k||''),v);}catch(e){}},del(){try{localStorage.removeItem(this.k);}catch(e){}}};
+function exitGame(){persist();snapshotRun();
+  if(LEFT.get('-no')){byeScreen();return;}
+  LEFT.set(String(Date.now()));audioSleep();try{window.close();}catch(e){}
+  setTimeout(()=>{LEFT.del();byeScreen();},400);}
+function byeScreen(){audioSleep();BYE.on=true;$('#quitBox').classList.remove('show');$('#bye').classList.add('show');try{if(document.fullscreenElement){const q=document.exitFullscreen();if(q&&q.catch)q.catch(()=>{});}}catch(e){}}
+function byeBack(){BYE.on=false;last=performance.now();$('#bye').classList.remove('show');goLandscape();audioInit();sfx('click');}
+// back within a few seconds of leaving: the phone reopened the game by itself
+function byeCheck(){const t=+LEFT.get()||0,d=Date.now()-t;LEFT.del();if(t&&d>=0&&d<6000){LEFT.set('1','-no');byeScreen();}}
 function goLandscape(){
   try{if(!matchMedia('(pointer: coarse)').matches)return;const el=document.documentElement;
     if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}
@@ -3527,9 +3551,9 @@ $('#gBack').addEventListener('click',openMap);
 $('#mBack').addEventListener('click',showTitle);
 const syncAuto=()=>$('#autoBtn').setAttribute('aria-pressed',String(!!SAVE.settings.autoAb));syncAuto();
 $('#autoBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SAVE.settings.autoAb=!SAVE.settings.autoAb;persist();syncAuto();buzz(12);sfx('click');});
-$('#closeBtn').addEventListener('click',()=>{sfx('click');$('#quitT').textContent='Leave Scrapjaw?';$('#quitM').textContent='Your progress is saved.';$('#quitYes').hidden=false;$('#quitNo').textContent='Stay';$('#quitBox').classList.add('show');});
+$('#closeBtn').addEventListener('click',()=>{sfx('click');$('#quitBox').classList.add('show');});
 $('#quitNo').addEventListener('click',()=>$('#quitBox').classList.remove('show'));
-$('#quitYes').addEventListener('click',exitGame);
+$('#quitYes').addEventListener('click',exitGame);$('#byeBack').addEventListener('click',byeBack);
 $('#mapGo').addEventListener('click',()=>{sfx('click');openGarage();});
 $('#mQuests').addEventListener('click',()=>{sfx('click');renderQuests();$('#quests').classList.add('show');});
 $('#qBack').addEventListener('click',()=>$('#quests').classList.remove('show'));
@@ -3537,7 +3561,11 @@ $('#swLoad').addEventListener('click',()=>{gDecor=false;gTab='chassis';gView=nul
 $('#swDecor').addEventListener('click',()=>{gDecor=true;gTab='style';gView=null;renderGarage();});
 $('#againBtn').addEventListener('click',startRun);
 $('#menuBtn').addEventListener('click',openMap);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){snapshotRun();pauseGame();}});
+const goAway=()=>{snapshotRun();pauseGame();audioSleep();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)goAway();else audioWake();});
+document.addEventListener('freeze',goAway);addEventListener('pagehide',goAway);addEventListener('pageshow',audioWake);
+// a phone that sends none of these still stops drawing the page: no frame for a while means nobody is looking
+let stale=0;if(!window.__SJ_TEST)setInterval(()=>{stale=performance.now()-last>900?stale+1:0;if(stale>=3)goAway();},400);
 
 /* ---------- update ---------- */
 function update(dt){
@@ -3735,7 +3763,7 @@ if(!e.d.stat&&!e.d.boss){e.x=clamp(e.x+b.vx*0.012,44,WORLD-44);e.y=clamp(e.y+b.v
   if(G.pendingBoss!==undefined&&G.pendingBoss>0){G.pendingBoss-=dt;if(G.pendingBoss<=0){G.pendingBoss=undefined;openBossReward();return;}}
   G.qT-=dt;if(G.qT<=0){G.qT=0.5;checkQuests(true);}
   if(mode==='play'&&G.chestOpen){G.chestOpen=false;openChest();return;}
-  if(mode==='play'&&G.lvQ.length)openLevel();
+  G.pickT-=dt;if(mode==='play'&&G.lvQ.length&&G.pickT<=0)openLevel();
 }
 function contact(e,dx,dy,dist,rr,hb){
   const p=G.p,d=e.d;
@@ -5666,7 +5694,7 @@ const mmss=v=>{v=Math.max(0,Math.ceil(v));return Math.floor(v/60)+':'+String(v%6
 function updateHUD(){
   if(mode==='title'||mode==='garage'||mode==='map')return;
   const p=G.p;
-  setT(hud.lvl,'lvl',String(p.level));
+  setT(hud.lvl,'lvl',String(p.level));{const n=G.lvQ.length;if(hudCache.lvq!==n){hudCache.lvq=n;hud.lvl.dataset.n=n?'+'+n:'';hud.lvl.classList.toggle('wait',n>0);}}
   hud.hpf.style.width=hud.hpc.style.width=(100*Math.max(0,p.hp)/p.maxHp)+'%';
   {const k=Math.max(0,p.hp)/p.maxHp,lo=k<.25&&k>0;if(hudCache.low!==lo){hudCache.low=lo;hud.hpBar.classList.toggle('low',lo);}const o=hudCache.hpk;hudCache.hpk=k;if(o!==undefined&&o-k>.03&&!(hudCache.hitT>G.t&&hudCache.hitT<G.t+1)){hudCache.hitT=G.t+.3;hud.hpBar.classList.remove('hit');void hud.hpBar.offsetWidth;hud.hpBar.classList.add('hit');}}
   const seg=(100*20/p.maxHp).toFixed(2)+'%';if(hudCache.seg!==seg){hudCache.seg=seg;hud.hpBar.style.setProperty('--seg',seg);}
@@ -5734,6 +5762,7 @@ initThree();resize();
 let last=performance.now();
 function frame(now){
   const dt=Math.min(0.033,Math.max(0,(now-last)/1000));last=now;
+  if(BYE.on){requestAnimationFrame(frame);return;}
   if(mode==='title'){G.t+=dt;titleLife(dt);const wide=W>H&&W>=640,v=viewSize();G.cam.x=G.p.x+(wide?v.w*.25:0);G.cam.y=G.p.y+(wide?-v.h*.2/Math.sin(PITCH):40);}
   if(mode==='garage'){G.p.a+=dt*0.3;G.t+=dt;G.cam.x=G.p.x;G.cam.y=G.p.y+40;}
   if(mode==='map')updateMap(dt);
@@ -5741,11 +5770,11 @@ function frame(now){
   if(G.cine&&(mode==='play'||mode==='over'))updateCine(dt);
   else if(mode==='play'){if(G.hitstop>0)G.hitstop-=dt;else update(hasCap('ozzy')?dt*1.4:dt);}
   if(G){G.flash=Math.max(0,G.flash-dt*1.6);G.redflash=Math.max(0,G.redflash-dt*1.8);}
-  musSync();
+  audioWake();musSync();
   render();updateHUD();
   requestAnimationFrame(frame);
 }
-showTitle();
+showTitle();byeCheck();
 requestAnimationFrame(frame);
 if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,FILES,REC,recLoad,recPlay,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
 })();

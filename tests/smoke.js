@@ -129,9 +129,15 @@ if(IN(3)){api.SAVE.selMap='dust';api.startRun();for(let k=0;k<6&&!api.G.ents.som
 // --- health crates heal a flat amount that grows per boss killed ---
 if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;const heal=()=>{P.hp=1;G.crates=[{x:P.x,y:P.y}];api.update(1/60);return Math.round(P.hp-1);};
  const h0=heal();G.bossKills=2;P.maxHp=500;const h2=heal();assert.strictEqual(h0,30);assert.strictEqual(h2,80,'crate heals 30 + 25 per boss');console.log('crates ok:',h0,h2);api.endRun('quit');}
+// --- level-ups: at most one stop per gap, and a bundled card gives every upgrade on it ---
+if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.lvQ=[2];api.update(1/60);assert.strictEqual(api.mode,'play','the first card waits a little');
+ G.pickT=0;G.lvQ=[2,3,4,5];api.update(1/60);assert.strictEqual(api.mode,'level');assert.deepStrictEqual([...G.lvQ],[2,4,5],'the module level goes first');api.pick(0);assert.strictEqual(api.mode,'play','one pick, then back to driving');
+ api.update(1/60);assert.strictEqual(api.mode,'play');G.pickT=0;api.update(1/60);assert.strictEqual(G.lvQ.length,0,'three levels in one card');const b0=P.bulk,sum=()=>JSON.stringify([P.maxHp,P.spdMult,P.magnet,P.armor,P.ramDmg,P.nitroMax,Object.values(P.modules).map(m=>m&&[m.dmg,m.cd,m.lvl,m.extra,m.shots,m.ab])]);const s0=sum();api.pick(1);assert.notStrictEqual(sum(),s0);assert.strictEqual(api.mode,'play');
+ console.log('level gaps ok');api.endRun('quit');}
 // --- bulk: upgrades make the tank bigger and slower; engine sheds bulk ---
 if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;api.update(1/60);const r0=P.r;
- for(let i=0;i<10;i++){G.lvQ.push(P.level+1+i);}api.update(1/60);let picks=0;while(api.mode==='level'&&picks<20){api.pick(0);picks++;}
+ for(let i=0;i<10;i++){G.lvQ.push(P.level+1+i);}let picks=0;for(let j=0;j<20&&G.lvQ.length;j++){G.pickT=0;api.setMode('play');api.update(1/60);while(api.mode==='level'&&picks<20){api.pick(0);picks++;}}
+ assert.ok(picks<=7,'waiting levels are bundled: '+picks);
  api.setMode('play');api.update(1/60);assert.ok(P.bulk>0&&P.r>r0,'upgrades add bulk: '+P.bulk.toFixed(2)+' r '+P.r.toFixed(1));
  const b0=P.bulk;P.bulk=10;api.update(1/60);const rBig=P.r;P.bulk=b0;assert.ok(rBig>r0+5,'bulk grows the hull');
  console.log('bulk ok: bulk',P.bulk.toFixed(2),'radius',r0,'->',P.r.toFixed(1));api.endRun('quit');}
