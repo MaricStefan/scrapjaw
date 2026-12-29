@@ -36,9 +36,9 @@ async def main():
         earn=lambda g,n,mod='':g.evaluate("([n,m])=>{const a=__api;a.startRun();a.G.p.totalXp=0;a.SAVE.silver+=n;if(m&&!a.SAVE.mods.includes(m))a.SAVE.mods.push(m);a.endRun('quit');a.endCine&&a.endCine();}",[n,mod])
         flush=lambda g:g.wait_for_timeout(4500)
         # first phone
-        a=await phone('');ok(await a.is_visible('#cloudBtn'),'signed out: the button is there');await earn(a,500,'plow');await flush(a);ok('anna' not in G,'nothing is sent before signing in')
-        await start(a);await a.tap('#cloudBtn');await a.wait_for_timeout(500);ok(cloud()['silver']==500 and cloud()['mods']==['plow'],'signing in saves the progress')
-        ok(not await a.is_visible('#cloudBtn') and 'Google Play' in await a.inner_text('.trow'),'and the title says so');await a.evaluate("__H.next='anna'")
+        a=await phone('');ok(not await a.is_visible('#cloudBtn'),'the title has no Google button');await a.tap('#setBtn');ok(await a.inner_text('#cloudBtn')=='Connect' and await a.is_visible('#cloudBtn'),'signed out: Settings offers to connect');await a.tap('#setBack');await earn(a,500,'plow');await flush(a);ok('anna' not in G,'nothing is sent before signing in')
+        await start(a);await a.tap('#setBtn');await a.tap('#cloudBtn');await a.wait_for_timeout(500);ok(cloud()['silver']==500 and cloud()['mods']==['plow'],'signing in saves the progress')
+        ok(await a.inner_text('#cloudBtn')=='Turn off' and 'On.' in await a.inner_text('#setGt'),'and Settings says so');await a.evaluate("__H.next='anna'")
         A=await phone('anna',await S(a));await A.wait_for_timeout(200);n=await A.evaluate('__n');ok(n==0,'same progress: nothing to send')
         await earn(A,100);await flush(A);ok(cloud()['silver']==600 and await A.evaluate('__n')==1,'a finished run is saved, once')
         # a new phone
@@ -65,7 +65,13 @@ async def main():
         await C.tap('#mvYes');await C.wait_for_timeout(300);s=await S(C);ok(s['silver']==77 and s['mods']==['napalm'],"Use Google's");ok(json.loads(await C.evaluate("localStorage.getItem('scrapjaw-v1-before')"))['silver']==5016,'the replaced progress is kept aside')
         # damaged copy, no service, offline
         G['cara']=dict(data='{broken',other='');D=await phone('cara',await S(A));await earn(D,5);await flush(D);ok(G['cara']['data']=='{broken' and (await S(D))['silver']==5021,'an unreadable copy is left alone, and so is the phone')
-        E=await phone('');await E.evaluate("()=>{__H.none=1;ScrapjawApp.cloudStart();}");ok(not await E.is_visible('#cloudBtn'),'no Google services: no button')
+        E=await phone('');await E.evaluate("()=>{__H.none=1;ScrapjawApp.cloudStart();}");await E.tap('#setBtn');ok(not await E.is_visible('#cloudBtn'),'no Google services: no button')
+        # the player's choice: off means nothing goes to Google or comes from it, also after a restart
+        T=await phone('anna');await T.tap('#setBtn');await T.tap('#cloudBtn');ok(await T.inner_text('#cloudBtn')=='Connect','it can be turned off');n0=await T.evaluate('__n');g0=G['anna']['data'];await T.tap('#setBack');await earn(T,31);await flush(T);ok(G['anna']['data']==g0,'off: nothing is sent')
+        await start(T);s=await S(T);ok(s['settings']['cloud'] is False and s['silver']==5047,'still off after a restart, progress stays on the phone');await T.evaluate('ScrapjawApp.cloudStart()');await T.wait_for_timeout(300);ok((await S(T))['silver']==5047 and G['anna']['data']==g0,'off: what Google sends is ignored')
+        await T.tap('#setBtn');ok(await T.is_visible('#cloudBtn'),'off: it can be turned on again');await T.tap('#cloudBtn');await T.wait_for_timeout(600);ok(cloud()['silver']==5047 and await T.inner_text('#cloudBtn')=='Turn off','on again: the progress is saved')
+        await T.tap('#cloudBtn');await T.evaluate("ScrapjawApp.cloudSignIn=()=>scrapCloud({state:'out'})");await T.tap('#cloudBtn');ok('Not connected' in await T.inner_text('#setGt') and await T.is_enabled('#cloudBtn'),'a failed sign-in says so and can be tried again');await T.evaluate('scrapBack()');ok(not await T.is_visible('#settings'),'the back button closes Settings');await T.context.close()
+        G['anna']['data']=g0
         # settings stay with the phone
         F=await phone('anna',dict(settings=dict(sound=False,music=False,haptic=False,autoAb=False)));s=await S(F);ok(s['silver']==5016 and s['settings']['sound'] is False,'sound settings stay with the phone')
         n=len(G['anna']['data']);ok(n<20000,f'a save is small: {n} characters')

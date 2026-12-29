@@ -95,4 +95,4 @@ The project is `E:\IDEAS\scrapjaw-android` (outside this repo, because the signi
   6. Before the public release: publish the Play Games Services project first, then the app.
 - Same release: Data safety form and listing (`forms.md`).
 
-Done on 2026-12-29: steps 1 to 5, project ID 468458372262. Still open: step 6, before the public release.
+Done on 2026-12-29: steps 1 to 5, project ID 468458372262. Still open: step 6, before the public release. Sign-in and saving confirmed by the user on a real phone with 1.3.0 (2026-12-29).

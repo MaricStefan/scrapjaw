@@ -188,7 +188,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #title{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 .xbtn{position:absolute;margin:0!important;top:calc(8px + var(--sat));right:calc(10px + var(--sar));width:44px;height:44px;z-index:3;border:3px solid #15130e;border-radius:6px;background:linear-gradient(#b8432c,#8a2a1c);color:#fff;font-size:30px;line-height:1;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.45)}
 .xbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
-#quitBox{z-index:5}#move{z-index:50}#mvNo[hidden],#mvYes[hidden]{display:none}#bye{z-index:60;background:#17131b}
+#quitBox,#settings{z-index:5}#settings .panel{max-width:560px}.setl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sw{display:flex;align-items:center;gap:8px;border:3px solid var(--line);border-radius:8px;background:linear-gradient(#4c5138,#393d2a);padding:9px 10px;font-size:18px;font-weight:700;text-align:left;color:var(--ink);min-width:0}.sw svg{width:20px;height:20px;flex:none}.sw span{flex:1;min-width:0}
+.sw i{flex:none;width:44px;height:24px;border-radius:13px;background:#1a1b13;border:2px solid #15130e;box-sizing:border-box;position:relative}.sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8d8f78;transition:left .15s,background .15s}.sw[aria-checked="true"] i{background:#5f7f39}.sw[aria-checked="true"] i::after{left:22px;background:#fff}.sw[aria-checked="false"] span,.sw[aria-checked="false"] svg{opacity:.65}
+.setg{display:flex;align-items:center;gap:12px;margin-top:8px;padding:9px 10px;border:3px solid var(--line);border-radius:8px;background:#1f2116}.setg[hidden]{display:none}.setg>div{flex:1;min-width:0}.setg b{display:block;font-size:18px;line-height:1.15}.setg small{display:block;font-size:15px;line-height:1.2;color:var(--muted)}.setg .btn{flex:none;min-width:104px;padding:8px 10px;font-size:17px}.setg .btn:disabled{opacity:.6}
+#move{z-index:50}#mvNo[hidden],#mvYes[hidden]{display:none}#bye{z-index:60;background:#17131b}
 @keyframes panelL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 @keyframes panelR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes panelU{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
@@ -214,7 +218,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   font-family:'Black Ops One',Impact,sans-serif;box-shadow:0 5px 0 #000,inset 0 2px 0 rgba(255,255,255,.2);text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
 .best{margin-top:14px;font-size:17px;color:var(--muted);font-weight:600}
-#installBtn{width:100%;margin-top:12px;flex:none}.trow{display:flex;gap:8px;flex:none;align-items:center;justify-content:center;margin-top:8px}.trow:not(:has(>:not([hidden]))){display:none}.trow .btn{flex:1;margin:0;min-width:0;white-space:nowrap;padding:8px 6px;font-size:16px}
+.trow{display:flex;gap:8px;flex:none;align-items:center;justify-content:center;margin-top:8px}.trow:not(:has(>:not([hidden]))){display:none}.trow .btn{flex:1;margin:0;min-width:0;white-space:nowrap;padding:8px 6px;font-size:16px}
 .ioshint{margin:10px 0 0;font-size:16px;color:var(--muted)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:12px 0 0;font-size:18px}
 .stats div{display:flex;justify-content:space-between;border-bottom:2px dotted #565a3e;padding-bottom:2px}
@@ -454,6 +458,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
   <div class="overlay" id="quitBox"><div class="panel"><h2 id="quitT">Leave Scrapjaw?</h2><p id="quitM">Your progress is saved.</p><div class="btnrow"><button class="btn" id="quitNo">Stay</button><button class="btn primary" id="quitYes">Leave</button></div></div></div>
   <div class="overlay" id="bye"><div class="panel"><h2>See you soon</h2><p>Your progress is saved and the game is off. Go to your home screen, or close the app from your recent apps.</p><div class="btnrow"><button class="btn primary" id="byeBack">Play again</button></div></div></div>
+  <div class="overlay" id="settings"><div class="panel"><h2>Settings</h2><div class="setl" id="setList"></div>
+    <div class="setg" id="setG" hidden><div><b>Google Play saving</b><small id="setGt" role="status" aria-live="polite"></small></div><button class="btn" id="cloudBtn"></button></div>
+    <div class="btnrow"><button class="btn primary" id="setBack">Done</button></div></div></div>
   <div class="overlay" id="move"><div class="panel"><h2 id="mvT"></h2><p id="mvM"></p><div class="btnrow"><button class="btn" id="mvNo"></button><button class="btn primary" id="mvYes"></button></div></div></div>
   <div class="overlay show" id="title">
     <button class="xbtn" id="closeBtn" aria-label="Close the game">&times;</button>
@@ -467,10 +474,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <ul class="how" id="how"></ul>
       <button class="big" id="startBtn">Play</button>
       <div class="best" id="best"></div>
-      <button class="btn" id="installBtn" hidden>Install app</button>
-      <div class="trow"><button class="btn" id="moveBtn" hidden>Move old progress</button><button class="btn" id="cloudBtn" hidden>Google Play saving</button></div>
+      <div class="trow"><button class="btn" id="installBtn" hidden>Install app</button><button class="btn" id="moveBtn" hidden>Move old progress</button><button class="btn" id="setBtn">Settings</button></div>
       <p class="ioshint" id="iosHint" hidden>Install: tap Share, then Add to Home Screen.</p>
-      <div class="toggles" id="titleToggles"></div>
       </div>
     </div>
   </div>
@@ -1556,7 +1561,7 @@ function loadSave(){const s=store.get();s.silver=s.silver||0;s.mods=s.mods||[];s
   s.decOwn=Array.isArray(s.decOwn)?s.decOwn:[];s.decor=Object.assign({style:'',paint:'',emblem:'',pennant:''},s.decor||{});delete s.decor.mascot;
   {const r=s.decOwn.reduce((a,id)=>a+(PET_REFUND[id]||0),0);if(r){s.silver+=r;s.refunded=(s.refunded||0)+r;s.decOwn=s.decOwn.filter(id=>!PET_REFUND[id]);}}
   for(const k in s.decor)if(!s.decOwn.includes(s.decor[k]))s.decor[k]='';
-  s.settings=Object.assign({sound:true,music:true,haptic:true,autoAb:false},s.settings||{});s.selMap=s.maps.includes(s.selMap)?s.selMap:'dust';s.selCap=s.caps.includes(s.selCap)?s.selCap:'sarge';
+  s.settings=Object.assign({sound:true,music:true,haptic:true,autoAb:false,cloud:true},s.settings||{});s.selMap=s.maps.includes(s.selMap)?s.selMap:'dust';s.selCap=s.caps.includes(s.selCap)?s.selCap:'sarge';
   s.runs=s.runs||0;s.stage=s.stage||0;s.level=s.level||0;s.wins=s.wins||0;
   s.best=Object.assign({time:0,gold:0,bosses:0},s.best||{});
   const d=s.daily||{};s.daily={date:typeof d.date==='string'?d.date:'',ids:Array.isArray(d.ids)?d.ids:[],prog:d.prog||{},done:d.done||{}};
@@ -2358,6 +2363,11 @@ function renderToggles(el){
     b.addEventListener('click',()=>{audioInit();SAVE.settings[k]=!SAVE.settings[k];persist();b.setAttribute('aria-pressed',String(SAVE.settings[k]));if(k==='haptic'&&SAVE.settings[k]){buzzEnd=0;buzz([90,60,140]);}});
     el.appendChild(b);});
 }
+// the settings menu, opened from the title screen (the pause screen keeps its own quick switches)
+function renderSettings(){const box=$('#setList');box.innerHTML='';const opts=[['sound','Sound','sound'],['music','Music','music']];if(CAN_BUZZ)opts.push(['haptic','Vibration','buzz']);opts.push(['autoAb','Auto abilities','star']);
+  for(const [k,label,ic] of opts){const b=elt('button','sw');b.innerHTML=svgIcon(ic);b.append(elt('span','',label),elt('i'));b.setAttribute('role','switch');const say=()=>b.setAttribute('aria-checked',String(!!SAVE.settings[k]));say();
+    b.addEventListener('click',()=>{audioInit();SAVE.settings[k]=!SAVE.settings[k];persist();say();if(k==='autoAb')syncAuto();if(k==='haptic'&&SAVE.settings[k]){buzzEnd=0;buzz([90,60,140]);}});box.appendChild(b);}
+  cloudShow();}
 document.addEventListener('pointerdown',audioInit,true);
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('button'))sfx('click');},true);
 function smoke(x,y,n,R){if(G.parts.length>520)return;for(let i=0;i<n;i++)G.parts.push({x:x+rnd(-R*.3,R*.3),y:y+rnd(-R*.3,R*.3),vx:rnd(-25,25),vy:rnd(-25,25)-10,life:rnd(0.8,1.5),max:1.5,col:'#ece7dc',size:rnd(R*0.3,R*0.55),kind:'smoke'});}
@@ -3168,6 +3178,7 @@ Object.assign(ICONS,{
   steer:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M12 3v6.4M4.6 16.6l5.2-3.2M19.4 16.6l-5.2-3.2"/>',
   sound:'<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/>',
   music:'<path d="M9 18V6l10-2v12"/><circle cx="6.6" cy="18" r="2.4"/><circle cx="16.6" cy="16" r="2.4"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.500v3.200M12 18.300v3.200M2.500 12h3.200M18.300 12h3.200M5.300 5.300l2.300 2.300M16.400 16.400l2.300 2.300M18.700 5.300l-2.300 2.300M7.600 16.400l-2.300 2.300"/><circle cx="12" cy="12" r="6.600"/>',
   buzz:'<rect x="8" y="4" width="8" height="16" rx="1.6"/><path d="M4.5 9v6M19.5 9v6M2 10.5v3M22 10.5v3"/>',
   map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
   play:'<path d="M7 4.5v15l12-7.5z"/>',
@@ -3386,7 +3397,7 @@ function showTitle(){
   const b=SAVE;if(ensureDaily())persist();const dd=SAVE.daily.ids.filter(id=>SAVE.daily.done[id]).length;
   const bs=$('#best');bs.innerHTML='';if(b.runs)[['coin',b.silver+' silver','cold'],['flag',b.wins?b.wins+(b.wins>1?' clears':' clear'):'Stage '+Math.min(b.stage||1,4)],['chev','Level '+(b.level||1)],['star',dd+'/3 dailies']].forEach(a=>bs.appendChild(chip(...a)));
   const hw=$('#how');hw.innerHTML='';HOW.forEach(([ic,h,t])=>{const li=elt('li'),x=elt('span');x.append(elt('b','',h),document.createTextNode(t));li.append(icoEl('span','oct',ic),x);hw.appendChild(li);});
-  renderToggles($('#titleToggles'));moveOffer();cloudTurn();cloudShow();
+  moveOffer();cloudTurn();cloudShow();
 }
 function startRun(){
   newGame(SAVE.selMap,SAVE.selCap);mode='play';
@@ -3723,6 +3734,7 @@ $('#gBack').addEventListener('click',openMap);
 $('#mBack').addEventListener('click',showTitle);
 const syncAuto=()=>$('#autoBtn').setAttribute('aria-pressed',String(!!SAVE.settings.autoAb));syncAuto();
 $('#autoBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SAVE.settings.autoAb=!SAVE.settings.autoAb;persist();syncAuto();buzz(12);sfx('click');});
+$('#setBtn').innerHTML=svgIcon('gear')+'Settings';$('#setBtn').addEventListener('click',()=>{renderSettings();$('#settings').classList.add('show');});$('#setBack').addEventListener('click',()=>$('#settings').classList.remove('show'));
 $('#closeBtn').addEventListener('click',()=>{sfx('click');$('#quitBox').classList.add('show');});
 $('#quitNo').addEventListener('click',()=>$('#quitBox').classList.remove('show'));
 $('#quitYes').addEventListener('click',exitGame);$('#byeBack').addEventListener('click',byeBack);
@@ -5932,7 +5944,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&/^https?:$/.tes
 /* ---------- the app's back button, and moving progress over from Chrome ---------- */
 // The phone's back button: always one step back, and on the title screen it asks before leaving
 window.scrapBack=()=>{const on=q=>$(q).classList.contains('show'),tap=q=>$(q).click();
-  if(BYE.on)return exitGame();if(on('#move'))return $('#mvNo').hidden?0:tap('#mvNo');if(on('#quitBox'))return tap('#quitNo');if(on('#quests'))return tap('#qBack');
+  if(BYE.on)return exitGame();if(on('#move'))return $('#mvNo').hidden?0:tap('#mvNo');if(on('#quitBox'))return tap('#quitNo');if(on('#settings'))return tap('#setBack');if(on('#quests'))return tap('#qBack');
   if(on('#garage'))return tap('#gBack');if(on('#worldmap'))return tap('#mBack');if(on('#pause'))return tap('#resumeBtn');if(mode==='play'||mode==='boss')return pauseGame();if(on('#over'))return openMap();if(on('#title'))tap('#closeBtn');};
 // App versions 1 to 3 ran inside Chrome, so their progress is in Chrome's storage, which the app can't read. The app opens the game in Chrome with
 // ?move=<one-time code>; there the player taps Send, and Chrome hands the progress to the app, which accepts it only with that code
@@ -5953,7 +5965,7 @@ function cleanSave(t){let o;try{o=JSON.parse(t);}catch(e){return null;}if(!o||ty
   const q=v=>({prog:obj(v&&v.prog,n_),done:obj(v&&v.done,b_)});s.ms=q(o.ms);s.daily=Object.assign(q(o.daily),{date:o.daily&&word(o.daily.date)?o.daily.date:'',ids:o.daily&&Array.isArray(o.daily.ids)?o.daily.ids.filter(word):[]});
   for(const k of ['caps','maps','chassis'])if(!s[k]||!s[k].length)delete s[k];return s;}
 window.scrapSave=()=>{if(!APP)return;let t='';try{t=String(APP.takeSave()||'');}catch(e){}if(!t)return;const s=cleanSave(t);if(!s)return;if(mode==='play')pauseGame();
-  moveBox('Progress found',saveLine(s)+'. '+(SAVE.runs?'It replaces the progress in this app ('+saveLine(SAVE)+').':'Use it in this app?'),'Cancel','Use it',()=>{s.moved=1;store.set(s);SAVE=loadSave();persist();$('#move').classList.remove('show');sfx('quest');showTitle();});};
+  moveBox('Progress found',saveLine(s)+'. '+(SAVE.runs?'It replaces the progress in this app ('+saveLine(SAVE)+').':'Use it in this app?'),'Cancel','Use it',()=>{s.moved=1;s.settings.cloud=SAVE.settings.cloud;store.set(s);SAVE=loadSave();persist();$('#move').classList.remove('show');sfx('quest');showTitle();});};
 $('#moveBtn').addEventListener('click',()=>{sfx('click');moveBox('Move my old progress','Your phone opens Scrapjaw in Chrome. Tap Send to the app there, and your silver and unlocks come back here.','Cancel','Open Chrome',()=>{$('#move').classList.remove('show');try{APP.moveSave();}catch(e){}});});
 /* ---------- cloud save (Google Play Games, in the Android app from version 5 on) ---------- */
 // The app signs in by itself and hands over what Google has: scrapCloud({state:'none'|'out'|'in', who, data, other}). 'other' is a second copy when two
@@ -5991,14 +6003,23 @@ function cloudTurn(){const m=CLOUD.data;if(!m||!CLOUD.on||$('#move').classList.c
     moveBox('Another Google account','It has '+saveLine(g)+'. This phone has '+saveLine(SAVE)+'.','Combine both','Use Google\'s',()=>{$('#move').classList.remove('show');CLOUD.hold=false;useSave(g);if(o)push();else agree();showTitle();});
     $('#mvNo').onclick=()=>{$('#move').classList.remove('show');CLOUD.hold=false;both();showTitle();};return;}
   both();}
-let cloudNote='';
-function cloudShow(note){if(note)cloudNote=note;const b=$('#cloudBtn');b.hidden=!(CLOUD.can&&!CLOUD.on);const e=b.parentNode;for(const x of [...e.children])if(x.classList.contains('cl'))x.remove();if(CLOUD.on){const c=chip('star',cloudNote||'Google Play saving is on');c.classList.add('cl');e.appendChild(c);cloudNote='';}}
+// SAVE.settings.cloud is the player's choice on this phone. Off means: nothing is sent and nothing Google sends is used
+let cloudNote='',cloudNoteAt=0,cloudAsk=0;
+function cloudShow(note){if(note){cloudNote=note;cloudNoteAt=Date.now();}const e=$('#setBtn').parentNode;for(const x of [...e.children])if(x.classList.contains('cl'))x.remove();
+  if(CLOUD.on&&cloudNote&&Date.now()-cloudNoteAt<15000){const c=chip('star',cloudNote);c.classList.add('cl');e.appendChild(c);} // 'Progress loaded' or 'Progress combined', for a moment
+  const off=!SAVE.settings.cloud,b=$('#cloudBtn');$('#setG').hidden=!(APP&&typeof APP.cloudStart==='function'&&(CLOUD.can||off));b.disabled=!!cloudAsk;
+  b.textContent=cloudAsk?'Wait':CLOUD.on?'Turn off':'Connect';
+  $('#setGt').textContent=cloudAsk?'Connecting to Google...':CLOUD.on?'On. Your progress is saved to your Google account.':CLOUD.miss?'Not connected. Check the internet and try again.':'Off. Optional: get your progress back on a new phone.';}
+function cloudDone(miss){if(cloudAsk)clearTimeout(cloudAsk);cloudAsk=0;CLOUD.miss=!!miss;}
+function cloudPick(){if(cloudAsk)return;
+  if(CLOUD.on){cloudSend();SAVE.settings.cloud=false;persist();CLOUD.on=false;CLOUD.data=null;CLOUD.miss=false;cloudShow();return;}
+  SAVE.settings.cloud=true;persist();CLOUD.miss=false;cloudAsk=setTimeout(()=>{cloudDone(true);cloudShow();},20000);cloudShow();try{APP.cloudSignIn();}catch(e){cloudDone(true);cloudShow();}}
 window.scrapCloud=m=>{if(!APP||!m)return;if(typeof m==='string')try{m=JSON.parse(m);}catch(e){return;}
   if(m.state==='saved'){if(CLOUD.on&&m.who===CLOUD.who)try{cset({who:CLOUD.who,base:JSON.parse(m.data).m});}catch(e){}return;} // exactly what Google confirmed, not what was sent last
-  CLOUD.can=m.state!=='none';CLOUD.on=m.state==='in';if(CLOUD.on){CLOUD.who=String(m.who||'');CLOUD.data={data:m.data||'',other:m.other||''};if(mode==='title'||mode==='map'){const was=SAVE;cloudTurn();if(SAVE!==was)mode==='map'?openMap():showTitle();}}
+  CLOUD.can=m.state!=='none';CLOUD.on=m.state==='in'&&!!SAVE.settings.cloud;if(cloudAsk)cloudDone(m.state!=='in');if(CLOUD.on){CLOUD.who=String(m.who||'');CLOUD.data={data:m.data||'',other:m.other||''};if(mode==='title'||mode==='map'){const was=SAVE;cloudTurn();if(SAVE!==was)mode==='map'?openMap():showTitle();}}
   cloudShow();};
-function cloudLook(){if(APP&&typeof APP.cloudStart==='function'&&Date.now()-CLOUD.at>60000){CLOUD.at=Date.now();try{APP.cloudStart();}catch(e){}}}
-$('#cloudBtn').addEventListener('click',()=>{sfx('click');try{APP.cloudSignIn();}catch(e){}});
+function cloudLook(){if(APP&&SAVE.settings.cloud&&typeof APP.cloudStart==='function'&&Date.now()-CLOUD.at>60000){CLOUD.at=Date.now();try{APP.cloudStart();}catch(e){}}}
+$('#cloudBtn').addEventListener('click',cloudPick);
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudSend();else cloudLook();});
 $('#installBtn').addEventListener('click',()=>{if(!installEvt)return;installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;$('#installBtn').hidden=true;});});
 
