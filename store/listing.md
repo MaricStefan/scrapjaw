@@ -37,8 +37,9 @@ EAT AND GROW
 Everything small enough goes down the hatch. Beat a boss and your tank grows big enough to swallow trucks, towers and other tanks.
 
 BUILD A DIFFERENT TANK EVERY RUN
-• 19 modules for the front, sides, rear and top: autocannons, rocket pods, flamethrowers, mine droppers, drones, a tesla coil, howitzers, homing missiles, troop and escort bays, smoke dischargers and more
+• 23 modules for the front, sides, rear and top: autocannons, rocket pods, flamethrowers, mine droppers, drones, a harpoon gun, saw blades, a tesla coil, howitzers, homing missiles, troop and escort bays, smoke dischargers and more
 • Every module has its own special ability and a mastery choice at level 8
+• 13 combos: pairs of modules that work better together
 • Pick upgrade cards as you level up, and open parachute supply drops for 28 different artifacts
 
 HISTORIC TANKS THAT EVOLVE
@@ -89,4 +90,4 @@ ALSO IN SCRAPJAW
 Regenerate everything right before release so it shows the finished game: `py -3 store/make_graphics.py`
 
 ## Release notes (first release, max 500)
-First release of Scrapjaw. Twelve battlefields, sixteen historic bosses, nineteen modules, sixteen captains, ten crews and real tanks that evolve after every boss.
+First release of Scrapjaw. Fifteen battlefields, twenty-eight bosses, twenty-three modules, sixteen captains, ten crews and real tanks that evolve after every boss.
