@@ -625,5 +625,12 @@ api.render();
 const R=api.R3;
 console.log('R3 on',R.on,'d',Math.round(R.d),'trees',R.trees.length,'flattened',R.trees.filter(t=>t.flat).length);
 const counts={};for(const t in R.parts)counts[t]=R.parts[t][0].im.count;console.log('visible',JSON.stringify(counts));
+// only the scenery around the camera is drawn, and a change to a piece reaches the picture
+{for(const v of R.views)v.o.instanceMatrix.needsUpdate=true;api.render();let all=0,seen=0;for(const v of R.views){all+=v.o.count;seen+=v.v.count;assert.ok(!v.o.visible,'the full list is never drawn');}assert.ok(seen>0&&seen<all*.4,'draws the scenery nearby: '+seen+' of '+all);
+ const n=R.views.find(v=>v.o===R.dec.patch),A=n.o.instanceMatrix.array;let i=0;while(Math.abs(A[i*16+12]-api.G.cam.x)>150||Math.abs(A[i*16+14]-api.G.cam.y)>150)i++;const X=A[i*16+12],Z=A[i*16+14],has=()=>{const B=n.v.instanceMatrix.array;for(let j=0;j<n.v.count;j++)if(B[j*16+12]===X&&B[j*16+14]===Z)return true;return false;};assert.ok(has(),'a piece near the camera is drawn');n.o.setMatrixAt(i,new R.T.Matrix4().makeScale(0,0,0));n.o.instanceMatrix.needsUpdate=true;api.render();assert.ok(!has(),'a removed piece disappears');}
+// picture quality: steps down on a slow phone, stays when that doesn't help, tries again next run
+{const Q=api.QS,feed=(ms,n)=>{for(let i=0;i<n;i++)api.watchSpeed(ms);};api.setQuality(0);Q.lock=false;Q.was=0;feed(12,500);assert.strictEqual(Q.q,0,'fast: full quality');feed(28,90);assert.strictEqual(Q.q,1,'slow: one step down');feed(17,900);assert.strictEqual(Q.q,1,'smooth again: stays');
+ api.setQuality(0);Q.was=0;feed(33.3,900);assert.ok(Q.q===0&&Q.lock,'a phone fixed at 30 frames keeps the good picture');Q.lock=false;api.setQuality(3);api.render();api.render();api.startRun();assert.strictEqual(Q.q,2,'a new run tries one step better');api.setQuality(0);
+ for(let i=0;i<60*20;i++){if(api.mode==='play'){api.joy.dx=1;api.joy.dy=0;api.update(1/60);}else if(api.mode==='level')api.pick(0);}api.render();}
 console.log('fx',Object.entries(R.fx).map(([k,v])=>k+':'+v.count).join(' '));
 const G=api.G;const ds=G.ents.filter(e=>!e.d.neutral).map(e=>Math.round(Math.hypot(e.x-G.p.x,e.y-G.p.y)));console.log('hostile dists min/median',Math.min(...ds),ds.sort((a,b)=>a-b)[ds.length>>1]);
