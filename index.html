@@ -5883,7 +5883,7 @@ function initThree(){
       flare:mkIM(new T.PlaneGeometry(1,1).rotateX(-PITCH),flMat,380,false),...(()=>{const m=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});return {lamp:mkIM(lampGeo(T),m,2,false),pool:mkIM(poolGeo(T),m,64,false),ray:mkIM(rayGeo(T),m,14,false),lit:mkIM(GEO.box,matB,60,false)};})(),mineP:mkIM(GEO.cyl,matL,48,false),
       shell:mkIM(GEO.sph,matL,40,true),rocket:mkIM(GEO.cyl.clone().rotateZ(HALF),matL,120,true),rocketN:mkIM(GEO.cone.clone().rotateZ(-HALF),matL,120,false),
       chute:mkIM(GEO.sph,matL,4,true),chuteL:mkIM(GEO.cyl,matL,4,false),planeS:mkIM(GEO.box,tmat(.28),12,false),
-      track:kIM(new T.PlaneGeometry(1,1).rotateX(-HALF),fadeMat({map:treadTex(T)}),1200),press:mkIM(new T.PlaneGeometry(1,1).rotateX(-HALF),tmat(0.13),640,false),puddle:mkIM(GEO.disc,tmat(0.5),40,false),
+      track:kIM(new T.PlaneGeometry(1,1).rotateX(-HALF),fadeMat({map:treadTex(T)}),1200),press:mkIM(new T.PlaneGeometry(1,1).rotateX(-HALF),new T.MeshBasicMaterial({map:pressTex(T),transparent:true,opacity:.15,depthWrite:false}),640,false),puddle:mkIM(GEO.disc,tmat(0.5),40,false),
       decal:mkIM(GEO.disc,tmat(0.3),60,false),
       edible:mkIM(GEO.ring,tmat(0.85),200,false),
       strike:mkIM(GEO.disc,tmat(0.25),24,false),
@@ -5944,6 +5944,8 @@ function watchSpeed(ms){if(QS.lock||!(ms>0)||ms>250)return;QS.t+=ms;if(++QS.n<45
 // The ground, its patches, the roads, their ruts and the water are all painted by one shader. bakeGround() draws a map of the plot (2 units per pixel): red = ruts, green = how far
 // inside a road, blue = how far inside water (128 = the edge). The shader roughens those edges with noise, so nothing on the ground is a perfect circle. DETAIL_ART is the fine texture per region
 function softDot(T){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.72)');g.addColorStop(.75,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c);}
+// flattened grass: soft sides, and ends that fade into the next piece without a seam
+function pressTex(T){const n=32,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),I=x.createImageData(n,n);for(let v=0;v<n;v++)for(let u=0;u<n;u++){const e=(k,w)=>Math.min(1,Math.min(k+.5,n-k-.5)/(n*w)),i=(v*n+u)*4;I.data[i]=I.data[i+1]=I.data[i+2]=255;I.data[i+3]=255*e(u,.27)*e(v,.3);}x.putImageData(I,0,0);return new T.CanvasTexture(c);}
 // tread marks: pressed bars with soft edges
 function treadTex(T){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');for(let i=0;i<64;i++){const e=Math.min(1,Math.min(i,63-i)/11);x.fillStyle='rgba(255,255,255,'+(.42*e).toFixed(3)+')';x.fillRect(0,i,64,1);x.fillStyle='rgba(255,255,255,'+(.75*e).toFixed(3)+')';for(let k=0;k<4;k++)x.fillRect(k*16+4,i,7,1);}return new T.CanvasTexture(c);}
 // tiling noise: red = big soft clouds, green = small ones, blue = grain
@@ -7054,7 +7056,7 @@ function render3D(){
   // tracks & decals
   fx.track.count=0;fx.press.count=0;const tcD=col3(G.mapDef.pal.trail||'#2a2116'),tcW=col3('#2c3a3c'),prC=col3('#f3eec0');
   for(const t of G.tracks){if(t.life<=0||!near(t))continue;const k=Math.min(1,t.life/10);const ox=-Math.sin(t.a)*t.r*0.76,oz=Math.cos(t.a)*t.r*0.76;
-    const tcol=t.wet?tcW:tcD;if(t.me&&G.mapDef.reg===0&&t.life<39.6)put(fx.press,t.x,.55,t.y,-t.a,t.r*.82,1,t.r*1.1*Math.min(1,t.life/14),prC);
+    const tcol=t.wet?tcW:tcD;if(t.me&&G.mapDef.reg===0&&t.life<39.6)put(fx.press,t.x,.55,t.y,-t.a,t.r*1.1,1,t.r*1.1*Math.min(1,t.life/14),prC);
     for(const s of [-1,1]){const n=fx.track.count;put(fx.track,t.x+ox*s,.6,t.y+oz*s,-t.a,t.r*(t.me?.84:.94),1,t.r*.46,tcol);if(fx.track.count>n)fx.track.userData.k.array[n]=.62*k;}}
   fx.decal.count=0;const scorch=col3('#3a2418');for(const d_ of G.decals){const k=Math.min(1,d_.life/8);put(fx.decal,d_.x,0.5,d_.y,0,d_.r*k,1,d_.r*k,scorch);}
   // telegraphs

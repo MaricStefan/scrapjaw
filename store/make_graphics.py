@@ -32,7 +32,7 @@ async def icons(b):
 async def game_page(b,w,h,dsf):
     pg=await b.new_page(viewport={'width':w,'height':h},device_scale_factor=dsf,is_mobile=True,has_touch=True)
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    await pg.add_init_script("window.__SJ_TEST=a=>window.__api=a;localStorage.setItem('scrapjaw-v1',JSON.stringify({silver:4200,maps:['dust','iron','ash'],caps:['sarge','greta','rolf'],chassis:['standard','scout','bulwark'],crew:['riflemen','mortar'],mods:['broadside','drone','rockets','howitzer','booster','tesla','flamer','mines','turret','troops'],selMod:'rockets'}))")
+    await pg.add_init_script("window.__SJ_TEST=a=>window.__api=a;localStorage.setItem('scrapjaw-v1',JSON.stringify({silver:4200,maps:['dust','iron','ash','ridge','frost','pines','dune','canyon','slag'],caps:['sarge','greta','rolf'],chassis:['standard','scout','bulwark'],crew:['riflemen','mortar'],mods:['broadside','drone','rockets','howitzer','booster','tesla','flamer','mines','turret','troops'],selMod:'rockets'}))")
     await pg.route('**/three.min.js',lambda r:r.fulfill(body=THREE,content_type='application/javascript'))
     await pg.goto((ROOT/'index.html').as_uri());await pg.wait_for_timeout(900)
     return pg,errs
@@ -40,7 +40,7 @@ async def game_page(b,w,h,dsf):
 # fast-forward helper: drive in loops, pick upgrade cards, never die
 FF="""()=>{const a=__api;window.__ff=(secs,stop)=>{for(let i=0;i<secs*60;i++){if(a.mode==='play'){a.joy.dx=Math.cos(a.G.t*0.4);a.joy.dy=Math.sin(a.G.t*0.55);a.update(1/60);a.G.p.hp=Math.max(a.G.p.hp,a.G.p.maxHp*0.6);}
   else if(a.mode==='level'||a.mode==='boss'){if(stop)return a.mode;a.pick(Math.floor(Math.random()*2));}}return a.mode;};}"""
-CLEAR="()=>{for(let k=0;k<30&&__api.mode!=='play';k++)__api.pick(0);document.querySelectorAll('#banner,#hint').forEach(e=>e.style.visibility='hidden');__api.render();}"
+CLEAR="()=>{__api.endCine&&__api.endCine();__api.G.cine=null;for(let k=0;k<30&&__api.mode!=='play';k++)__api.pick(0);document.querySelectorAll('#banner,#hint').forEach(e=>e.style.visibility='hidden');__api.render();}"
 
 async def screenshots(b):
     pg,errs=await game_page(b,960,540,2) # 1920x1080, inside the phone layout
@@ -52,20 +52,31 @@ async def screenshots(b):
     await pg.click('#mapGo');await pg.wait_for_timeout(600)
     await pg.click('#bTabs button:has-text("Module")');await pg.wait_for_timeout(600);await snap('7-build')
     # Greenvale with fighting crew, drones and a full loadout
-    await pg.evaluate("()=>{const a=__api;a.SAVE.selMap='dust';a.SAVE.selCrew='riflemen';a.startRun();const P=a.G.p;P.modules.side=a.mkMod('broadside');P.modules.back=a.mkMod('drone');P.modules.top=a.mkMod('turret');P.modules.back.extra=3;__ff(40);}")
+    await pg.evaluate("()=>{const a=__api;a.SAVE.selMap='dust';a.SAVE.selCrew='riflemen';a.startRun();const P=a.G.p;P.modules.side=a.mkMod('broadside');P.modules.back=a.mkMod('drone');P.modules.top=a.mkMod('turret');P.modules.back.extra=3;P.rank=1;__ff(40);}")
+    # the picture people see first: clear weather and a proper fight
+    await pg.evaluate('''()=>{const a=__api,G=a.G,P=G.p;for(let k=0;k<30&&a.mode!=='play';k++)a.pick(0);if(G.wx){G.wx.t=1e9;G.wx.k='none';}a.R3.eve=0;G.ents=G.ents.filter(e=>Math.hypot(e.x-P.x,e.y-P.y)>330);P.a=-.35;P.hp=P.maxHp;
+      const put=(k,x,y,r)=>{const e=a.addEnt(k,P.x+x,P.y+y);e.x=P.x+x;e.y=P.y+y;e.a=r;e.ta=r;return e;};put('heavy',215,-75,2.8);put('tank',165,60,3.3);put('hut',-150,-70,.2);put('hut',-185,20,.5);put('depot',70,-150,0);
+      for(const [x,y] of [[75,-30],[95,10],[80,45],[120,-55],[60,80],[-60,85],[-95,70]])put('grunt',x,y,Math.atan2(-y,-x));put('biker',-70,-95,.9);put('biker',20,115,-1.4);
+      G.eb.length=0;a.explode(P.x+190,P.y+5,46,0,false,false);for(let i=0;i<9;i++){a.joy.dx=.9;a.joy.dy=-.3;a.update(1/60);a.render();}}''')
     await pg.evaluate(CLEAR);await snap('1-greenvale')
     await pg.evaluate("()=>{__api.setMode('play');__ff(60,true);}");await snap('5-upgrade-cards')
-    # Ironfield boss fight
-    await pg.evaluate("""()=>{const a=__api;a.SAVE.selMap='iron';a.SAVE.selChassis='bulwark';a.startRun();const G=a.G;__ff(20);for(let k=0;k<30&&a.mode!=='play';k++)a.pick(0);
-      G.ents=G.ents.filter(e=>e.d.neutral);G.stage=2;G.stageT=74.9;G.bossSpawned=false;G.p.rank=1;G.p.tier=1;G.p.tline='a';
+    # Frostmark boss fight
+    await pg.evaluate("""()=>{const a=__api;a.SAVE.selMap='pines';a.SAVE.selChassis='bulwark';a.startRun();const G=a.G;__ff(20);for(let k=0;k<30&&a.mode!=='play';k++)a.pick(0);
+      G.ents=G.ents.filter(e=>e.d.neutral);G.stage=3;G.stageT=74.9;G.bossSpawned=false;G.p.rank=1;G.p.tier=1;G.p.tline='a';
       for(let i=0;i<60*5;i++){if(a.mode!=='play'){a.pick(0);a.setMode('play');}a.joy.dx=Math.cos(i/50);a.joy.dy=Math.sin(i/40);a.update(1/60);G.p.hp=G.p.maxHp;}
       G.hazards&&(G.hazards.length=0);G.clouds&&(G.clouds.length=0);
-      if(G.boss){G.boss.x=G.p.x+300;G.boss.y=G.p.y-40;G.boss.a=Math.PI;for(let i=0;i<40;i++){a.update(1/60);G.p.hp=G.p.maxHp;}G.cam.x=(G.boss.x+G.p.x)/2;G.cam.y=(G.boss.y+G.p.y)/2;}}""")
-    await pg.evaluate(CLEAR);await snap('2-ironfield-boss')
+      if(G.boss){G.boss.x=G.p.x+300;G.boss.y=G.p.y-40;G.boss.a=Math.PI;for(let i=0;i<40;i++){a.update(1/60);G.p.hp=G.p.maxHp;}G.wx&&(G.wx.t=1e9);const P=G.p;P.a=-.3;G.boss.x=P.x+190;G.boss.y=P.y-55;G.boss.a=G.boss.ta=2.85;G.cam.x=(G.boss.x+P.x)/2;G.cam.y=(G.boss.y+P.y)/2;}}""")
+    await pg.evaluate(CLEAR);await pg.wait_for_timeout(300)
+    await pg.evaluate('''()=>{const a=__api,G=a.G,P=G.p,b=G.boss;G.strikes.length=0;G.ents=G.ents.filter(e=>e===b||Math.hypot(e.x-P.x,e.y-P.y)>200);P.a=-.3;P.hp=P.maxHp;b.x=P.x+195;b.y=P.y-60;b.a=b.ta=b.tu=2.75;G.cam.x=P.x+80;G.cam.y=P.y-30;a.explode(P.x+70,P.y+95,40,0,false,false);b.flash=0;a.render();a.setMode('gal');}''')
+    await snap('2-snow-boss')
     # Ashlands with troops, escort and rockets
     await pg.evaluate("""()=>{const a=__api;a.SAVE.selMap='ash';a.SAVE.selChassis='scout';a.startRun();const P=a.G.p;
       P.modules.side=a.mkMod('troops');P.modules.back=a.mkMod('escort');P.modules.top=a.mkMod('missiles');P.modules.side.t=0;__ff(35);}""")
     await pg.evaluate(CLEAR);await snap('3-ashlands')
+    # Sandreach, a richer loadout
+    await pg.evaluate("""()=>{const a=__api;a.SAVE.selMap='dune';a.SAVE.selChassis='standard';a.startRun();const P=a.G.p;
+      P.modules.side=a.mkMod('saws');P.modules.back=a.mkMod('catapult');P.modules.top=a.mkMod('tesla');a.G.p.rank=1;__ff(38);}""")
+    await pg.evaluate(CLEAR);await snap('8-desert')
     # Overtime at night
     await pg.evaluate("""()=>{const a=__api;a.SAVE.selMap='dust';a.SAVE.selChassis='standard';a.startRun();const G=a.G;__ff(25);for(let k=0;k<30&&a.mode!=='play';k++)a.pick(0);
       G.stage=4;G.overtime=true;G.otT=0;G.otNext=30;G.bossSpawned=true;G.p.rank=3;G.p.tier=3;G.p.tline='s';__ff(25);}""")
@@ -74,12 +85,13 @@ async def screenshots(b):
 
 CAPTIONS=[ # (raw screenshot, store file, headline, sub line) in upload order
   ('1-greenvale','1','Eat the battlefield','Swallow scrap, soldiers and huts to grow your tank'),
-  ('2-ironfield-boss','2','Twelve historic bosses','From the KV-2 to the Maus and the Schwerer Gustav'),
+  ('2-snow-boss','2','Twenty-eight historic bosses','From the KV-2 to the Maus and the Schwerer Gustav'),
   ('3-ashlands','3','Build a rolling fortress','Bolt on rockets, drones, troops and missiles'),
-  ('7-build','4','Your tank, your way','Chassis, captain, crew, module and kit'),
-  ('5-upgrade-cards','5','Upgrade at every level','A new choice of cards each time you level up'),
-  ('4-overtime','6','Endless Overtime','Night falls, mortars rain, the silver keeps coming'),
-  ('6-world-map','7','Nine battlefields','Three regions, each with its own enemies'),
+  ('8-desert','4','Five regions to conquer','Farmland, foundry, ashlands, snow and desert'),
+  ('7-build','5','Your tank, your way','Chassis, captain, crew, modules, camouflage and flags'),
+  ('5-upgrade-cards','6','Upgrade at every level','A new choice of cards each time you level up'),
+  ('4-overtime','7','Endless Overtime','Night falls, mortars rain, the silver keeps coming'),
+  ('6-world-map','8','Fifteen battlefields','Each region has its own enemies and weather'),
 ]
 async def captioned(b):
     pg=await b.new_page(viewport={'width':1920,'height':1080})
