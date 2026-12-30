@@ -20,7 +20,7 @@ Change the form in the same step as the first release with 1.3.0. Until then the
 - Data types, all **Collected**, not Shared (Google handles them as our service provider), not ephemeral:
   - Personal info → **User IDs** (the Play Games player): optional; purposes App functionality, Account management
   - Personal info → **Name** (the nickname in the saved game, live since 2026-12-30; Google counts nicknames as names): optional; purpose App functionality. Added in Play Console 2026-12-30.
-  - App activity → **Other actions** (saved game progress): optional; purpose App functionality
+  - App activity → **Other actions** (saved game progress, and from 1.4.0 on records and achievements): optional; purpose App functionality
   - App activity → **App interactions** (Google's own usage data): required; purpose Analytics
   - App info and performance → **Diagnostics** (Google's own): required; purpose Analytics
 - App access stays the same: everything works without signing in.

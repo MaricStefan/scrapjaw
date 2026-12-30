@@ -225,10 +225,10 @@ public class LauncherActivity extends Activity {
 
     @SuppressWarnings("unused")
     private class Bridge {
-        /** 4 = the first app version without Chrome, 5 = saving to Google Play Games. */
+        /** 4 = the first app version without Chrome, 5 = saving to Google Play Games, 6 = leaderboards and achievements. */
         @JavascriptInterface
         public int version() {
-            return 5;
+            return 6;
         }
 
         @JavascriptInterface
@@ -267,6 +267,17 @@ public class LauncherActivity extends Activity {
         @JavascriptInterface
         public void cloudSave(String text, String line) {
             main.post(() -> cloud.save(text, line));
+        }
+
+        @JavascriptInterface
+        public void playAward(String json) {
+            main.post(() -> cloud.award(json));
+        }
+
+        /** One leaderboard, or the achievements for "". */
+        @JavascriptInterface
+        public void playShow(String id) {
+            main.post(() -> cloud.show(id));
         }
 
         /** Opens the game in Chrome, where older app versions kept the progress, with a one-time code. */
