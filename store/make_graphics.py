@@ -11,7 +11,7 @@ from playwright.async_api import async_playwright
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 OUT=ROOT/'store'/'graphics'
 THREE=(ROOT/'node_modules/three/build/three.min.js').read_text()
-ARGS=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
+ARGS=['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu'] # the real graphics card
 
 async def icons(b):
     # App icons come from the artwork in store/icon-source.png (1024x1024)
@@ -117,7 +117,7 @@ async def feature(b):
 async def main():
     OUT.mkdir(parents=True,exist_ok=True)
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=ARGS)
+        b=await p.chromium.launch(channel='chromium',args=ARGS)
         await icons(b)
         e1,shots=await screenshots(b)
         e2=await feature(b)

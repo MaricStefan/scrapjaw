@@ -26,6 +26,7 @@ async def main():
         c,g=await page(APP);ev=g.evaluate;shown=lambda q:ev("q=>document.querySelector(q).classList.contains('show')",q);back=lambda:ev("scrapBack()")
         await g.goto(url);await g.wait_for_timeout(900)
         ok(not await ev("document.querySelector('#moveBtn').hidden"),'a new player is offered to move old progress')
+        await ev("__api.SAVE.runs=1") # a brand-new player would skip the map
         await g.tap('#startBtn');await g.wait_for_timeout(300);ok('full' not in await ev("__log"),'no full screen request')
         await g.tap('#mapGo');await g.wait_for_timeout(200);ok(await shown('#garage'),'garage is open');await back();ok(await shown('#worldmap') and not await shown('#garage'),'back: garage to map')
         await g.tap('#mQuests');await back();ok(not await shown('#quests') and await shown('#worldmap'),'back: quests to map')

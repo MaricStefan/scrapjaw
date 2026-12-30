@@ -4504,7 +4504,7 @@ function coachOff(){const c=G&&G.co;if(coEl){coEl.classList.remove('cue');coEl=n
 function coach(dt){const c=G.co;if(!c)return;const box=$('#coach');
   if(mode!=='play'||G.boss||hintShown||G.t<2.6){if(c.cur){c.cur=null;c.gap=.6;coachOff();}return;}
   if(!c.cur){c.gap-=dt;if(c.gap>0)return;const q=TIPS.find(q=>!c.done[q.k]&&q.on());if(!q)return;c.cur=q;c.t=0;c.ok=0;box.lastChild.textContent=tr(q.s);box.classList.remove('done');box.classList.add('on');if(q.el){coEl=$(q.el);if(coEl)coEl.classList.add('cue');}return;}
-  c.t+=dt;if(!c.ok&&c.t>1.6&&(c.cur.ok(c.t)||c.t>13)){c.ok=.6;if(c.t<13){box.classList.add('done');sfx('coin');}}
+  c.t+=dt;if(!c.ok&&c.t>1.6&&(c.cur.ok(c.t)||c.t>13)){c.ok=.6;if(c.t<13){box.classList.add('done');sfx('pick');}}
   if(c.ok){c.ok-=dt;if(c.ok<=0){c.done[c.cur.k]=1;c.gap=1.4;coachOff();}}}
 /* ---------- between screens ---------- */
 let going=0;
