@@ -19,7 +19,7 @@ Change the form in the same step as the first release with 1.3.0. Until then the
 - Can users ask for their data to be deleted? **Yes**, link https://maricstefan.github.io/scrapjaw/privacy.html#delete
 - Data types, all **Collected**, not Shared (Google handles them as our service provider), not ephemeral:
   - Personal info → **User IDs** (the Play Games player): optional; purposes App functionality, Account management
-  - Personal info → **Name** (the nickname in the saved game, live since 2026-12-30; Google counts nicknames as names): optional; purpose App functionality. **To add in Play Console**
+  - Personal info → **Name** (the nickname in the saved game, live since 2026-12-30; Google counts nicknames as names): optional; purpose App functionality. Added in Play Console 2026-12-30.
   - App activity → **Other actions** (saved game progress): optional; purpose App functionality
   - App activity → **App interactions** (Google's own usage data): required; purpose Analytics
   - App info and performance → **Diagnostics** (Google's own): required; purpose Analytics
