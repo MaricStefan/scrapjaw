@@ -190,6 +190,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .xbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
 #quitBox,#settings{z-index:5}#settings .panel{max-width:560px}.seth{display:flex;align-items:center;justify-content:space-between;gap:12px}.seth .btn{flex:none;min-width:104px;padding:7px 14px}
 .lang{display:flex;gap:6px;margin-top:8px}.lang button{flex:1 1 0;min-width:0;border:3px solid var(--line);border-radius:8px;background:linear-gradient(#4c5138,#393d2a);color:var(--ink);padding:8px 2px;font-size:16px;font-weight:700}.lang button[aria-checked="true"]{background:linear-gradient(#8bb055,#5f7f39)}
+#ranks{z-index:4}#ranks .panel{max-width:560px}.wbtn.ic{padding-left:10px;padding-right:10px;display:flex;align-items:center}.wbtn.ic svg{width:22px;height:22px}
+.rkl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rkl button{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;border:3px solid var(--line);border-radius:10px;background:#1f2116;color:var(--ink);text-align:left;font-size:17px;font-weight:600;line-height:1.1}.rkl button:disabled{opacity:1}
+.rkl svg{flex:none;width:24px;height:24px;color:var(--gold)}.rkl span{flex:1;min-width:0;color:var(--muted)}.rkl span b{display:block;color:var(--ink);font-size:24px}.rkl i{flex:none;font-style:normal;color:var(--gold);font-size:26px}
 #profile{z-index:6}#profile .panel{max-width:560px}
 .avi{display:block;flex:none;width:34px;height:34px}.avi svg{display:block;width:100%;height:100%}
 .me{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:240px;padding:4px 12px 4px 5px;border:3px solid #15130e;border-radius:10px;background:linear-gradient(#4c5138,#393d2a);color:var(--ink);font-size:18px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.55)}.me b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -473,10 +476,12 @@ html:not([lang="en"]) :is(#bName,.card .rib,.card .desc,.quest .txt b){overflow-
   <div class="overlay" id="bye"><div class="panel"><h2>See you soon</h2><p>Your progress is saved and the game is off. Go to your home screen, or close the app from your recent apps.</p><div class="btnrow"><button class="btn primary" id="byeBack">Play again</button></div></div></div>
   <div class="overlay" id="settings"><div class="panel"><div class="seth"><h2>Settings</h2><button class="me" id="setMe" aria-label="Your profile"></button><button class="btn primary" id="setBack">Done</button></div><div class="setl" id="setList"></div>
     <div class="lang" id="setLang" role="radiogroup" aria-label="Language"></div>
-    <div class="setg" id="setG" hidden><div><b>Google Play saving</b><small id="setGt" role="status" aria-live="polite"></small></div><button class="btn" id="cloudBtn"></button></div></div></div>
+    <div class="setg" id="setG" hidden><div><b>Google Play</b><small id="setGt" role="status" aria-live="polite"></small></div><button class="btn" id="cloudBtn"></button></div></div></div>
   <div class="overlay" id="profile"><div class="panel"><div class="seth"><h2>Your profile</h2><button class="btn primary" id="pfBack">Done</button></div>
     <div class="pfn"><span class="avi oct" id="pfAv"></span><input id="pfName" type="text" aria-label="Name" maxlength="32" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button class="btn" id="pfRnd">Random</button></div>
     <div class="avs" id="pfList" role="radiogroup" aria-label="Avatar"></div></div></div>
+  <div class="overlay" id="ranks"><div class="panel"><div class="seth"><h2>Records</h2><button class="btn primary" id="rkBack">Done</button></div>
+    <div class="rkl" id="rkList"></div><div class="setg" id="rkG" hidden><div><b id="rkT"></b><small id="rkN" role="status" aria-live="polite"></small></div><button class="btn" id="rkBtn"></button></div></div></div>
   <div class="overlay" id="move"><div class="panel"><h2 id="mvT"></h2><p id="mvM"></p><div class="btnrow"><button class="btn" id="mvNo"></button><button class="btn primary" id="mvYes"></button></div></div></div>
   <div class="overlay show" id="title">
     <button class="xbtn" id="closeBtn" aria-label="Close the game">&times;</button>
@@ -499,7 +504,7 @@ html:not([lang="en"]) :is(#bName,.card .rib,.card .desc,.quest .txt b){overflow-
 
   <div class="overlay" id="worldmap">
     <button class="wbtn" id="mBack">&lsaquo; Menu</button>
-    <div class="mright"><button class="me sm" id="mapMe" aria-label="Your profile"></button><span class="silver" id="mSilver">0</span><button class="wbtn" id="mQuests">Quests</button></div>
+    <div class="mright"><button class="me sm" id="mapMe" aria-label="Your profile"></button><span class="silver" id="mSilver">0</span><button class="wbtn ic" id="mRanks" aria-label="Records"></button><button class="wbtn" id="mQuests">Quests</button></div>
     <div class="crate mcard">
       <div class="dogtag"><b id="mName"></b></div>
       <div class="chevs" id="mRank"></div>
@@ -3312,7 +3317,6 @@ Leave|Izađi|Verlassen|Salir|Quitter
 See you soon|Vidimo se|Bis bald|Hasta pronto|À bientôt
 Your progress is saved and the game is off. Go to your home screen, or close the app from your recent apps.|Napredak je sačuvan i igra je ugašena. Idi na početni ekran ili zatvori aplikaciju iz nedavnih.|Dein Fortschritt ist gespeichert und das Spiel ist aus. Geh zum Startbildschirm oder schließe die App.|Tu progreso está guardado y el juego está apagado. Ve a la pantalla de inicio o cierra la app.|Ta progression est sauvegardée et le jeu est éteint. Va à l'écran d'accueil ou ferme l'appli.
 Play again|Igraj ponovo|Nochmal spielen|Jugar de nuevo|Rejouer
-Google Play saving|Čuvanje na Google Play|Speichern bei Google Play|Guardado en Google Play|Sauvegarde Google Play
 Drive a tank that eats the battlefield. Swallow scrap and soldiers, bolt on guns, flatten four fortresses.|Vozi tenk koji jede bojište. Gutaj otpad i vojnike, dodaj oružje, sravni četiri tvrđave.|Fahr einen Panzer, der das Schlachtfeld frisst. Schluck Schrott und Soldaten, montiere Waffen, zerstöre vier Festungen.|Conduce un tanque que devora el campo de batalla. Traga chatarra y soldados, monta armas y arrasa cuatro fortalezas.|Conduis un char qui dévore le champ de bataille. Avale ferraille et soldats, monte des armes, rase quatre forteresses.
 Play|Igraj|Spielen|Jugar|Jouer
 Install app|Instaliraj|Installieren|Instalar|Installer
@@ -3337,6 +3341,17 @@ Close the game|Zatvori igru|Spiel schließen|Cerrar el juego|Fermer le jeu
 Back to the map|Nazad na mapu|Zurück zur Karte|Volver al mapa|Retour à la carte
 NEW|NOVO|NEU|NUEVO|NEW
 Language|Jezik|Sprache|Idioma|Langue
+Records|Rekordi|Rekorde|Récords|Records
+Most gold in one run|Najviše zlata u jednoj vožnji|Meistes Gold in einer Fahrt|Más oro en una partida|Record d'or en une partie
+Longest run|Najduža vožnja|Längste Fahrt|Partida más larga|Partie la plus longue
+Highest level|Najviši nivo|Höchstes Level|Nivel más alto|Niveau maximal
+Achievements: {0} / {1}|Dostignuća: {0} / {1}|Erfolge: {0} / {1}|Logros: {0} / {1}|Succès : {0} / {1}
+Google Play|Google Play|Google Play|Google Play|Google Play
+Show|Prikaži|Zeigen|Ver|Voir
+Tap a record to see its leaderboard.|Dodirni rekord da vidiš rang-listu.|Tippe auf einen Rekord für die Bestenliste.|Toca un récord para ver su clasificación.|Touche un record pour voir le classement.
+Connect to see leaderboards and achievements.|Poveži se da vidiš rang-liste i dostignuća.|Verbinde dich für Bestenlisten und Erfolge.|Conéctate para ver clasificaciones y logros.|Connecte-toi pour voir classements et succès.
+Google Play did not open. Check the internet and try again.|Google Play se nije otvorio. Proveri internet i probaj ponovo.|Google Play ging nicht auf. Prüfe das Internet und versuch es noch mal.|Google Play no se abrió. Revisa internet e inténtalo de nuevo.|Google Play ne s'est pas ouvert. Vérifie internet et réessaie.
+On. Saves your progress and sends your records to the leaderboards.|Uključeno. Čuva napredak i šalje rekorde na rang-liste.|An. Sichert deinen Fortschritt und sendet Rekorde an die Bestenlisten.|Activado. Guarda tu progreso y envía tus récords a las clasificaciones.|Activé. Sauvegarde ta progression et envoie tes records aux classements.
 Your profile|Tvoj profil|Dein Profil|Tu perfil|Ton profil
 Name|Ime|Name|Nombre|Nom
 Random|Nasumično|Zufall|Al azar|Hasard
@@ -4151,6 +4166,7 @@ function openBossReward(){
 /* ---------- upgrade cards ---------- */
 function rollRar(){const r=Math.random(),m=(G.p.luck?2:1)+Math.min(1,(G.p.tally||0)*0.01);return r<0.06*m?'e':r<0.3*m?'r':'c';}
 const ICONS={
+  cup:'<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4M17 6h4v2a4 4 0 0 1-4 4M12 15v3M8 21h8l-1-3H9z"/>',
   cannon:'<rect x="3" y="9" width="11" height="7" rx="2"/><path d="M14 11h7v3h-7"/><circle cx="7" cy="19" r="2"/><circle cx="12" cy="19" r="2"/>',
   plow:'<path d="M4 18 12 5l8 13z"/><path d="M8 18v3M12 18v3M16 18v3"/>',
   broadside:'<rect x="8" y="8" width="8" height="8" rx="1"/><path d="M8 11H2M22 11h-6M8 14H4M20 14h-4"/>',
@@ -4393,9 +4409,9 @@ function endRun(won){
   for(const k in now_)if(now_[k]>SAVE.best[k])SAVE.best[k]=now_[k];
   // quests: finish anything this run completed, then fold its stats into stored progress
   toastQ.length=0;$('#toast').classList.remove('go');
-  checkQuests(false);foldRun(runStats(),SAVE.daily.date);G.rs.on=false;delete SAVE.pendingRun;
+  checkQuests(false);const ran=runStats();foldRun(ran,SAVE.daily.date);G.rs.on=false;delete SAVE.pendingRun;
   const qSilver=G.qDone.reduce((s,q)=>s+(q.silver||0),0);
-  persist();sfx(won?'win':quit?'click':'over');buzz(won?[40,40,40,40,120]:[120,60,220]);
+  persist();playSend(ran);sfx(won?'win':quit?'click':'over');buzz(won?[40,40,40,40,120]:[120,60,220]);
   $('#overTitle').textContent=won?md.name+' cleared':quit?'Run abandoned':'Your tank was scrapped';
   $('#overSub').textContent=(won?(G.overtime?'You lasted '+mmss(G.otT)+' in Overtime for '+G.otSilver+' bonus silver.':'All four fortresses fell.'):quit?'You keep the silver you earned.':'Destroyed in stage '+G.stage+' of 4.')+' You earned '+silver+' silver'+(qSilver?' plus '+qSilver+' from quests':'')+'.'+unlockMsg;
   const sp=$('#overStamp');sp.textContent=won?'Cleared':quit?'Retreat':'Scrapped';sp.style.setProperty('--sc',won?'#9ccc5f':quit?'#d9b04a':'#e0563c');gearList($('#overBuild'),true);
@@ -4427,7 +4443,7 @@ function showTitle(){
   const b=SAVE;if(ensureDaily())persist();const dd=SAVE.daily.ids.filter(id=>SAVE.daily.done[id]).length;
   const bs=$('#best');bs.innerHTML='';if(b.runs)[['coin',b.silver+' silver','cold'],['flag',b.wins?b.wins+(b.wins>1?' clears':' clear'):'Stage '+Math.min(b.stage||1,4)],['chev','Level '+(b.level||1)],['star',dd+'/3 dailies']].forEach(a=>bs.appendChild(chip(...a)));
   const hw=$('#how');hw.innerHTML='';HOW.forEach(([ic,h,t])=>{const li=elt('li'),x=elt('span');x.append(elt('b','',h),document.createTextNode(t));li.append(icoEl('span','oct',ic),x);hw.appendChild(li);});
-  moveOffer();cloudTurn();cloudShow();putWho();
+  moveOffer();cloudTurn();playSend();cloudShow();putWho();
 }
 function startRun(){
   newGame(SAVE.selMap,SAVE.selCap);mode='play';
@@ -4769,6 +4785,7 @@ $('#closeBtn').addEventListener('click',()=>{sfx('click');$('#quitBox').classLis
 $('#quitNo').addEventListener('click',()=>$('#quitBox').classList.remove('show'));
 $('#quitYes').addEventListener('click',exitGame);$('#byeBack').addEventListener('click',byeBack);
 $('#mapGo').addEventListener('click',()=>{sfx('click');openGarage();});
+$('#mRanks').innerHTML=svgIcon('cup');$('#mRanks').addEventListener('click',()=>{sfx('click');playNote='';renderRanks();$('#ranks').classList.add('show');});
 $('#mQuests').addEventListener('click',()=>{sfx('click');renderQuests();$('#quests').classList.add('show');});
 $('#qBack').addEventListener('click',()=>$('#quests').classList.remove('show'));
 $('#swLoad').addEventListener('click',()=>{gDecor=false;gTab='chassis';gView=null;renderGarage();});
@@ -6442,7 +6459,7 @@ function selectPlot(id,snap){const p=MAP.plots[id];if(!p)return;MAP.sel=id;if(MA
 function openMap(){
   mode='map';releaseJoy();['#title','#over','#pause','#garage','#quests'].forEach(k=>$(k).classList.remove('show'));hideCards();$('#hud').classList.remove('on');
   if(ensureDaily())persist();checkQuests(false);
-  cloudTurn();newGame(SAVE.selMap,SAVE.selCap);refreshMap();mapInit();putWho();$('#worldmap').classList.add('show');$('#mSilver').textContent=SAVE.silver;
+  cloudTurn();playSend();newGame(SAVE.selMap,SAVE.selCap);refreshMap();mapInit();putWho();$('#worldmap').classList.add('show');$('#mSilver').textContent=SAVE.silver;
   const nt=$('#mNote');nt.hidden=!SAVE.refunded;if(SAVE.refunded){nt.textContent=SAVE.refunded+' silver refunded for items that are no longer in the game.';SAVE.refunded=0;persist();}
   selectPlot(SAVE.selMap,true);
   const fr=SAVE.maps.filter(id=>!SAVE.seen.includes(id)&&MAP.plots[id]);MAP.fresh=null;if(fr.length){MAP.fresh={ids:fr,t:MAP.t+.9,i:-1,pan:!CALM};SAVE.seen=SAVE.maps.slice();persist();}
@@ -6974,7 +6991,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&/^https?:$/.tes
 /* ---------- the app's back button, and moving progress over from Chrome ---------- */
 // The phone's back button: always one step back, and on the title screen it asks before leaving
 window.scrapBack=()=>{const on=q=>$(q).classList.contains('show'),tap=q=>$(q).click();
-  if(BYE.on)return exitGame();if(on('#move'))return $('#mvNo').hidden?0:tap('#mvNo');if(on('#quitBox'))return tap('#quitNo');if(on('#profile'))return tap('#pfBack');if(on('#settings'))return tap('#setBack');if(on('#quests'))return tap('#qBack');
+  if(BYE.on)return exitGame();if(on('#move'))return $('#mvNo').hidden?0:tap('#mvNo');if(on('#quitBox'))return tap('#quitNo');if(on('#profile'))return tap('#pfBack');if(on('#settings'))return tap('#setBack');if(on('#ranks'))return tap('#rkBack');if(on('#quests'))return tap('#qBack');
   if(on('#garage'))return tap('#gBack');if(on('#worldmap'))return tap('#mBack');if(on('#pause'))return tap('#resumeBtn');if(mode==='play'||mode==='boss')return pauseGame();if(on('#over'))return openMap();if(on('#title'))tap('#closeBtn');};
 // App versions 1 to 3 ran inside Chrome, so their progress is in Chrome's storage, which the app can't read. The app opens the game in Chrome with
 // ?move=<one-time code>; there the player taps Send, and Chrome hands the progress to the app, which accepts it only with that code
@@ -7040,15 +7057,41 @@ function cloudShow(note){if(note){cloudNote=note;cloudNoteAt=Date.now();}const e
   if(CLOUD.on&&cloudNote&&Date.now()-cloudNoteAt<15000){const c=chip('star',cloudNote);c.classList.add('cl');e.appendChild(c);} // 'Progress loaded' or 'Progress combined', for a moment
   const off=!SAVE.settings.cloud,b=$('#cloudBtn');$('#setG').hidden=!(APP&&typeof APP.cloudStart==='function'&&(CLOUD.can||off));b.disabled=!!cloudAsk;
   b.textContent=cloudAsk?'Wait':CLOUD.on?'Turn off':'Connect';
-  $('#setGt').textContent=cloudAsk?'Connecting to Google...':CLOUD.on?'On. Your progress is saved to your Google account.':CLOUD.miss?'Not connected. Check the internet and try again.':'Off. Optional: get your progress back on a new phone.';}
+  $('#setGt').textContent=cloudAsk?'Connecting to Google...':CLOUD.on?(CAN_PLAY?'On. Saves your progress and sends your records to the leaderboards.':'On. Your progress is saved to your Google account.'):CLOUD.miss?'Not connected. Check the internet and try again.':'Off. Optional: get your progress back on a new phone.';if($('#ranks').classList.contains('show'))renderRanks();}
 function cloudDone(miss){if(cloudAsk)clearTimeout(cloudAsk);cloudAsk=0;CLOUD.miss=!!miss;}
 function cloudPick(){if(cloudAsk)return;
   if(CLOUD.on){cloudSend();SAVE.settings.cloud=false;persist();CLOUD.on=false;CLOUD.data=null;CLOUD.miss=false;cloudShow();return;}
   SAVE.settings.cloud=true;persist();CLOUD.miss=false;cloudAsk=setTimeout(()=>{cloudDone(true);cloudShow();},20000);cloudShow();try{APP.cloudSignIn();}catch(e){cloudDone(true);cloudShow();}}
 window.scrapCloud=m=>{if(!APP||!m)return;if(typeof m==='string')try{m=JSON.parse(m);}catch(e){return;}
+  if(m.state==='got')return playGot(m);if(m.state==='noshow'){playNote='Google Play did not open. Check the internet and try again.';return renderRanks();}
   if(m.state==='saved'){if(CLOUD.on&&m.who===CLOUD.who)try{cset({who:CLOUD.who,base:JSON.parse(m.data).m});}catch(e){}return;} // exactly what Google confirmed, not what was sent last
-  CLOUD.can=m.state!=='none';CLOUD.on=m.state==='in'&&!!SAVE.settings.cloud;if(cloudAsk)cloudDone(m.state!=='in');if(CLOUD.on){CLOUD.who=String(m.who||'');CLOUD.data={data:m.data||'',other:m.other||''};if(mode==='title'||mode==='map'){const was=SAVE;cloudTurn();if(SAVE!==was)mode==='map'?openMap():showTitle();}}
+  CLOUD.can=m.state!=='none';CLOUD.on=m.state==='in'&&!!SAVE.settings.cloud;if(cloudAsk)cloudDone(m.state!=='in');if(CLOUD.on){CLOUD.who=String(m.who||'');CLOUD.data={data:m.data||'',other:m.other||''};if(mode==='title'||mode==='map'){const was=SAVE;cloudTurn();if(SAVE===was)playSend();else mode==='map'?openMap():showTitle();}}
   cloudShow();};
+/* ---------- leaderboards and achievements (Google Play Games, in the Android app from version 6 on) ---------- */
+// Everything is worked out from SAVE, so nothing is lost offline: 'scrapjaw-play' remembers what Google confirmed for this player, the rest is sent again.
+// PLAY_IDS come from Play Console (made with store/make_play_games.py); an empty id is left out. Achievements are the milestones plus AWARDS_X.
+const PLAY_IDS={boards:{gold:'CgkIpvmtktENEAIQGw',time:'CgkIpvmtktENEAIQHA',level:'CgkIpvmtktENEAIQHQ',kills:'CgkIpvmtktENEAIQHg'},
+  ach:{x_boss:'CgkIpvmtktENEAIQAw',m_dust:'CgkIpvmtktENEAIQBg',m_scrap:'CgkIpvmtktENEAIQBw',m_level:'CgkIpvmtktENEAIQEA',m_soldiers:'CgkIpvmtktENEAIQCA',m_bosses:'CgkIpvmtktENEAIQCQ',m_mines:'CgkIpvmtktENEAIQCg',m_flamer:'CgkIpvmtktENEAIQEw',m_broadside:'CgkIpvmtktENEAIQGQ',m_turret:'CgkIpvmtktENEAIQFw',m_iron:'CgkIpvmtktENEAIQFA',m_frost:'CgkIpvmtktENEAIQCw',m_dune:'CgkIpvmtktENEAIQBQ',m_ash:'CgkIpvmtktENEAIQGg',m_tanks:'CgkIpvmtktENEAIQGA',m_kills:'CgkIpvmtktENEAIQEQ',m_kills5k:'CgkIpvmtktENEAIQDA',m_orders:'CgkIpvmtktENEAIQDg',m_trains:'CgkIpvmtktENEAIQFg',m_minis:'CgkIpvmtktENEAIQBA',m_golds:'CgkIpvmtktENEAIQDw',x_level30:'CgkIpvmtktENEAIQFQ',x_wins:'CgkIpvmtktENEAIQEg',x_plots:'CgkIpvmtktENEAIQDQ'}};
+const BOARDS=[['gold','coin','Most gold in one run',()=>SAVE.best.gold,String],['time','clock','Longest run',()=>SAVE.best.time,mmss],['level','chev','Highest level',()=>SAVE.level,String],['kills','skull','Enemies destroyed',()=>SAVE.ms.prog.m_kills||0,String]];
+const AWARDS_X=[{id:'x_boss',n:1,v:()=>SAVE.best.bosses},{id:'x_level30',n:30,run:1,v:()=>SAVE.level},{id:'x_wins',n:10,v:()=>SAVE.wins},{id:'x_plots',n:MAPS.length,v:()=>MAPS.filter(m=>SAVE.cleared[m.id]).length}];
+const AWARDS=MILESTONES.map(q=>({id:q.id,n:q.n,run:q.run,v:()=>SAVE.ms.done[q.id]?q.n:Math.min(q.run?0:q.n,SAVE.ms.prog[q.id]||0)})).concat(AWARDS_X);
+const awDone=a=>a.v()>=a.n,PKEY='scrapjaw-play',CAN_PLAY=!!APP&&typeof APP.playAward==='function';let playNote='';
+function playGet(){let o=null;try{o=JSON.parse(localStorage.getItem(PKEY));}catch(e){}return o&&o.who===CLOUD.who&&o.b&&o.s?o:{who:CLOUD.who,b:{},s:{}};}
+// run: the run that just ended. Its own scores go out too, because Google also keeps daily and weekly boards
+function playSend(run){if(!CAN_PLAY||!CLOUD.on||CLOUD.hold||CLOUD.data)return;const c=playGet(),m={who:CLOUD.who,boards:[],steps:[],unlock:[]};
+  for(const [k,,,best] of BOARDS){const id=PLAY_IDS.boards[k],b=Math.floor(best()),v=b>(c.b[k]||0)?b:run&&k!=='kills'?Math.floor(run[k]||0):0;if(id&&v>0)m.boards.push([id,k==='time'?v*1000:v]);}
+  for(const a of AWARDS){const id=PLAY_IDS.ach[a.id];if(!id)continue;if(a.run||a.n===1){if(awDone(a)&&!c.s[a.id])m.unlock.push(id);}else{const v=Math.min(a.n,Math.floor(a.v()));if(v>(c.s[a.id]||0))m.steps.push([id,v]);}}
+  if(m.boards.length||m.steps.length||m.unlock.length)try{APP.playAward(JSON.stringify(m));}catch(e){}}
+function playGot(m){if(!CLOUD.on||m.who!==CLOUD.who)return;const c=playGet(),t=m.kind==='board'?c.b:c.s,L=m.kind==='board'?PLAY_IDS.boards:PLAY_IDS.ach,k=Object.keys(L).find(q=>L[q]===m.id);if(!k)return;
+  t[k]=Math.max(t[k]||0,m.kind==='board'&&k==='time'?Math.floor(m.v/1000):+m.v||0);try{localStorage.setItem(PKEY,JSON.stringify(c));}catch(e){}}
+function playOpen(id){playNote='';playSend();try{APP.playShow(id);}catch(e){}}
+function renderRanks(){const box=$('#rkList'),ready=CAN_PLAY&&CLOUD.on&&!CLOUD.hold;box.innerHTML='';
+  for(const [k,ic,label,best,show] of BOARDS){const b=elt('button'),t=elt('span','',label),id=PLAY_IDS.boards[k],go=ready&&!!id;t.prepend(elt('b','',show(Math.floor(best()))));b.innerHTML=svgIcon(ic);b.append(t);if(go)b.append(elt('i','','\u203a'));b.disabled=!go;b.addEventListener('click',()=>{sfx('click');playOpen(id);});box.appendChild(b);}
+  const any=Object.values(PLAY_IDS.boards).some(Boolean),b=$('#rkBtn');$('#rkG').hidden=!(CAN_PLAY&&any&&(CLOUD.can||!SAVE.settings.cloud));b.disabled=!!cloudAsk;
+  $('#rkT').textContent=ready?'Achievements: '+AWARDS.filter(awDone).length+' / '+AWARDS.length:'Google Play';b.textContent=cloudAsk?'Wait':ready?'Show':'Connect';b.hidden=CLOUD.on&&!ready;
+  $('#rkN').textContent=playNote||(cloudAsk?'Connecting to Google...':ready?'Tap a record to see its leaderboard.':CLOUD.miss?'Not connected. Check the internet and try again.':'Connect to see leaderboards and achievements.');}
+$('#rkBack').addEventListener('click',()=>{sfx('click');$('#ranks').classList.remove('show');});
+$('#rkBtn').addEventListener('click',()=>{sfx('click');if(CLOUD.on)playOpen('');else cloudPick();});
 function cloudLook(){if(APP&&SAVE.settings.cloud&&typeof APP.cloudStart==='function'&&Date.now()-CLOUD.at>60000){CLOUD.at=Date.now();try{APP.cloudStart();}catch(e){}}}
 $('#cloudBtn').addEventListener('click',cloudPick);
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudSend();else cloudLook();});
@@ -7089,7 +7132,7 @@ function frame(now){
 }
 setLang(langPick());showTitle();byeCheck();if(MOVE)moveSend();else{window.scrapSave();cloudLook();}
 requestAnimationFrame(frame);
-if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},AVATARS,cleanName,randName,tr,setLang,trMiss,LANG_SRC,LANGS,txt:{MODS,AB,COMBOS,MASTERY,EN,ORDERS,VETS,WEATHER,MAPS,CAPS,ARTIFACTS,CREW,CHASSIS,LINES,DECOR,DAILY,MILESTONES,RAR,HOW,G_TAB,SLOT_NAME,RANK_EATS,FLAG_GRP,DEC_GRP},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,igniteTree,COMBOS,hasCombo,openLevelCards,showCards,comboOf,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,FILES,REC,recLoad,recPlay,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
+if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},AVATARS,PLAY_IDS,AWARDS,BOARDS,CLOUD,playSend,renderRanks,svgIcon,cleanName,randName,tr,setLang,trMiss,LANG_SRC,LANGS,txt:{MODS,AB,COMBOS,MASTERY,EN,ORDERS,VETS,WEATHER,MAPS,CAPS,ARTIFACTS,CREW,CHASSIS,LINES,DECOR,DAILY,MILESTONES,RAR,HOW,G_TAB,SLOT_NAME,RANK_EATS,FLAG_GRP,DEC_GRP},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,igniteTree,COMBOS,hasCombo,openLevelCards,showCards,comboOf,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,FILES,REC,recLoad,recPlay,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
 })();
 </script>
 </body>

@@ -2,6 +2,7 @@ package com.koderium.scrapjaw;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.util.Log;
 
 import com.google.android.gms.common.ConnectionResult;
@@ -14,6 +15,7 @@ import com.google.android.gms.games.snapshot.SnapshotContents;
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange;
 import com.google.android.gms.tasks.Task;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -227,6 +229,78 @@ class Cloud {
                         done("settle", e);
                     }
                 });
+    }
+
+    // ---- leaderboards and achievements ----
+
+    private static final String ID = "[A-Za-z0-9_-]{8,40}";
+
+    /**
+     * What the player earned: {who, n, boards: [[id, score]], steps: [[id, steps]], unlock: [id]}. The ids live in the game, so new
+     * boards need no new app version. Each one Google confirmed is reported back; the game sends the others again later.
+     */
+    void award(String json) {
+        if (!ready || who.isEmpty() || json == null || json.length() > 20000) return;
+        try {
+            JSONObject o = new JSONObject(json);
+            if (!who.equals(o.optString("who"))) return; // meant for another player
+            JSONArray b = o.optJSONArray("boards"), s = o.optJSONArray("steps"), u = o.optJSONArray("unlock");
+            for (int i = 0; b != null && i < b.length(); i++) {
+                String id = b.getJSONArray(i).getString(0);
+                long v = b.getJSONArray(i).getLong(1);
+                if (id.matches(ID) && v > 0) got(PlayGames.getLeaderboardsClient(act).submitScoreImmediate(id, v), "board", id, v);
+            }
+            for (int i = 0; s != null && i < s.length(); i++) {
+                String id = s.getJSONArray(i).getString(0);
+                int v = s.getJSONArray(i).getInt(1);
+                if (id.matches(ID) && v > 0) got(PlayGames.getAchievementsClient(act).setStepsImmediate(id, v), "step", id, v);
+            }
+            for (int i = 0; u != null && i < u.length(); i++) {
+                String id = u.getString(i);
+                if (id.matches(ID)) got(PlayGames.getAchievementsClient(act).unlockImmediate(id), "step", id, 1);
+            }
+        } catch (JSONException | RuntimeException e) {
+            fail("award", e);
+        }
+    }
+
+    private void got(Task<?> task, String kind, String id, long v) {
+        final String player = who;
+        task.addOnCompleteListener(t -> {
+            if (!t.isSuccessful()) {
+                fail(kind, t.getException());
+                return;
+            }
+            try {
+                out.tell(new JSONObject().put("state", "got").put("who", player).put("kind", kind).put("id", id).put("v", v).toString());
+            } catch (JSONException e) {
+                Log.w(TAG, "got", e);
+            }
+        });
+    }
+
+    /** Google's own screens: one leaderboard, or the achievements when id is empty. */
+    void show(String id) {
+        if (!ready || who.isEmpty() || id == null || !(id.isEmpty() || id.matches(ID))) return;
+        try {
+            Task<Intent> t = id.isEmpty() ? PlayGames.getAchievementsClient(act).getAchievementsIntent()
+                    : PlayGames.getLeaderboardsClient(act).getLeaderboardIntent(id);
+            t.addOnCompleteListener(r -> {
+                try {
+                    if (r.isSuccessful()) act.startActivityForResult(r.getResult(), 9001); // for a result: Google checks who asks
+                    else noShow(r.getException());
+                } catch (RuntimeException e) {
+                    noShow(e);
+                }
+            });
+        } catch (RuntimeException e) {
+            noShow(e);
+        }
+    }
+
+    private void noShow(Exception e) {
+        fail("show", e);
+        state("noshow");
     }
 
     private void done(String what, Exception e) {

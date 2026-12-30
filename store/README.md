@@ -83,6 +83,9 @@ The project is `E:\IDEAS\scrapjaw-android` (outside this repo, because the signi
 - Test app: `gradlew assembleDebug` makes "Scrapjaw Test" (`com.koderium.scrapjaw.dev`), which installs next to the real one and needs no password.
 - Tests: `py -3 tests/app.py` (the game's side, with a stand-in for the app).
 
+### Leaderboards and achievements (app version 6, 1.4.0)
+`py -3 store/make_play_games.py` makes `store/play-games/achievements.zip` (Play Console -> Play Games Services -> Achievements -> Import) and the leaderboard icons. Done on 2026-12-30: 24 achievements and 4 leaderboards (largest first, tamper protection on, Longest Run is a duration in milliseconds) are saved as drafts, which the alpha and internal testers can use. They go to everyone only with "Review and publish"; after that achievements can't be deleted. The ids are in `PLAY_IDS` in `index.html`.
+
 ### Saving with Google Play Games (app version 5, 1.3.0)
 - `Cloud.java` reads and writes one saved game (`progress`). It never decides which copy is better and never overwrites one the game hasn't seen; the rules are in `index.html`, section `cloud save`. Tests: `py -3 tests/cloud.py`.
 - The project ID goes into `gradle.properties` (`playGamesId=`, not a secret). With 0, saving to Google is off and the app works like 1.2.0.
