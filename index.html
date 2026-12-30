@@ -188,8 +188,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #title{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 .xbtn{position:absolute;margin:0!important;top:calc(8px + var(--sat));right:calc(10px + var(--sar));width:44px;height:44px;z-index:3;border:3px solid #15130e;border-radius:6px;background:linear-gradient(#b8432c,#8a2a1c);color:#fff;font-size:30px;line-height:1;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.45)}
 .xbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
-#quitBox,#settings{z-index:5}#settings .panel{max-width:560px}.seth{display:flex;align-items:center;justify-content:space-between;gap:12px}.seth .btn{flex:none;min-width:120px;padding:7px 14px}
+#quitBox,#settings{z-index:5}#settings .panel{max-width:560px}.seth{display:flex;align-items:center;justify-content:space-between;gap:12px}.seth .btn{flex:none;min-width:104px;padding:7px 14px}
 .lang{display:flex;gap:6px;margin-top:8px}.lang button{flex:1 1 0;min-width:0;border:3px solid var(--line);border-radius:8px;background:linear-gradient(#4c5138,#393d2a);color:var(--ink);padding:8px 2px;font-size:16px;font-weight:700}.lang button[aria-checked="true"]{background:linear-gradient(#8bb055,#5f7f39)}
+#profile{z-index:6}#profile .panel{max-width:560px}
+.avi{display:block;flex:none;width:34px;height:34px}.avi svg{display:block;width:100%;height:100%}
+.me{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:240px;padding:4px 12px 4px 5px;border:3px solid #15130e;border-radius:10px;background:linear-gradient(#4c5138,#393d2a);color:var(--ink);font-size:18px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.55)}.me b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me.sm{padding:3px;gap:0}.me.sm b{display:none}.me.flat{border:0;background:none;box-shadow:none;padding:0;font-size:17px}.me.flat .avi{width:28px;height:28px}.seth h2{flex:none}.seth .me{flex:0 1 auto}.seth button.me{margin-left:auto;font-size:16px;padding:2px 9px 2px 3px}.seth button.me .avi{width:30px;height:30px}
+.titlewrap .me{margin-top:10px}
+.pfn{display:flex;align-items:center;gap:10px;margin-top:12px}.pfn .avi{width:58px;height:58px}.pfn .btn{flex:none;min-width:104px;padding:9px 12px;font-size:18px}
+#pfName{flex:1;min-width:0;box-sizing:border-box;border:3px solid var(--line);border-radius:8px;background:#1a1b13;color:var(--ink);font:700 22px 'Barlow Condensed',sans-serif;padding:8px 12px;user-select:text;-webkit-user-select:text;touch-action:auto}#pfName:focus{outline:3px solid var(--gold);outline-offset:-1px}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}.avs button{border:3px solid var(--line);border-radius:10px;background:#1f2116;padding:5px;display:flex;justify-content:center}.avs .avi{width:58px;height:58px}.avs button[aria-checked="true"]{border-color:var(--gold);background:#565a3e}
 .setl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .sw{display:flex;align-items:center;gap:8px;border:3px solid var(--line);border-radius:8px;background:linear-gradient(#4c5138,#393d2a);padding:9px 10px;font-size:18px;font-weight:700;text-align:left;color:var(--ink);min-width:0}.sw svg{width:20px;height:20px;flex:none}.sw span{flex:1;min-width:0}
 .sw i{flex:none;width:44px;height:24px;border-radius:13px;background:#1a1b13;border:2px solid #15130e;box-sizing:border-box;position:relative}.sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8d8f78;transition:left .15s,background .15s}.sw[aria-checked="true"] i{background:#5f7f39}.sw[aria-checked="true"] i::after{left:22px;background:#fff}.sw[aria-checked="false"] span,.sw[aria-checked="false"] svg{opacity:.65}
@@ -463,9 +471,12 @@ html:not([lang="en"]) :is(#bName,.card .rib,.card .desc,.quest .txt b){overflow-
 
   <div class="overlay" id="quitBox"><div class="panel"><h2 id="quitT">Leave Scrapjaw?</h2><p id="quitM">Your progress is saved.</p><div class="btnrow"><button class="btn" id="quitNo">Stay</button><button class="btn primary" id="quitYes">Leave</button></div></div></div>
   <div class="overlay" id="bye"><div class="panel"><h2>See you soon</h2><p>Your progress is saved and the game is off. Go to your home screen, or close the app from your recent apps.</p><div class="btnrow"><button class="btn primary" id="byeBack">Play again</button></div></div></div>
-  <div class="overlay" id="settings"><div class="panel"><div class="seth"><h2>Settings</h2><button class="btn primary" id="setBack">Done</button></div><div class="setl" id="setList"></div>
+  <div class="overlay" id="settings"><div class="panel"><div class="seth"><h2>Settings</h2><button class="me" id="setMe" aria-label="Your profile"></button><button class="btn primary" id="setBack">Done</button></div><div class="setl" id="setList"></div>
     <div class="lang" id="setLang" role="radiogroup" aria-label="Language"></div>
     <div class="setg" id="setG" hidden><div><b>Google Play saving</b><small id="setGt" role="status" aria-live="polite"></small></div><button class="btn" id="cloudBtn"></button></div></div></div>
+  <div class="overlay" id="profile"><div class="panel"><div class="seth"><h2>Your profile</h2><button class="btn primary" id="pfBack">Done</button></div>
+    <div class="pfn"><span class="avi oct" id="pfAv"></span><input id="pfName" type="text" aria-label="Name" maxlength="32" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button class="btn" id="pfRnd">Random</button></div>
+    <div class="avs" id="pfList" role="radiogroup" aria-label="Avatar"></div></div></div>
   <div class="overlay" id="move"><div class="panel"><h2 id="mvT"></h2><p id="mvM"></p><div class="btnrow"><button class="btn" id="mvNo"></button><button class="btn primary" id="mvYes"></button></div></div></div>
   <div class="overlay show" id="title">
     <button class="xbtn" id="closeBtn" aria-label="Close the game">&times;</button>
@@ -474,6 +485,7 @@ html:not([lang="en"]) :is(#bName,.card .rib,.card .desc,.quest .txt b){overflow-
       <h1>Scrapjaw</h1>
       <div class="jaw" aria-hidden="true"><i></i><i></i></div>
       <p class="tag">Drive a tank that eats the battlefield. Swallow scrap and soldiers, bolt on guns, flatten four fortresses.</p>
+      <button class="me" id="meBtn" aria-label="Your profile"></button>
       </div>
       <div class="tr">
       <ul class="how" id="how"></ul>
@@ -487,7 +499,7 @@ html:not([lang="en"]) :is(#bName,.card .rib,.card .desc,.quest .txt b){overflow-
 
   <div class="overlay" id="worldmap">
     <button class="wbtn" id="mBack">&lsaquo; Menu</button>
-    <div class="mright"><span class="silver" id="mSilver">0</span><button class="wbtn" id="mQuests">Quests</button></div>
+    <div class="mright"><button class="me sm" id="mapMe" aria-label="Your profile"></button><span class="silver" id="mSilver">0</span><button class="wbtn" id="mQuests">Quests</button></div>
     <div class="crate mcard">
       <div class="dogtag"><b id="mName"></b></div>
       <div class="chevs" id="mRank"></div>
@@ -535,7 +547,7 @@ html:not([lang="en"]) :is(#bName,.card .rib,.card .desc,.quest .txt b){overflow-
 
   <div class="overlay" id="pause">
     <div class="panel">
-      <h2>Paused</h2>
+      <div class="seth"><h2>Paused</h2><span class="me flat" id="pauseMe"></span></div>
       <div class="facts" id="pauseFacts"></div>
       <div class="sect">Loadout</div><div class="gear" id="pauseLoadout"></div>
       <div class="toggles" id="pauseToggles"></div>
@@ -1560,6 +1572,31 @@ const MILESTONES=[
   {id:'m_kills5k', m:'kills',     n:5000,     t:'Destroy 5,000 enemies',mod:'escort'},
 ];
 DAILY.forEach(q=>q.daily=1);
+/* ---------- profile ---------- */
+// The player's name and avatar: SAVE.who={name, av, at}. 'at' is when the player chose them (0 = still the random ones), so the newest choice wins when
+// two phones are combined. Names are data: they sit in elements with data-raw, which the translations leave alone.
+const AVATARS=(()=>{const F='#e3b48c',D='#b97f57',S='#8d5a3c',eye=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="2.300" fill="#15130e" stroke="none"/>',
+  face=(c,y)=>'<path d="M12 66c1-9 9-13 20-13s19 4 20 13z" fill="#5a6040"/><path d="M26 46h12v10H26z" fill="'+c+'"/><path d="M19 '+(y||24)+'h26v14c0 9-6 14-13 14s-13-5-13-14z" fill="'+c+'"/>';
+  return [
+  ['tanker','#7a9a5c',face(F)+eye(27,38)+eye(37,38)+'<path d="M28 45q4 3 8 0" fill="none"/><path d="M15 38V27C15 15 22 9 32 9s17 6 17 18v11l-6 2V30H21v10z" fill="#6b4329"/><path d="M26 10v13M38 10v13" stroke-width="2"/><path d="M18 23h28v8H18z" fill="#2c2f21"/><circle cx="25" cy="27" r="6" fill="#8fd0e0"/><circle cx="39" cy="27" r="6" fill="#8fd0e0"/>'],
+  ['steel','#c9a55a',face(D)+eye(27,36)+eye(37,36)+'<path d="M27 45h10" fill="none"/><path d="M22 41v4M25 48l1 2M42 41v4M39 48l-1 2" stroke-width="1.500"/><path d="M11 30c0-14 9-21 21-21s21 7 21 21c-7-3-35-3-42 0z" fill="#5f7345"/><path d="M19 23c3-5 7-7 12-7" fill="none" stroke="#93a873"/>'],
+  ['gas','#a8542f','<path d="M10 66c1-10 9-14 22-14s21 4 22 14z" fill="#4c5138"/><path d="M14 34C14 18 21 9 32 9s18 9 18 25-8 22-18 22-18-6-18-22z" fill="#6f7558"/><circle cx="23" cy="29" r="7.500" fill="#e8ad2c"/><circle cx="41" cy="29" r="7.500" fill="#e8ad2c"/><path d="M19 28q1-3 4-3M37 28q1-3 4-3" fill="none" stroke="#fff2c4" stroke-width="2"/><circle cx="32" cy="46" r="9" fill="#2c2f21"/><path d="M27 43h10M26 46h12M27 49h10" stroke="#a9ab8c" stroke-width="2"/>'],
+  ['welder','#4f7f96','<path d="M10 66c1-10 9-14 22-14s21 4 22 14z" fill="#8a4a2c"/><path d="M14 17q18-14 36 0v24q-3 14-18 17-15-3-18-17z" fill="#565a5e"/><path d="M20 23h24v13H20z" fill="#15130e"/><path d="M23 26h18v7H23z" fill="#ff9b2e"/><path d="M25 32l5-6" stroke="#fff2c4" stroke-width="2"/><path d="M26 45h12M28 50h8" stroke-width="2"/><circle cx="14" cy="30" r="4" fill="#e8ad2c"/><circle cx="50" cy="30" r="4" fill="#e8ad2c"/>'],
+  ['chief','#b8452e',face(F,20)+eye(27,33)+eye(37,33)+'<path d="M32 40c-3-3-10-2-13 3 5 2 10 2 13-1 3 3 8 3 13 1-3-5-10-6-13-3z" fill="#e9e2d0"/><path d="M13 21c3-9 14-13 25-11 9 1 15 6 13 11-3 5-10 3-15 4H15c-2 0-3-2-2-4z" fill="#2f4a6b"/><circle cx="24" cy="19" r="4" fill="#e8ad2c"/>'],
+  ['radio','#6d5a94','<path d="M15 50V28C15 15 22 8 32 8s17 7 17 20v22z" fill="#c4532d"/>'+face(D,22)+'<path d="M19 28c8 0 13-4 15-9 2 5 6 8 11 9V20c-2-6-7-9-13-9s-11 3-13 9z" fill="#c4532d"/>'+eye(27,35)+eye(37,35)+'<path d="M28 43q4 4 8 0" fill="none"/><path d="M14 32C13 16 21 6 32 6s19 10 18 26" fill="none" stroke-width="7"/><path d="M14 32C13 16 21 6 32 6s19 10 18 26" fill="none" stroke="#a9ab8c" stroke-width="2.500"/><rect x="10" y="28" width="9" height="14" rx="4" fill="#e8ad2c"/><rect x="45" y="28" width="9" height="14" rx="4" fill="#e8ad2c"/><path d="M15 42q2 8 11 7" fill="none"/><circle cx="27" cy="49" r="2.500" fill="#2c2f21"/>'],
+  ['robot','#5f8f7a','<path d="M32 14V7" /><circle cx="32" cy="7" r="3.500" fill="#e0563c"/><path d="M14 66V57h36v9z" fill="#7d8268"/><rect x="25" y="49" width="14" height="9" fill="#4c5138"/><rect x="12" y="14" width="40" height="36" rx="5" fill="#a9ab8c"/><rect x="7" y="25" width="6" height="13" rx="2" fill="#e8ad2c"/><rect x="51" y="25" width="6" height="13" rx="2" fill="#e8ad2c"/><rect x="18" y="21" width="28" height="11" rx="5" fill="#15130e"/><circle cx="26" cy="26.500" r="3" fill="#ff7a52" stroke="none"/><circle cx="38" cy="26.500" r="3" fill="#ff7a52" stroke="none"/><path d="M20 38h24v7H20z" fill="#efe6d2"/><path d="M26 38v7M32 38v7M38 38v7" stroke-width="2"/>'],
+  ['front','#d08a3c','<rect x="5" y="30" width="13" height="27" rx="3" fill="#3a3a36"/><rect x="46" y="30" width="13" height="27" rx="3" fill="#3a3a36"/><path d="M6 37h11M6 43h11M6 49h11M47 37h11M47 43h11M47 49h11" stroke="#7d8268" stroke-width="2"/><path d="M15 33h34l3 11-6 9H18l-6-9z" fill="#6f8a4a"/><path d="M19 33l3-16h20l3 16z" fill="#86a35a"/><rect x="36" y="11" width="9" height="7" rx="2" fill="#6f8a4a"/><circle cx="31" cy="27" r="8" fill="#5a6b3f"/><circle cx="31" cy="27" r="4" fill="#15130e"/><circle cx="19" cy="43" r="3" fill="#ffe28a"/><circle cx="45" cy="43" r="3" fill="#ffe28a"/>'],
+  ['jaw','#3f4a2e','<path d="M28 5h8l1 6 6 2 5-4 6 6-4 5 2 6 7 1v9l-7 1-2 6 4 5-6 6-5-4-6 2-1 7h-8l-1-7-6-2-5 4-6-6 4-5-2-6-7-1v-9l7-1 2-6-4-5 6-6 5 4 6-2z" fill="#e8ad2c"/><circle cx="32" cy="32" r="15" fill="#15130e"/><path d="M18 29l5 6 4-7 5 7 5-7 4 7 5-6c-1-7-7-12-14-12s-13 5-14 12z" fill="#efe6d2" stroke-width="1.500"/><path d="M20 39l5-2 4 5 4-5 4 5 4-5 3 2c-2 5-7 8-12 8s-10-3-12-8z" fill="#efe6d2" stroke-width="1.500"/>'],
+  ['bones','#8a2f2a','<path d="M10 15l8-5 36 41-7 6zM54 15l-8-5-36 41 7 6z" fill="#a9ab8c"/><path d="M15 29c0-11 7-18 17-18s17 7 17 18c0 6-3 9-6 11v9H21v-9c-3-2-6-5-6-11z" fill="#efe6d2"/><circle cx="25" cy="30" r="5" fill="#15130e"/><circle cx="39" cy="30" r="5" fill="#15130e"/><path d="M32 35l-3 5h6z" fill="#15130e" stroke-width="1"/><path d="M27 44v5M32 44v5M37 44v5" stroke-width="2"/><path d="M12 23c1-10 9-16 20-16s19 6 20 16c-9-4-31-4-40 0z" fill="#5f7345"/>'],
+  ['shell','#35607d','<path d="M20 47c-6-7-3-14 1-19 0 5 2 6 4 7 0-8 3-13 7-17 4 4 7 9 7 17 2-1 4-2 4-7 4 5 7 12 1 19-3 6-7 9-12 9s-9-3-12-9z" fill="#ff7a2e" transform="translate(0 4)"/><path d="M23 48V27c0-10 5-17 9-20 4 3 9 10 9 20v21z" fill="#d9a93a"/><path d="M24 24c1-8 5-14 8-17 3 3 7 9 8 17z" fill="#b8452e"/><path d="M22 41h20v7H22z" fill="#8a6a1e"/><path d="M28 29v8" stroke="#fff2c4"/>'],
+  ['bolt','#6a4a7a','<path d="M26 26C18 16 10 14 3 15c1 5 3 7 6 8-3 0-4 1-5 2 2 4 5 6 9 6-2 1-3 2-3 3 5 5 11 5 17 1zM38 26c8-10 16-12 23-11-1 5-3 7-6 8 3 0 4 1 5 2-2 4-5 6-9 6 2 1 3 2 3 3-5 5-11 5-17 1z" fill="#efe6d2"/><path d="M36 6L20 35h10l-4 23 19-32H34z" fill="#e8ad2c"/>']];})();
+const avSvg=id=>{const a=AVATARS.find(v=>v[0]===id)||AVATARS[0];return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="'+a[1]+'"/><path d="M0 64L64 0v64z" fill="#000" opacity=".13"/><g stroke="#15130e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+a[2]+'</g></svg>';};
+const NAME_MAX=16,NAME_A='Rusty Iron Steel Dusty Muddy Smoky Loud Lucky Grumpy Hungry Mighty Brass Copper Turbo Sparky Bent Patchy Rapid Stormy Wild Bold Heavy Quiet Tough'.split(' '),NAME_B='Piston Bolt Gear Rivet Wrench Shell Track Barrel Boiler Anvil Hammer Engine Turret Crank Valve Spring Bumper Hatch Fender Plow Magnet Scrap Dozer Cog'.split(' ');
+const pickOne=a=>a[Math.floor(Math.random()*a.length)],randName=()=>pickOne(NAME_A)+' '+pickOne(NAME_B)+' '+(10+Math.floor(Math.random()*90));
+// letters of any alphabet, digits, space and . _ - only
+const cleanName=t=>[...String(t||'').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').replace(/ +/g,' ').replace(/^ /,'')].slice(0,NAME_MAX).join('');
+const cleanWho=w=>{const n=w&&typeof w==='object'&&typeof w.name==='string'?cleanName(w.name).trim():'';return n?{name:n,av:AVATARS.some(a=>a[0]===w.av)?w.av:AVATARS[0][0],at:Number.isFinite(w.at)?Math.max(-1,Math.min(Math.floor(w.at),Date.now())):0}:null;};
+const newWho=(a,b)=>!a?b:!b?a:a.at>b.at?a:b; // the newer choice; b when neither was chosen
 function loadSave(){const s=store.get();s.silver=s.silver||0;s.mods=s.mods||[];s.caps=s.caps||['sarge'];s.maps=s.maps||['dust'];s.seen=Array.isArray(s.seen)?s.seen:s.maps.slice(); // plots already shown lighting up on the map
 
   s.cleared=s.cleared||{};MAPS.forEach(m=>{if(m.req&&s.cleared[m.req]&&!s.maps.includes(m.id))s.maps.push(m.id);});
@@ -1567,7 +1604,7 @@ function loadSave(){const s=store.get();s.silver=s.silver||0;s.mods=s.mods||[];s
   {const r=s.decOwn.reduce((a,id)=>a+(PET_REFUND[id]||0),0);if(r){s.silver+=r;s.refunded=(s.refunded||0)+r;s.decOwn=s.decOwn.filter(id=>!PET_REFUND[id]);}}
   for(const k in s.decor)if(!s.decOwn.includes(s.decor[k]))s.decor[k]='';
   s.settings=Object.assign({sound:true,music:true,haptic:true,autoAb:false,cloud:true,lang:''},s.settings||{});s.selMap=s.maps.includes(s.selMap)?s.selMap:'dust';s.selCap=s.caps.includes(s.selCap)?s.selCap:'sarge';
-  s.runs=s.runs||0;s.stage=s.stage||0;s.level=s.level||0;s.wins=s.wins||0;
+  s.runs=s.runs||0;s.stage=s.stage||0;s.level=s.level||0;s.wins=s.wins||0;s.who=cleanWho(s.who)||{name:randName(),av:pickOne(AVATARS)[0],at:-1};
   s.best=Object.assign({time:0,gold:0,bosses:0},s.best||{});
   const d=s.daily||{};s.daily={date:typeof d.date==='string'?d.date:'',ids:Array.isArray(d.ids)?d.ids:[],prog:d.prog||{},done:d.done||{}};
   const ms=s.ms||{};s.ms={prog:ms.prog||{},done:ms.done||{}};
@@ -1577,7 +1614,7 @@ function loadSave(){const s=store.get();s.silver=s.silver||0;s.mods=s.mods||[];s
   s.kit=Array.isArray(s.kit)?s.kit:[];s.selKit=s.kit.includes(s.selKit)?s.selKit:'';s.selMod=typeof s.selMod==='string'?s.selMod:'';
   s.chassis=Array.isArray(s.chassis)?s.chassis:['standard'];s.selChassis=s.chassis.includes(s.selChassis)?s.selChassis:'standard';
   return s;}
-let SAVE=loadSave();
+let SAVE=loadSave();if(SAVE.who.at<0){SAVE.who.at=0;const s=store.get();s.who=SAVE.who;store.set(s);} // a new random name stays
 function persist(){store.set(SAVE);if(CLOUD.on)cloudSoon();}
 const CLOUD={can:false,on:false,who:'',data:null,at:0,due:0,seen:'',hold:false}; // saving to Google Play Games, see 'cloud save'
 const modUnlocked=id=>START_MODS.includes(id)||SAVE.mods.includes(id);
@@ -3300,6 +3337,11 @@ Close the game|Zatvori igru|Spiel schließen|Cerrar el juego|Fermer le jeu
 Back to the map|Nazad na mapu|Zurück zur Karte|Volver al mapa|Retour à la carte
 NEW|NOVO|NEU|NUEVO|NEW
 Language|Jezik|Sprache|Idioma|Langue
+Your profile|Tvoj profil|Dein Profil|Tu perfil|Ton profil
+Name|Ime|Name|Nombre|Nom
+Random|Nasumično|Zufall|Al azar|Hasard
+Avatar|Avatar|Avatar|Avatar|Avatar
+Avatar {0}|Avatar {0}|Avatar {0}|Avatar {0}|Avatar {0}
 and|i|und|y|et
 `;
 let LANG='en',trD=null,trP=[],trC=null,trMem=new Map(),trObs=null;const trOld=new WeakMap(),trMiss=new Set();
@@ -3323,7 +3365,7 @@ function tr(v){
   let r=trMem.get(v);if(r!==undefined)return r;
   const s=v.trim();r=v.replace(s,()=>trAll(s));if(trMem.size>4000)trMem.clear();trMem.set(v,r);return r;
 }
-function trNode(n){const p=n.parentNode;if(p&&/^(SCRIPT|STYLE)$/.test(p.nodeName))return;const o=trOld.get(n),src=o&&o.out===n.data?o.src:n.data,out=tr(src);if(out!==n.data){trOld.set(n,{src,out});n.data=out;}}
+function trNode(n){const p=n.parentNode;if(p&&(/^(SCRIPT|STYLE)$/.test(p.nodeName)||p.closest('[data-raw]')))return;const o=trOld.get(n),src=o&&o.out===n.data?o.src:n.data,out=tr(src);if(out!==n.data){trOld.set(n,{src,out});n.data=out;}}
 function trAttr(e){for(const k of ['aria-label','title']){const v=e.getAttribute(k);if(!v)continue;const m=k==='title'?'trTitle':'trLabel',o=e[m],src=o&&o.out===v?o.src:v,out=src.split(': ').map(tr).join(': ');if(out!==v){e[m]={src,out};e.setAttribute(k,out);}}}
 function trTree(r){if(r.nodeType===3)return trNode(r);if(r.nodeType!==1)return;trAttr(r);const w=document.createTreeWalker(r,5);while(w.nextNode()){const n=w.currentNode;n.nodeType===3?trNode(n):trAttr(n);}}
 function setLang(l){
@@ -3337,6 +3379,18 @@ function setLang(l){
   if(LANG!=='en'){trObs=new MutationObserver(L=>{for(const m of L){if(m.type==='childList')m.addedNodes.forEach(trTree);else if(m.type==='characterData')trNode(m.target);else trAttr(m.target);}});
     trObs.observe(document.body,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['aria-label','title']});}
 }
+function putWho(){for(const q of ['#meBtn','#setMe','#mapMe','#pauseMe']){const e=$(q);e.innerHTML='';const a=elt('span','avi oct'),b=elt('b','',SAVE.who.name);a.innerHTML=avSvg(SAVE.who.av);b.setAttribute('data-raw','');e.append(a,b);}}
+function setWho(name,av){const w=SAVE.who,n=cleanName(name).trim()||w.name;if(n===w.name&&av===w.av)return;SAVE.who={name:n,av,at:Date.now()};persist();putWho();}
+function renderProfile(){const w=SAVE.who;$('#pfAv').innerHTML=avSvg(w.av);const box=$('#pfList');box.innerHTML='';
+  AVATARS.forEach(([id],i)=>{const b=elt('button'),a=elt('span','avi oct');a.innerHTML=avSvg(id);b.appendChild(a);b.setAttribute('role','radio');b.setAttribute('aria-label','Avatar '+(i+1));b.setAttribute('aria-checked',String(id===w.av));
+    b.addEventListener('click',()=>{setWho($('#pfName').value,id);renderProfile();});box.appendChild(b);});}
+function openProfile(){$('#pfName').value=SAVE.who.name;renderProfile();$('#profile').classList.add('show');}
+for(const q of ['#meBtn','#setMe','#mapMe'])$(q).addEventListener('click',openProfile);
+{const f=$('#pfName'),keep=()=>{setWho(f.value,SAVE.who.av);f.value=SAVE.who.name;};
+  f.addEventListener('input',e=>{if(e.isComposing)return;const v=cleanName(f.value);if(v!==f.value)f.value=v;}); // a keyboard still building a letter is left alone
+  f.addEventListener('change',keep);f.addEventListener('blur',()=>{keep();setTimeout(resize,300);});f.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')f.blur();});f.addEventListener('keyup',e=>e.stopPropagation());
+  $('#pfRnd').addEventListener('click',()=>{f.value=randName();keep();});
+  $('#pfBack').addEventListener('click',()=>{keep();f.blur();$('#profile').classList.remove('show');});}
 // the settings menu, opened from the title screen (the pause screen keeps its own quick switches)
 function renderSettings(){const box=$('#setList');box.innerHTML='';const opts=[['sound','Sound','sound'],['music','Music','music']];if(CAN_BUZZ)opts.push(['haptic','Vibration','buzz']);opts.push(['autoAb','Auto abilities','star']);
   for(const [k,label,ic] of opts){const b=elt('button','sw');b.innerHTML=svgIcon(ic);b.append(elt('span','',label),elt('i'));b.setAttribute('role','switch');const say=()=>b.setAttribute('aria-checked',String(!!SAVE.settings[k]));say();
@@ -4373,7 +4427,7 @@ function showTitle(){
   const b=SAVE;if(ensureDaily())persist();const dd=SAVE.daily.ids.filter(id=>SAVE.daily.done[id]).length;
   const bs=$('#best');bs.innerHTML='';if(b.runs)[['coin',b.silver+' silver','cold'],['flag',b.wins?b.wins+(b.wins>1?' clears':' clear'):'Stage '+Math.min(b.stage||1,4)],['chev','Level '+(b.level||1)],['star',dd+'/3 dailies']].forEach(a=>bs.appendChild(chip(...a)));
   const hw=$('#how');hw.innerHTML='';HOW.forEach(([ic,h,t])=>{const li=elt('li'),x=elt('span');x.append(elt('b','',h),document.createTextNode(t));li.append(icoEl('span','oct',ic),x);hw.appendChild(li);});
-  moveOffer();cloudTurn();cloudShow();
+  moveOffer();cloudTurn();cloudShow();putWho();
 }
 function startRun(){
   newGame(SAVE.selMap,SAVE.selCap);mode='play';
@@ -6388,7 +6442,7 @@ function selectPlot(id,snap){const p=MAP.plots[id];if(!p)return;MAP.sel=id;if(MA
 function openMap(){
   mode='map';releaseJoy();['#title','#over','#pause','#garage','#quests'].forEach(k=>$(k).classList.remove('show'));hideCards();$('#hud').classList.remove('on');
   if(ensureDaily())persist();checkQuests(false);
-  cloudTurn();newGame(SAVE.selMap,SAVE.selCap);refreshMap();mapInit();$('#worldmap').classList.add('show');$('#mSilver').textContent=SAVE.silver;
+  cloudTurn();newGame(SAVE.selMap,SAVE.selCap);refreshMap();mapInit();putWho();$('#worldmap').classList.add('show');$('#mSilver').textContent=SAVE.silver;
   const nt=$('#mNote');nt.hidden=!SAVE.refunded;if(SAVE.refunded){nt.textContent=SAVE.refunded+' silver refunded for items that are no longer in the game.';SAVE.refunded=0;persist();}
   selectPlot(SAVE.selMap,true);
   const fr=SAVE.maps.filter(id=>!SAVE.seen.includes(id)&&MAP.plots[id]);MAP.fresh=null;if(fr.length){MAP.fresh={ids:fr,t:MAP.t+.9,i:-1,pan:!CALM};SAVE.seen=SAVE.maps.slice();persist();}
@@ -6920,7 +6974,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&/^https?:$/.tes
 /* ---------- the app's back button, and moving progress over from Chrome ---------- */
 // The phone's back button: always one step back, and on the title screen it asks before leaving
 window.scrapBack=()=>{const on=q=>$(q).classList.contains('show'),tap=q=>$(q).click();
-  if(BYE.on)return exitGame();if(on('#move'))return $('#mvNo').hidden?0:tap('#mvNo');if(on('#quitBox'))return tap('#quitNo');if(on('#settings'))return tap('#setBack');if(on('#quests'))return tap('#qBack');
+  if(BYE.on)return exitGame();if(on('#move'))return $('#mvNo').hidden?0:tap('#mvNo');if(on('#quitBox'))return tap('#quitNo');if(on('#profile'))return tap('#pfBack');if(on('#settings'))return tap('#setBack');if(on('#quests'))return tap('#qBack');
   if(on('#garage'))return tap('#gBack');if(on('#worldmap'))return tap('#mBack');if(on('#pause'))return tap('#resumeBtn');if(mode==='play'||mode==='boss')return pauseGame();if(on('#over'))return openMap();if(on('#title'))tap('#closeBtn');};
 // App versions 1 to 3 ran inside Chrome, so their progress is in Chrome's storage, which the app can't read. The app opens the game in Chrome with
 // ?move=<one-time code>; there the player taps Send, and Chrome hands the progress to the app, which accepts it only with that code
@@ -6935,13 +6989,14 @@ function moveSend(){const has=SAVE.runs>0||SAVE.silver>0,d=has?JSON.stringify(SA
 function cleanSave(t){let o;try{o=JSON.parse(t);}catch(e){return null;}if(!o||typeof o!=='object'||Array.isArray(o))return null;const s={},num=v=>Number.isFinite(v)&&v>=0?Math.floor(v):0,word=v=>typeof v==='string'&&/^[\w-]{0,40}$/.test(v);
   for(const k of ['silver','runs','stage','level','wins','moved'])s[k]=num(o[k]);
   for(const k of ['mods','caps','maps','seen','decOwn','crew','kit','chassis'])if(Array.isArray(o[k]))s[k]=o[k].filter(word);
+  {const w=cleanWho(o.who);if(w)s.who=w;}
   for(const k of ['selMap','selCap','selCrew','selKit','selMod','selChassis'])if(word(o[k]))s[k]=o[k];
   const obj=(v,f)=>{const r={};if(v&&typeof v==='object')for(const k of Object.keys(v))if(word(k)&&f(v[k]))r[k]=v[k];return r;},n_=v=>Number.isFinite(v),b_=v=>v===true||n_(v);
   s.cleared=obj(o.cleared,b_);s.best=obj(o.best,n_);s.decor=obj(o.decor,word);s.settings=obj(o.settings,v=>typeof v==='boolean');
   const q=v=>({prog:obj(v&&v.prog,n_),done:obj(v&&v.done,b_)});s.ms=q(o.ms);s.daily=Object.assign(q(o.daily),{date:o.daily&&word(o.daily.date)?o.daily.date:'',ids:o.daily&&Array.isArray(o.daily.ids)?o.daily.ids.filter(word):[]});
   for(const k of ['caps','maps','chassis'])if(!s[k]||!s[k].length)delete s[k];return s;}
 window.scrapSave=()=>{if(!APP)return;let t='';try{t=String(APP.takeSave()||'');}catch(e){}if(!t)return;const s=cleanSave(t);if(!s)return;if(mode==='play')pauseGame();
-  moveBox('Progress found',saveLine(s)+'. '+(SAVE.runs?'It replaces the progress in this app ('+saveLine(SAVE)+').':'Use it in this app?'),'Cancel','Use it',()=>{s.moved=1;s.settings.cloud=SAVE.settings.cloud;s.settings.lang=SAVE.settings.lang;store.set(s);SAVE=loadSave();persist();$('#move').classList.remove('show');sfx('quest');showTitle();});};
+  moveBox('Progress found',saveLine(s)+'. '+(SAVE.runs?'It replaces the progress in this app ('+saveLine(SAVE)+').':'Use it in this app?'),'Cancel','Use it',()=>{s.moved=1;s.settings.cloud=SAVE.settings.cloud;s.settings.lang=SAVE.settings.lang;s.who=newWho(SAVE.who,s.who);store.set(s);SAVE=loadSave();persist();$('#move').classList.remove('show');sfx('quest');showTitle();});};
 $('#moveBtn').addEventListener('click',()=>{sfx('click');moveBox('Move my old progress','Your phone opens Scrapjaw in Chrome. Tap Send to the app there, and your silver and unlocks come back here.','Cancel','Open Chrome',()=>{$('#move').classList.remove('show');try{APP.moveSave();}catch(e){}});});
 /* ---------- cloud save (Google Play Games, in the Android app from version 5 on) ---------- */
 // The app signs in by itself and hands over what Google has: scrapCloud({state:'none'|'out'|'in', who, data, other}). 'other' is a second copy when two
@@ -6951,17 +7006,17 @@ const CKEY='scrapjaw-cloud',cget=()=>{try{return JSON.parse(localStorage.getItem
 const sorted=v=>Array.isArray(v)?v.slice().sort():v&&typeof v==='object'?Object.keys(v).sort().map(k=>[k,v[k]]).filter(q=>q[1]):v;
 const DONE_KEYS=['silver','runs','stage','level','wins'],HAVE_KEYS=['mods','caps','maps','decOwn','crew','kit','chassis'];
 // what counts as progress: settings and what is picked in the garage don't
-function saveMark(s){const t=JSON.stringify([DONE_KEYS.map(k=>s[k]||0),HAVE_KEYS.map(k=>sorted(s[k]||[])),sorted(s.cleared),sorted(s.best),sorted(s.ms.prog),sorted(s.ms.done)]);let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*33^c)|0;b=(b*31+c)|0;}return (a>>>0).toString(36)+(b>>>0).toString(36)+t.length;}
+function saveMark(s){const t=JSON.stringify([DONE_KEYS.map(k=>s[k]||0),HAVE_KEYS.map(k=>sorted(s[k]||[])),sorted(s.cleared),sorted(s.best),sorted(s.ms.prog),sorted(s.ms.done)].concat(s.who&&s.who.at>0?[[s.who.name,s.who.av]]:[]));let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*33^c)|0;b=(b*31+c)|0;}return (a>>>0).toString(36)+(b>>>0).toString(36)+t.length;}
 const freshSave=s=>!s.runs&&!s.silver&&!s.mods.length;
 function fillSave(s){const keep=store.get();try{store.set(s);return loadSave();}finally{store.set(keep);}}
 function mergeSaves(a,b){ // a's settings and picks, and the best of both
   const s=JSON.parse(JSON.stringify(a)),top=(x,y)=>{const r=Object.assign({},x);for(const k in y)r[k]=Math.max(r[k]||0,y[k]||0);return r;},any=(x,y)=>Object.assign({},y,x);
   for(const k of DONE_KEYS)s[k]=Math.max(a[k]||0,b[k]||0);for(const k of HAVE_KEYS)s[k]=[...new Set([...(a[k]||[]),...(b[k]||[])])];s.seen=[...new Set([...(a.seen||[]),...(b.seen||[])])];
-  s.cleared=any(a.cleared,b.cleared);s.best=top(a.best,b.best);s.ms={prog:top(a.ms.prog,b.ms.prog),done:any(a.ms.done,b.ms.done)};
+  s.who=newWho(a.who,b.who);s.cleared=any(a.cleared,b.cleared);s.best=top(a.best,b.best);s.ms={prog:top(a.ms.prog,b.ms.prog),done:any(a.ms.done,b.ms.done)};
   if(a.daily.date===b.daily.date)s.daily={date:a.daily.date,ids:a.daily.ids.length?a.daily.ids:b.daily.ids,prog:top(a.daily.prog,b.daily.prog),done:any(a.daily.done,b.daily.done)};else if(b.daily.date>a.daily.date)s.daily=b.daily;
   return s;}
-function useSave(s){const old=store.get();try{localStorage.setItem('scrapjaw-v1-before',JSON.stringify(old));}catch(e){}
-  s.settings=Object.assign({},s.settings,SAVE.settings);s.moved=1;store.set(s);SAVE=loadSave();store.set(SAVE);}
+function useSave(s,his){if(!his)s.who=newWho(SAVE.who,s.who);const old=store.get();try{localStorage.setItem('scrapjaw-v1-before',JSON.stringify(old));}catch(e){}
+  s.settings=Object.assign({},s.settings,SAVE.settings);s.moved=1;store.set(s);SAVE=loadSave();store.set(SAVE);putWho();}
 function cloudSend(){CLOUD.due=0;if(!CLOUD.on||CLOUD.hold||CLOUD.data)return;const m=saveMark(SAVE),c=cget();if(c.who===CLOUD.who&&c.base===m)return;
   try{APP.cloudSave(JSON.stringify({v:1,m,save:SAVE}),saveLine(SAVE));}catch(e){}}
 function cloudSoon(){if(!CLOUD.due)CLOUD.due=setTimeout(cloudSend,4000);}
@@ -6973,10 +7028,10 @@ function cloudTurn(){const m=CLOUD.data;if(!m||!CLOUD.on||$('#move').classList.c
   CLOUD.hold=false;const his=saveMark(g),base=c.who===CLOUD.who?c.base:'',agree=()=>cset({who:CLOUD.who,base:saveMark(SAVE)}),push=()=>{cset({who:CLOUD.who,base:o?'':his});cloudSend();};
   const both=()=>{useSave(mergeSaves(SAVE,g));push();cloudShow('Progress combined');};
   if(his===mine){if(o)push();else agree();return;}
-  if(freshSave(SAVE)||base&&mine===base){useSave(g);if(o)push();else agree();cloudShow('Progress loaded');return;}
+  if(freshSave(SAVE)||base&&mine===base){useSave(g);if(o||saveMark(SAVE)!==his)push();else agree();cloudShow('Progress loaded');return;}
   if(base&&his===base){push();return;}
   if(c.who&&c.who!==CLOUD.who){CLOUD.hold=true; // another Google account: ask
-    moveBox('Another Google account','It has '+saveLine(g)+'. This phone has '+saveLine(SAVE)+'.','Combine both','Use Google\'s',()=>{$('#move').classList.remove('show');CLOUD.hold=false;useSave(g);if(o)push();else agree();showTitle();});
+    moveBox('Another Google account','It has '+saveLine(g)+'. This phone has '+saveLine(SAVE)+'.','Combine both','Use Google\'s',()=>{$('#move').classList.remove('show');CLOUD.hold=false;useSave(g,1);if(o)push();else agree();showTitle();});
     $('#mvNo').onclick=()=>{$('#move').classList.remove('show');CLOUD.hold=false;both();showTitle();};return;}
   both();}
 // SAVE.settings.cloud is the player's choice on this phone. Off means: nothing is sent and nothing Google sends is used
@@ -7004,6 +7059,7 @@ let UIZ=1; // how much the menus are scaled (see the scaling block in the CSS)
 let INL=0,INR=0; // notch on the left and right, in screen pixels
 function uiScale(w,h){if(w>h)return h<=560?clamp(Math.min(h/390,w/700),.7,1.4):clamp(Math.min(w/960,h/640),.8,1.5);return w>600?clamp(Math.min(w/700,h/760),.75,1.5):clamp(w/430,.75,1.4);}
 function resize(){
+  if(document.activeElement&&document.activeElement.id==='pfName'&&W>1)return; // the keyboard is up: keep the size, or everything shrinks
   const r=$('#game').getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2);
   W=Math.max(1,r.width);H=Math.max(1,r.height);
   const st=document.documentElement.style;try{const o=getComputedStyle($('#inset'));INL=parseFloat(o.paddingLeft)||0;INR=parseFloat(o.paddingRight)||0;}catch(e){}
@@ -7033,7 +7089,7 @@ function frame(now){
 }
 setLang(langPick());showTitle();byeCheck();if(MOVE)moveSend();else{window.scrapSave();cloudLook();}
 requestAnimationFrame(frame);
-if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},tr,setLang,trMiss,LANG_SRC,LANGS,txt:{MODS,AB,COMBOS,MASTERY,EN,ORDERS,VETS,WEATHER,MAPS,CAPS,ARTIFACTS,CREW,CHASSIS,LINES,DECOR,DAILY,MILESTONES,RAR,HOW,G_TAB,SLOT_NAME,RANK_EATS,FLAG_GRP,DEC_GRP},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,igniteTree,COMBOS,hasCombo,openLevelCards,showCards,comboOf,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,FILES,REC,recLoad,recPlay,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
+if(window.__SJ_TEST)window.__SJ_TEST({get G(){return G;},AVATARS,cleanName,randName,tr,setLang,trMiss,LANG_SRC,LANGS,txt:{MODS,AB,COMBOS,MASTERY,EN,ORDERS,VETS,WEATHER,MAPS,CAPS,ARTIFACTS,CREW,CHASSIS,LINES,DECOR,DAILY,MILESTONES,RAR,HOW,G_TAB,SLOT_NAME,RANK_EATS,FLAG_GRP,DEC_GRP},rigTank,explode,updateCine,endCine,bossScene,rankScene,loseScene,winScene,startTrain,startMini,startGold,railOf,RAIL,get mode(){return mode;},update,render,startRun,joy,openLevel,setMode:m=>{mode=m;},pick:i=>{if(onPick)onPick(lastCards[i%lastCards.length]);},get SAVE(){return SAVE;},throwMine,exitGame,CREW,CHASSIS,MOD_PRICE,ARTIFACTS,MAPS,DECOR,flagURL,decURL,CQ,LINES,styleLife,tankState,freeGroup,startOrder,endOrder,vetUp,startWeather,addBarrels,titleLife,showTitle,pauseGame,renderQuests,lightBarrel,rageUp,ORDERS,VETS,openMap,selectPlot,updateMap,clearMap,gTap,gBuy,gItems,get MAP(){return MAP;},get DEPOT(){return DEPOT;},openChest,useAbility,CASTS,igniteTree,COMBOS,hasCombo,openLevelCards,showCards,comboOf,modTier,afterPick,MASTERY,addEnt,mkMod,upgradePool,AB,hurt,setSave:o=>{store.set(o);SAVE=loadSave();recoverRun();},setDate:d=>{QDATE=d;},ensureDaily,checkQuests,runStats,snapshotRun,QUESTS:{DAILY,MILESTONES},openGarage,renderGarage,endRun,audioInit,get R3(){return R3;},angDiff,shellPos,bossMesh,audio:{AU,audioBuild,TRACKS,SFX,FILES,REC,recLoad,recPlay,LAB,INST,SND,labMake,labStart,hit,note,MUS,soundScape},solid:{hullHit,solidPlayer,solidUnits,solCell,solGone,breakRock,blastScenery,addRubble},MODS,TANKS,LINES,tankId,tankMesh3D,openBossReward,CAPS,tryNitro,kill,frame:dt=>{if(mode==='play')update(hasCap('ozzy')?dt*1.4:dt);}});
 })();
 </script>
 </body>

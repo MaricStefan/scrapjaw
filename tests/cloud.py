@@ -1,11 +1,11 @@
 # Saving to Google Play Games: two phones, a new phone, conflicts, another account, no internet. Google and the app's Cloud.java
 # are replaced by a stand-in with the same rules (never overwrite a copy the game hasn't seen). Run: py -3 tests/cloud.py
-import asyncio, functools, http.server, json, pathlib, threading
+import asyncio, functools, http.server, json, pathlib, sys, threading
 from playwright.async_api import async_playwright
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
-bad=[]
+bad=[];sys.stdout.reconfigure(encoding='utf8',errors='replace')
 def ok(c,t): print('ok  ' if c else 'FAIL',t); c or bad.append(t)
 APP="""{const H={who:%s,seen:null};const tell=(state,data='',other='')=>window.scrapCloud&&scrapCloud(JSON.stringify({state,who:H.who,data,other}));
 const take=async()=>{const g=JSON.parse(await srv('get',H.who,''));H.seen=g.data;tell('in',g.data,g.other);};window.__n=0;window.__H=H;
@@ -72,6 +72,13 @@ async def main():
         await T.tap('#setBtn');ok(await T.is_visible('#cloudBtn'),'off: it can be turned on again');await T.tap('#cloudBtn');await T.wait_for_timeout(600);ok(cloud()['silver']==5047 and await T.inner_text('#cloudBtn')=='Turn off','on again: the progress is saved')
         await T.tap('#cloudBtn');await T.evaluate("ScrapjawApp.cloudSignIn=()=>scrapCloud({state:'out'})");await T.tap('#cloudBtn');ok('Not connected' in await T.inner_text('#setGt') and await T.is_enabled('#cloudBtn'),'a failed sign-in says so and can be tried again');await T.evaluate('scrapBack()');ok(not await T.is_visible('#settings'),'the back button closes Settings');await T.context.close()
         G['anna']['data']=g0
+        # name and avatar: the newest choice wins, a random one never replaces a chosen one
+        who=lambda g:g.evaluate('__api.SAVE.who');G.pop('dora',None);P=await phone('dora',dict(silver=10,runs=1));w0=await who(P);ok(w0['at']==0 and len(w0['name'])<=16,'a random name: '+w0['name']);await flush(P)
+        await P.tap('#meBtn');await P.fill('#pfName','Žika <b>Đ</b> 7!');await P.tap('#pfList button:nth-child(4)');await P.tap('#pfBack');w=await who(P);ok(w['name']=='Žika bĐb 7' and w['av']=='welder' and await P.inner_text('#meBtn')=='Žika bĐb 7','name and avatar are chosen: '+w['name']);await flush(P);ok(cloud('dora')['who']==w,'and saved at Google')
+        Q=await phone('dora');ok(await who(Q)==w and await Q.inner_text('#meBtn')=='Žika bĐb 7','a new phone gets them back');await Q.tap('#meBtn');await Q.tap('#pfRnd');await Q.tap('#pfBack');w2=await who(Q);ok(w2['name']!=w['name'] and w2['av']=='welder','the button makes another random name');await flush(Q)
+        await P.evaluate('__H.off=1');await earn(P,3);await start(P);await P.wait_for_timeout(400);ok(await who(P)==w2,'both played: the newest name wins');await P.context.close();await Q.context.close()
+        R=await phone('');await R.tap('#meBtn');await R.fill('#pfName','New Me');await R.tap('#pfBack');w=await who(R);await R.evaluate("__H.next='dora'");await R.tap('#setBtn');await R.tap('#cloudBtn');await R.wait_for_timeout(600);ok(await who(R)==w and cloud('dora')['who']==w,'a name chosen before signing in is kept and sent')
+        await R.evaluate("()=>{scrapBack();document.querySelector('#meBtn').click();}");await R.fill('#pfName','   ');await R.evaluate('scrapBack()');ok(await who(R)==w and not await R.is_visible('#profile'),'an empty name changes nothing, and back closes the panel');await R.tap('#meBtn');await R.fill('#pfName','');await R.type('#pfName','A b c');ok(await R.input_value('#pfName')=='A b c','spaces can be typed');await R.evaluate("__api.setLang('sr')");await R.fill('#pfName','Rusty Gold');await R.tap('#pfBack');ok(await R.inner_text('#meBtn')=='Rusty Gold','names are not translated');await R.context.close()
         # settings stay with the phone
         F=await phone('anna',dict(settings=dict(sound=False,music=False,haptic=False,autoAb=False)));s=await S(F);ok(s['silver']==5016 and s['settings']['sound'] is False,'sound settings stay with the phone')
         n=len(G['anna']['data']);ok(n<20000,f'a save is small: {n} characters')
