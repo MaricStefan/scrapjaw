@@ -79,7 +79,7 @@ ALSO IN SCRAPJAW
 |---|---|---|
 | App icon | `icon-512.png` | 512×512 PNG, up to 1 MB |
 | Feature graphic | `feature-1024x500.png` | 1024×500 PNG/JPG, required. Keep the title away from the edges: Play may crop or put a play button on top |
-| Phone screenshots | `play-1-…` to `play-7-…` (captioned, upload in this order) | 2–8 images, 16:9, 1080 px+. The first three show in search results, so they carry the hook |
+| Phone screenshots | `play-1-…` to `play-8-…` (captioned, upload in this order) | 2–8 images, 16:9, 1080 px+. The first three show in search results, so they carry the hook |
 | 7-inch tablet screenshots | same `play-*.png` | optional, 16:9, 1080–7680 px; helps the app show up on tablets |
 | 10-inch tablet screenshots | same `play-*.png` | optional, same as above |
 | Chromebook screenshots | same `play-*.png` | optional |
