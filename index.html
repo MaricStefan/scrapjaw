@@ -140,6 +140,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #nitro span{position:relative}
 #nitro.active{background:radial-gradient(circle at 50% 40%,#ffd36a,#ff7a1a 70%)}
 #hint{position:absolute;left:0;right:0;bottom:130px;text-align:center;font-size:20px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+/* first run: one short tip at a time, with a glow on the button it talks about */
+#coach{position:absolute;left:50%;top:176px;transform:translate(-50%,-8px);box-sizing:border-box;max-width:min(calc(100% - 24px),330px);display:flex;align-items:center;gap:9px;padding:7px 13px 8px 9px;pointer-events:none;opacity:0;
+  background:linear-gradient(#3a3e2b,#262919);border:3px solid #15130e;border-radius:9px;box-shadow:inset 0 0 0 1px #565a3e,0 3px 0 rgba(0,0,0,.45);color:#fff;font-size:18px;font-weight:700;line-height:1.1;transition:opacity .2s,transform .2s}
+#coach.on{opacity:1;transform:translate(-50%,0)}
+#coach i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(232,173,44,.3)}#coach.done i{background:#7bc043;box-shadow:0 0 0 3px rgba(123,192,67,.35)}
+.cue{animation:cue .9s ease-in-out infinite}@keyframes cue{50%{box-shadow:0 0 0 5px rgba(255,210,90,.9),0 0 18px 6px rgba(255,190,60,.6)}}
+/* between screens: steel jaws bite shut and open again */
+#shut{position:absolute;inset:0;z-index:12;overflow:hidden;visibility:hidden;pointer-events:none}#shut.on{visibility:visible;pointer-events:auto}
+#shut i{position:absolute;left:0;right:0;height:calc(50% + 2px);background:linear-gradient(#262919,#3a3e2b);transition:transform .2s cubic-bezier(.5,0,.9,.6)}
+#shut i::before{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(-45deg,#e8ad2c 0 12px,#1d1a12 12px 24px)}
+#shut i::after{content:"";position:absolute;left:0;right:0;top:100%;height:20px;background:conic-gradient(from -45deg at 50% 100%,#efe6d2 90deg,transparent 0) 0 0/40px 100%}
+#shut i:first-child{top:0;transform:translateY(calc(-100% - 22px))}#shut i:last-child{bottom:0;transform:rotate(180deg) translateY(calc(-100% - 22px))}#shut i:last-child::after{background-position:20px 0}
+#shut.shut i:first-child{transform:none}#shut.shut i:last-child{transform:rotate(180deg)}#shut.open i{transition:transform .34s cubic-bezier(.3,.7,.3,1)}
 #banner{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;opacity:0}
 #banner b{display:block;font-family:'Black Ops One',Impact,sans-serif;font-weight:400;font-size:38px;color:#fff;text-shadow:0 3px 0 #000}
 #banner small{display:block;font-size:19px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
@@ -414,7 +427,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   #autoBtn{left:auto;right:calc(116px + var(--sar));bottom:86px}
   #nitro{right:calc(16px + var(--sar));bottom:12px}
   #hint{bottom:24px;left:0;right:45%;font-size:18px}
-  #banner{top:26%}
+  #banner{top:26%}#coach{top:62px;font-size:17px;max-width:300px}
   #hud .arts{left:calc(62px + var(--sal));top:60px}
   #toast{left:calc(62px + var(--sal));top:96px;transform:none;width:min(300px,calc(var(--vw)*38))}
   #toast.go{animation-name:toastL}
@@ -440,7 +453,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* translations run longer than the English texts */
 html:not([lang="en"]) :is(#bName,.card .rib,.card .desc,.quest .txt b){overflow-wrap:break-word}html[lang="de"] :is(#bName,.card .rib,.card .desc,.quest .txt b){hyphens:auto}html:not([lang="en"]) .btabs button{font-size:14px}
 @media (orientation:landscape) and (max-height:560px){html:not([lang="en"]) .how{font-size:13.6px;padding:5px 8px}html:not([lang="en"]) .how li+li{margin-top:3px}html:not([lang="en"]) #pause .gi{font-size:13.5px;padding:2px 6px 2px 4px}html:not([lang="en"]) #pause .gi small{font-size:12px}html:not([lang="en"]) #pause .panel{padding-top:15px;padding-bottom:12px}html:not([lang="en"]) .btabs button{font-size:13px}html:not([lang="en"]) #bName{font-size:16px}}
-@media (prefers-reduced-motion: reduce){.xpcol .lvl.wait{animation:none!important}.fcoin{display:none}.hpbar.hit,.hpbar.low #hpf,.hpbar.low .crk,.cpop,.bbadge.got,.bi.got .r,.bstate.got{animation:none!important}.panel::before,.titlewrap .tr::before,.big::after,.jaw i,.card .ico,.card .ico::before,.card .ico::after,.quest .qbar i,#over.show .rec,#over.show .stats div,#over.show .gi,#over.show .stampx{animation:none!important}#cards.show .card{animation:none}#title.show .titlewrap,#startBtn,#garage.show .bleft,#garage.show .bmid,#garage.show .broll,#worldmap.show .mcard,.bi.view .r,#bName,#mName{animation:none}#banner.go{animation-duration:2.4s;animation-name:banr}@keyframes banr{0%,85%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.cue{animation:none!important;outline:4px solid #ffd25a}#coach{transition:none}.xpcol .lvl.wait{animation:none!important}.fcoin{display:none}.hpbar.hit,.hpbar.low #hpf,.hpbar.low .crk,.cpop,.bbadge.got,.bi.got .r,.bstate.got{animation:none!important}.panel::before,.titlewrap .tr::before,.big::after,.jaw i,.card .ico,.card .ico::before,.card .ico::after,.quest .qbar i,#over.show .rec,#over.show .stats div,#over.show .gi,#over.show .stampx{animation:none!important}#cards.show .card{animation:none}#title.show .titlewrap,#startBtn,#garage.show .bleft,#garage.show .bmid,#garage.show .broll,#worldmap.show .mcard,.bi.view .r,#bName,#mName{animation:none}#banner.go{animation-duration:2.4s;animation-name:banr}@keyframes banr{0%,85%{opacity:1}100%{opacity:0}}
   #toast.go{animation-name:toastr}.slot.ready{animation:none}@keyframes toastr{0%,85%{opacity:1}100%{opacity:0}}}
 </style>
 </head>
@@ -464,15 +477,17 @@ html:not([lang="en"]) :is(#bName,.card .rib,.card .desc,.quest .txt b){overflow-
     <div class="order" id="order"><b id="orN"></b><div class="bb"><i id="orF"></i></div><small id="orT"></small></div>
     <div class="bossbar" id="bossbar"><div class="name stencil" id="bossName"></div><div class="bb"><i id="bossf"></i></div></div>
     <div class="arts" id="arts"></div>
-    <div class="xpcol"><div class="lvl stencil frame" id="lvl">1</div><div class="xpv frame"><i id="xpf"></i></div></div>
+    <div class="xpcol"><div class="lvl stencil frame" id="lvl">1</div><div class="xpv frame" id="xpv"><i id="xpf"></i></div></div>
     <div class="slots frame" id="slots"></div>
     <button class="autob" id="autoBtn" aria-pressed="false" aria-label="Fire abilities automatically">AUTO</button>
     <button id="nitro" aria-label="Boost"><div class="cool"></div><span>Boost</span></button>
+    <div id="coach" role="status" aria-live="polite"><i></i><span></span></div>
     <div id="hint">Touch and drag anywhere to drive</div>
     <div id="banner"><b></b><small></small></div>
     <div id="toast" role="status" aria-live="polite"><span>Quest complete</span><b></b><small></small></div>
   </div>
 
+  <div id="shut" aria-hidden="true"><i></i><i></i></div>
   <div class="overlay" id="quitBox"><div class="panel"><h2 id="quitT">Leave Scrapjaw?</h2><p id="quitM">Your progress is saved.</p><div class="btnrow"><button class="btn" id="quitNo">Stay</button><button class="btn primary" id="quitYes">Leave</button></div></div></div>
   <div class="overlay" id="bye"><div class="panel"><h2>See you soon</h2><p>Your progress is saved and the game is off. Go to your home screen, or close the app from your recent apps.</p><div class="btnrow"><button class="btn primary" id="byeBack">Play again</button></div></div></div>
   <div class="overlay" id="settings"><div class="panel"><div class="seth"><h2>Settings</h2><button class="me" id="setMe" aria-label="Your profile"></button><button class="btn primary" id="setBack">Done</button></div><div class="setl" id="setList"></div>
@@ -1824,7 +1839,7 @@ function startWeather(k){G.wx={k,t:0,T:28,bolt:2,a:Math.random()*TAU};banner(WEA
 function updateField(dt){
   const p=G.p;
   // orders
-  if(!G.order&&!G.overtime&&!G.bossSpawned&&G.orderStage!==G.stage&&G.stageT>=ORDER_AT&&G.stageT<ORDER_AT+4&&G.orderQ.length)startOrder(G.orderQ.shift());
+  if(!G.order&&!(G.co&&G.stage===1)&&!G.overtime&&!G.bossSpawned&&G.orderStage!==G.stage&&G.stageT>=ORDER_AT&&G.stageT<ORDER_AT+4&&G.orderQ.length)startOrder(G.orderQ.shift());
   const o=G.order;
   if(o){o.t-=dt;const dd=Math.hypot(p.x-o.x,p.y-o.y);
     if(o.k==='convoy'){const L=G.ents.filter(e=>e.order===o&&!e.dead);o.p=(o.down||0)/4;if(L.length){o.x=L[0].x;o.y=L[0].y;}
@@ -3321,6 +3336,14 @@ Off. Optional: get your progress back on a new phone.|Isključeno. Po želji: vr
 Turn your phone sideways|Okreni telefon vodoravno|Dreh dein Handy quer|Gira el teléfono|Tourne ton téléphone
 Scrapjaw plays in landscape. Your left thumb steers, your right thumb fires Boost and abilities.|Scrapjaw se igra vodoravno. Levi palac vozi, desni uključuje Turbo i sposobnosti.|Scrapjaw spielt man quer. Der linke Daumen lenkt, der rechte zündet Turbo und Fähigkeiten.|Scrapjaw se juega en horizontal. El pulgar izquierdo conduce; el derecho usa el Turbo y las habilidades.|Scrapjaw se joue à l'horizontale. Le pouce gauche conduit, le droit lance le Turbo et les capacités.
 Touch and drag anywhere to drive|Dodirni i prevuci bilo gde da voziš|Berühren und ziehen, um zu fahren|Toca y arrastra donde sea para conducir|Touche et glisse n'importe où pour conduire
+Low hull! Drive over the repair box|Trup je oštećen! Pređi preko kutije za popravku|Rumpf beschädigt! Fahr über die Reparaturkiste|¡Casco dañado! Pasa sobre la caja de reparación|Coque abîmée ! Roule sur la caisse de réparation
+Tap a module to use its ability|Dodirni modul da upotrebiš sposobnost|Tippe ein Modul an, um seine Fähigkeit zu nutzen|Toca un módulo para usar su habilidad|Touche un module pour utiliser sa capacité
+Drive into soldiers and scrap to eat them|Pregazi vojnike i otpad da ih pojedeš|Fahr in Soldaten und Schrott, um sie zu fressen|Choca con soldados y chatarra para comértelos|Fonce sur les soldats et la ferraille pour les manger
+Your guns aim and fire on their own|Topovi sami nišane i pucaju|Deine Kanonen zielen und feuern von selbst|Tus cañones apuntan y disparan solos|Tes canons visent et tirent tout seuls
+Eating fills this bar. Full bar: new upgrade|Jedenje puni ovu traku. Puna traka: novo poboljšanje|Fressen füllt diese Leiste. Voll: neue Verbesserung|Comer llena esta barra. Llena: nueva mejora|Manger remplit cette barre. Pleine : une amélioration
+Tap Boost to rush and ram|Dodirni Turbo za nalet i udar|Tippe Turbo an zum Stürmen und Rammen|Toca Turbo para correr y embestir|Touche Turbo pour foncer et percuter
+Too big to eat yet. Beat a boss to grow|Još je prevelik za jelo. Pobedi bosa da porasteš|Noch zu groß zum Fressen. Besieg einen Boss, um zu wachsen|Aún es muy grande para comerlo. Vence a un jefe para crecer|Encore trop gros à manger. Bats un boss pour grandir
+Supply chest! Drive over it for an artifact|Sanduk! Pređi preko njega za artefakt|Kiste! Fahr darüber für ein Artefakt|¡Cofre! Pasa por encima y gana un artefacto|Coffre ! Roule dessus pour un artefact
 Quest complete|Zadatak ispunjen|Quest erfüllt|Misión cumplida|Quête accomplie
 Leave Scrapjaw?|Izaći iz igre?|Scrapjaw verlassen?|¿Salir de Scrapjaw?|Quitter Scrapjaw ?
 Your progress is saved.|Napredak je sačuvan.|Dein Fortschritt ist gespeichert.|Tu progreso está guardado.|Ta progression est sauvegardée.
@@ -4464,11 +4487,34 @@ function showTitle(){
   const hw=$('#how');hw.innerHTML='';HOW.forEach(([ic,h,t])=>{const li=elt('li'),x=elt('span');x.append(elt('b','',h),document.createTextNode(t));li.append(icoEl('span','oct',ic),x);hw.appendChild(li);});
   moveOffer();cloudTurn();playSend();cloudShow();putWho();
 }
-function startRun(){
+/* ---------- first run ---------- */
+// The very first Play goes straight into battle. Tips come one at a time: `on` says when one makes sense, `ok` when it was understood, `el` glows, `at` gets a pointer on the battlefield.
+const dist2p=e=>Math.hypot(e.x-G.p.x,e.y-G.p.y),nearOf=(L,d)=>{let b=null;for(const e of L)if(!e.dead&&!e.hidden&&dist2p(e)<d){d=dist2p(e);b=e;}return b;};
+const TIPS=[
+  {k:'heal',s:'Low hull! Drive over the repair box',on:()=>G.p.hp<G.p.maxHp*.5&&nearOf(G.crates,700),ok:()=>G.p.hp>G.p.maxHp*.6,at:()=>nearOf(G.crates,900)},
+  {k:'ab',s:'Tap a module to use its ability',el:'#slots',on:()=>abSlots().some(k=>G.p.modules[k]&&G.p.modules[k].ab.t<=0),ok:()=>abSlots().some(k=>G.p.modules[k]&&G.p.modules[k].ab.t>0)},
+  {k:'eat',s:'Drive into soldiers and scrap to eat them',on:()=>true,ok:()=>G.p.eaten>=4,at:()=>nearOf(G.ents.filter(e=>e.d.edible>=0&&e.d.edible<=G.p.rank&&!e.d.boss),600)},
+  {k:'guns',s:'Your guns aim and fire on their own',on:()=>nearOf(G.ents.filter(e=>!e.d.neutral),330),ok:t=>t>3.5},
+  {k:'lvl',s:'Eating fills this bar. Full bar: new upgrade',el:'#xpv',on:()=>G.p.eaten>=4,ok:t=>t>4.5},
+  {k:'boost',s:'Tap Boost to rush and ram',el:'#nitro',on:()=>G.p.nitroCd<=0,ok:()=>G.p.nitro>0},
+  {k:'big',s:'Too big to eat yet. Beat a boss to grow',on:()=>nearOf(G.ents.filter(e=>e.d.edible>G.p.rank),G.p.r+70),ok:t=>t>4.5},
+  {k:'chest',s:'Supply chest! Drive over it for an artifact',on:()=>G.chests.length>0,ok:()=>!G.chests.length||G.arts.length>0,at:()=>nearOf(G.chests,900)}];
+let coEl=null;
+function coachOff(){const c=G&&G.co;if(coEl){coEl.classList.remove('cue');coEl=null;}$('#coach').classList.remove('on','done');if(c)c.cur=null;}
+function coach(dt){const c=G.co;if(!c)return;const box=$('#coach');
+  if(mode!=='play'||G.boss||hintShown||G.t<2.6){if(c.cur){c.cur=null;c.gap=.6;coachOff();}return;}
+  if(!c.cur){c.gap-=dt;if(c.gap>0)return;const q=TIPS.find(q=>!c.done[q.k]&&q.on());if(!q)return;c.cur=q;c.t=0;c.ok=0;box.lastChild.textContent=tr(q.s);box.classList.remove('done');box.classList.add('on');if(q.el){coEl=$(q.el);if(coEl)coEl.classList.add('cue');}return;}
+  c.t+=dt;if(!c.ok&&c.t>1.6&&(c.cur.ok(c.t)||c.t>13)){c.ok=.6;if(c.t<13){box.classList.add('done');sfx('coin');}}
+  if(c.ok){c.ok-=dt;if(c.ok<=0){c.done[c.cur.k]=1;c.gap=1.4;coachOff();}}}
+/* ---------- between screens ---------- */
+let going=0;
+function go(fn){if(CALM||window.__SJ_TEST&&!window.__SJ_JAWS){fn();return;}if(going)return;going=1;const c=$('#shut').classList;c.remove('open');c.add('on');void $('#shut').offsetWidth;c.add('shut');
+  setTimeout(()=>{sfx('clank',.5);try{fn();}finally{requestAnimationFrame(()=>requestAnimationFrame(()=>{c.add('open');c.remove('shut');setTimeout(()=>{c.remove('on','open');going=0;},350);}));setTimeout(()=>{if(going)c.remove('on','open','shut');going=0;},1500);}},215);}
+function startRun(first){
   newGame(SAVE.selMap,SAVE.selCap);mode='play';QS.lock=false;QS.was=QS.bad=0;if(QS.q)setQuality(QS.q-1);
   if(ensureDaily())persist();G.rs.on=true;
   ['#title','#garage','#worldmap','#quests','#over'].forEach(k=>$(k).classList.remove('show'));$('#hud').classList.add('on');
-  $('#hint').style.display='';hintShown=true;
+  $('#hint').style.display='';hintShown=true;coachOff();if(first===true)G.co={done:{},cur:null,gap:0,t:0,ok:0};
   banner(G.mapDef.name,'Stage 1. Eat, grow, survive. Boss in '+BOSS_AT+' seconds.');
 }
 
@@ -4766,7 +4812,7 @@ $('#nitro').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagat
 $('#pauseBtn').addEventListener('click',pauseGame);
 $('#resumeBtn').addEventListener('click',()=>{$('#pause').classList.remove('show');resume();});
 $('#quitBtn').addEventListener('click',()=>{$('#pause').classList.remove('show');endRun('quit');});
-$('#startBtn').addEventListener('click',()=>{goLandscape();openMap();});
+$('#startBtn').addEventListener('click',()=>{goLandscape();go(SAVE.runs||SAVE.silver?openMap:()=>startRun(true));});
 // browsers only let a page close itself in some cases (installed apps, windows opened by script), and some phones open the app again right after it closes.
 // Both end on the goodbye screen, silent and standing still. LEFT remembers when you left, and that closing doesn't work on this phone ('no')
 const LEFT={k:'scrapjaw-left',get(k){try{return localStorage.getItem(this.k+(k||''));}catch(e){return null;}},set(v,k){try{localStorage.setItem(this.k+(k||''),v);}catch(e){}},del(){try{localStorage.removeItem(this.k);}catch(e){}}};
@@ -4794,23 +4840,23 @@ function goLandscape(){
     if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(lockLand).catch(()=>{});}catch(e){}
 }
 try{const upright=matchMedia('(orientation: portrait) and (pointer: coarse) and (max-width: 600px)');upright.addEventListener('change',e=>{if(e.matches)pauseGame();});}catch(e){}
-$('#rollBtn').addEventListener('click',()=>{goLandscape();startRun();});
-$('#gBack').addEventListener('click',openMap);
-$('#mBack').addEventListener('click',showTitle);
+$('#rollBtn').addEventListener('click',()=>{goLandscape();go(startRun);});
+$('#gBack').addEventListener('click',()=>go(openMap));
+$('#mBack').addEventListener('click',()=>go(showTitle));
 const syncAuto=()=>$('#autoBtn').setAttribute('aria-pressed',String(!!SAVE.settings.autoAb));syncAuto();
 $('#autoBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();SAVE.settings.autoAb=!SAVE.settings.autoAb;persist();syncAuto();buzz(12);sfx('click');});
 $('#setBtn').innerHTML=svgIcon('gear')+'Settings';$('#setBtn').addEventListener('click',()=>{renderSettings();$('#settings').classList.add('show');});$('#setBack').addEventListener('click',()=>$('#settings').classList.remove('show'));
 $('#closeBtn').addEventListener('click',()=>{sfx('click');$('#quitBox').classList.add('show');});
 $('#quitNo').addEventListener('click',()=>$('#quitBox').classList.remove('show'));
 $('#quitYes').addEventListener('click',exitGame);$('#byeBack').addEventListener('click',byeBack);
-$('#mapGo').addEventListener('click',()=>{sfx('click');openGarage();});
+$('#mapGo').addEventListener('click',()=>{sfx('click');go(openGarage);});
 $('#mRanks').innerHTML=svgIcon('cup');$('#mRanks').addEventListener('click',()=>{sfx('click');playNote='';renderRanks();$('#ranks').classList.add('show');});
 $('#mQuests').addEventListener('click',()=>{sfx('click');renderQuests();$('#quests').classList.add('show');});
 $('#qBack').addEventListener('click',()=>$('#quests').classList.remove('show'));
 $('#swLoad').addEventListener('click',()=>{gDecor=false;gTab='chassis';gView=null;renderGarage();});
 $('#swDecor').addEventListener('click',()=>{gDecor=true;gTab='style';gView=null;renderGarage();});
-$('#againBtn').addEventListener('click',startRun);
-$('#menuBtn').addEventListener('click',openMap);
+$('#againBtn').addEventListener('click',()=>go(startRun));
+$('#menuBtn').addEventListener('click',()=>go(openMap));
 const goAway=()=>{snapshotRun();pauseGame();audioSleep();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)goAway();else audioWake();});
 document.addEventListener('freeze',goAway);addEventListener('pagehide',goAway);addEventListener('pageshow',audioWake);
@@ -7246,6 +7292,7 @@ function drawOverlay3D(){
     const arrow=(o,col)=>{const s=proj(o.x,0,o.y);if(s.x>0&&s.x<W&&s.y>0&&s.y<H&&s.z<1)return;
       const a=Math.atan2(s.y-H/2,s.x-W/2);const m=34,top=110;const bx=clamp(s.x,m,W-m),by=clamp(s.y,top,H-m-90);
       ctx.save();ctx.translate(bx,by);ctx.rotate(a);ctx.fillStyle=col;ctx.strokeStyle='#1d1a12';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-10,-11);ctx.lineTo(-5,0);ctx.lineTo(-10,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();};
+    if(G.co&&G.co.cur&&G.co.cur.at&&!G.co.ok){const o=G.co.cur.at();if(o){const q=proj(o.x,(o.r||12)*1.6+14,o.y),b=CALM?0:Math.abs(Math.sin(performance.now()/210))*9;ctx.save();ctx.translate(q.x,q.y-b);ctx.fillStyle='#ffd25a';ctx.strokeStyle='#1d1a12';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-12,-15);ctx.lineTo(-4.5,-13);ctx.lineTo(-4.5,-25);ctx.lineTo(4.5,-25);ctx.lineTo(4.5,-13);ctx.lineTo(12,-15);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}}
     if(G.boss)arrow(G.boss,'#e0442a');if(needHeal())for(const c of G.crates)arrow(c,'#ff5a4a');for(const c of G.chests)arrow(c,'#e8b53a');
     if(G.order)arrow(G.order,ORDERS[G.order.k].col);for(const e of G.ents)if(e.d.helper)arrow(e,e.d.helper==='magnet'?'#3d8ee8':'#2f9e44');
     if(G.mini)arrow(G.mini,'#ff7a2a');if(G.gold)arrow(G.gold,'#ffd25a');if(G.train){const c=G.train.cars.find(e=>!e.dead&&!e.hidden);if(c)arrow(c,'#5fd3c6');}
@@ -7267,7 +7314,7 @@ function setT(el,k,v){if(hudCache[k]!==v){hudCache[k]=v;el.textContent=v;}}
 const mmss=v=>{v=Math.max(0,Math.ceil(v));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');};
 function updateHUD(){
   if(mode==='title'||mode==='garage'||mode==='map')return;
-  const p=G.p;
+  const p=G.p;{const n=performance.now();coach(Math.min(.1,(n-(G.coT||n))/1000));G.coT=n;}
   setT(hud.lvl,'lvl',String(p.level));{const n=G.lvQ.length;if(hudCache.lvq!==n){hudCache.lvq=n;hud.lvl.dataset.n=n?'+'+n:'';hud.lvl.classList.toggle('wait',n>0);}}
   hud.hpf.style.width=hud.hpc.style.width=(100*Math.max(0,p.hp)/p.maxHp)+'%';
   {const k=Math.max(0,p.hp)/p.maxHp,lo=k<.25&&k>0;if(hudCache.low!==lo){hudCache.low=lo;hud.hpBar.classList.toggle('low',lo);}const o=hudCache.hpk;hudCache.hpk=k;if(o!==undefined&&o-k>.03&&!(hudCache.hitT>G.t&&hudCache.hitT<G.t+1)){hudCache.hitT=G.t+.3;hud.hpBar.classList.remove('hit');void hud.hpBar.offsetWidth;hud.hpBar.classList.add('hit');}}
