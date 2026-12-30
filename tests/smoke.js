@@ -128,7 +128,10 @@ if(IN(3)){api.SAVE.selMap='dust';api.startRun();for(let k=0;k<6&&!api.G.ents.som
  console.log('garrison + swarm ok: swarm spawned',spawned);api.endRun('quit');}
 // --- health crates heal a flat amount that grows per boss killed ---
 if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;const heal=()=>{P.hp=1;G.crates=[{x:P.x,y:P.y}];api.update(1/60);return Math.round(P.hp-1);};
- const h0=heal();G.bossKills=2;P.maxHp=500;const h2=heal();assert.strictEqual(h0,30);assert.strictEqual(h2,80,'crate heals 30 + 25 per boss');console.log('crates ok:',h0,h2);api.endRun('quit');}
+ const h0=heal();G.bossKills=2;P.maxHp=500;const h2=heal();assert.strictEqual(h0,30);assert.strictEqual(h2,80,'crate heals 30 + 25 per boss');console.log('crates ok:',h0,h2);
+ // nothing is used up while the hull is at 95% or more
+ for(const [hp,taken] of [[1,0],[.96,0],[.95,0],[.94,1]]){P.hp=P.maxHp*hp;G.ents=[];G.crates=[{x:P.x,y:P.y}];G.drops=[{x:P.x,y:P.y,kind:'repair',life:9}];const h=P.hp;api.update(1/60);assert.strictEqual(G.crates.length,1-taken,'crate at '+hp);if(!taken){assert.strictEqual(G.drops.length,1,'repair drop at '+hp);assert.ok(P.hp<=h+.5);}else assert.ok(P.hp>h);}
+ G.crates=[];G.drops=[{x:P.x,y:P.y,kind:'magnet',life:9}];P.hp=P.maxHp;api.update(1/60);assert.strictEqual(G.drops.length,0,'a magnet works at full hull');api.endRun('quit');}
 // --- level-ups: at most one stop per gap, and a bundled card gives every upgrade on it ---
 if(IN(3)){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;G.spawnT=G.helperT=1e9;G.lvQ=[2];api.update(1/60);assert.strictEqual(api.mode,'play','the first card waits a little');
  G.pickT=0;G.lvQ=[2,3,4,5];api.update(1/60);assert.strictEqual(api.mode,'level');assert.deepStrictEqual([...G.lvQ],[2,4,5],'the module level goes first');api.pick(0);assert.strictEqual(api.mode,'play','one pick, then back to driving');
@@ -559,6 +562,10 @@ if(IN(6)){const run=(n,f)=>{const G=api.G,P=G.p;for(let i=0;i<n;i++){if(api.mode
     G.stage=2;api.startTrain();const T=G.train;P.x=P.y=300;run(900,()=>!T.cars[0].hidden&&!T.cars[3].hidden);assert.ok(G.train&&!T.cars[3].hidden,'all wagons out');
     const s0=G.bonusSilver||0;api.hurt(T.cars[0],1e9);assert.ok(!T.on&&G.bonusSilver>s0&&G.rs.trains===1);run(150);assert.equal(T.v,0);const w=T.cars[2];P.x=w.x+30;P.y=w.y;run(5);assert.ok(w.dead,'wagon eaten');
     for(const e of T.cars)if(!e.dead)api.hurt(e,1e9);run(3);assert.ok(!G.train);
+    {api.startTrain();const T=G.train;G.p.x=G.p.y=300;run(900,()=>T.cars.every(c=>!c.hidden));const [loco,w1,w2,w3]=T.cars,at=c=>c.x*L.ux+c.y*L.uy; // the second wagon goes: the last one stops, the engine and the first drive on
+     api.hurt(w2,1e9);const l0=at(loco),a0=at(w1),z0=at(w3);run(30);assert.ok(T.on&&w3.ts!==undefined&&w1.ts===undefined&&w3.d.edible===0,'cut behind the hole');run(150,()=>w3.tv===0);const z1=at(w3);assert.ok(Math.abs(z1-z0)<140,'it brakes');run(20);assert.ok(w3.dead||Math.abs(at(w3)-z1)<.01,'it stands');
+     assert.ok(loco.dead||Math.abs(at(loco)-l0)>200,'the engine drives on '+(at(loco)-l0));assert.ok(w1.dead||Math.abs(at(w1)-a0)>200);run(1800,()=>!T.on);assert.ok(loco.dead&&w1.dead&&!T.on&&!w3.dead&&G.train===T);assert.equal(G.rs.trains,1,'only a destroyed engine counts');
+     api.startTrain();assert.ok(G.train!==T,'the next train may come');const N=G.train;run(1800,()=>w3.dead||!N.on);assert.ok(w3.dead,'the next train clears the line');for(const e of N.cars)if(!e.dead)api.hurt(e,1e9);run(3);assert.ok(!G.train);}
     api.startTrain();if(G.train){G.p.x=G.p.y=200;run(1800,()=>!G.train);assert.ok(!G.train,'train leaves');}}
   for(const k of ['rally','ramdozer','firecall','snowgun','duster']){api.SAVE.selMap='dust';api.startRun();const G=api.G,P=G.p;calm();G.ev={st:1};P.modules.front=null;G.ents.length=0;const e=api.startMini(k);P.x=e.x+200;P.y=e.y;if(P.x>4100)P.x=e.x-200;let saw=0;
     const g=api.addEnt('tank',e.x+40,e.y+40);run(360,()=>{if(k==='rally'&&g.guard>G.t)saw=1;if(k==='ramdozer'&&e.ch==='go')saw=1;if(k==='firecall'&&G.waves.length)saw=1;if(k==='snowgun'&&G.clouds.length)saw=1;if(k==='duster'&&e.spT>0&&G.eb.length>5)saw=1;});assert.ok(saw,k+' trick');assert.ok(!e.dead);const s0=G.bonusSilver||0;api.hurt(e,1e9);if(!e.dead)api.hurt(e,1e9);assert.ok(e.dead&&G.bonusSilver>s0&&G.rs.minis===1);run(5);assert.ok(!G.mini);}
