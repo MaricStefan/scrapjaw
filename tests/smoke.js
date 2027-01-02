@@ -610,6 +610,18 @@ if(IN(4)){const X=api.solid,big=()=>api.R3.rk.filter(q=>q.big&&!q.dead);const wo
  q=B[1];put(q);P.nitro=2;go(q,60);assert.ok(q.dead,'Boost breaks it');q=B[2];put(q);P.rank=2;go(q,60);assert.ok(q.dead,'a big tank breaks it');q=B[3];X.blastScenery(q.x,q.z,90);assert.ok(q.dead,'a blast breaks it');
  const s=api.R3.rk.find(q=>!q.big&&!q.dead&&q.i>=0&&q.x>500&&q.x<3700);put(s);go(s,60);assert.ok(s.dead,'small rocks are crushed');api.joy.dx=0;api.render();
  console.log('solid ok',JSON.stringify(worst));}
+// --- hit pause: boosted rams, charges and big boss shells stop the tank (and what it hit) for a moment; normal fighting never does ---
+if(IN(4)){api.SAVE.selMap='dust';api.startRun();calm();const G=api.G,P=G.p,dt=1/60;let e;
+ const set=(type,v,nitro,gap)=>{G.ents.length=0;G.strikes.length=0;G.eb.length=0;G.spawnT=G.helperT=G.neutT=1e9;G.stageT=5;G.pauseT=0;G.hitstop=0;P.fz=0;P.iframes=0;P.ccd=0;P.rank=0;P.hp=P.maxHp=1e4;P.x=P.y=2000;P.a=0;P.v=v;P.nitro=nitro;for(const k in P.modules)P.modules[k]=null;api.R3.sol&&api.solid.blastScenery(2000,2000,400);
+  e=null;if(type){e=api.addEnt(type,2000,2000);e.x=2000+P.r+e.r-4;e.y=2000;e.hp=e.max=1e5;e.hit=0;e.stun=0;}api.joy.dx=1;api.joy.dy=0;};
+ set('heavy',290,1.5);api.update(dt);assert.ok(P.fz>0&&e.fz>0,'a boosted ram holds both');const x=P.x,ex=e.x,v=P.v,n=P.nitro;G.parts.push({x:0,y:0,vx:60,vy:0,life:1,max:1,col:'#fff',size:1});const q=G.parts[G.parts.length-1];
+ api.update(dt);assert.ok(Math.abs(P.x-x)<.01&&Math.abs(e.x-ex)<2&&P.v===v&&P.nitro===n,'both stand still, speed and Boost are kept');assert.ok(q.x>0,'the rest keeps moving');
+ let k=1;while(P.fz>0&&k<60){api.update(dt);k++;}assert.ok(k*dt<.12,'short: '+k);assert.ok(!(e.fz>dt),'both are let go together');const t0=G.t;let again=0;for(let i=0;i<30;i++){P.nitro=1;P.v=290;api.update(dt);if(P.fz>0)again++;}assert.ok(G.t-t0<.6&&!again,'not again right away');
+ set('heavy',170,0);api.update(dt);assert.ok(!(P.fz>0)&&!(e.fz>0),'driving into it without Boost');set('grunt',290,1.5);P.rank=0;api.update(dt);assert.ok(!(P.fz>0),'small fry');
+ const hit=o=>{set(null,0,0);api.joy.dx=0;G.strikes.push(Object.assign({x:P.x,y:P.y,t:.001,max:1,r:100,dmg:20,ox:0,oy:0},o));api.update(dt);return P.fz>0;};
+ assert.ok(hit({big:1}),'a big shell that lands');assert.ok(!hit({}),'a normal shell');assert.ok(!hit({big:1,x:P.x+600}),'a big shell that misses');
+ for(const ty of ['is7','tsar']){set(ty,0,0);api.joy.dx=0;G.boss=e;e.st=ty==='is7'?'ram':'roll';e.pt=1;e.a=Math.PI;api.update(dt);assert.ok(P.fz>0&&e.fz>0,ty+' charge');G.boss=null;}
+ api.joy.dx=api.joy.dy=0;P.fz=0;api.endRun('quit');console.log('hit pause ok');}
 // --- audio: every sound is clean, every effect and every bar of every track plays something that exists ---
 if(IN(4)){const A=api.audio;for(const k in A.LAB)for(const o of A.labMake(k)){let p=0,e=0;for(const x of o){assert.ok(isFinite(x),k+' is finite');p=Math.max(p,Math.abs(x));e+=x*x;}assert.ok(p>.05&&p<=1.01&&Math.sqrt(e/o.length)>.003,k+' level '+p);}
  let n=0;const ac={currentTime:0,sampleRate:32000,state:'running',createBuffer:()=>({getChannelData:()=>({set(){}})}),createGain:()=>node(),createBufferSource:()=>{n++;return node();},createBiquadFilter:()=>node(),createStereoPanner:()=>node(),createWaveShaper:()=>node(),createDynamicsCompressor:()=>node(),createConvolver:()=>node(),destination:{}};

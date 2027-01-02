@@ -19,6 +19,7 @@ async def main():
         await pg.route('**/three.min.js',lambda r:r.fulfill(body=THREE,content_type='application/javascript'))
         await pg.goto((ROOT/'index.html').as_uri());await pg.wait_for_timeout(800)
         await pg.screenshot(path=str(ROOT/'shots/title.png'))
+        await pg.evaluate('__api.SAVE.runs=4') # a new player would go straight into battle, without the map
         await pg.click('#startBtn');await pg.wait_for_timeout(900);await pg.screenshot(path=str(ROOT/'shots/map.png'))
         await pg.click('#mQuests');await pg.wait_for_timeout(200);await pg.screenshot(path=str(ROOT/'shots/quests.png'));await pg.click('#qBack')
         await pg.click('#mapGo');await pg.wait_for_timeout(600);await pg.screenshot(path=str(ROOT/'shots/garage.png'))
