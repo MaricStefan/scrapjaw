@@ -14,6 +14,7 @@ Scrapjaw goes on Play as a small Android app of our own that shows the hosted ga
 | `forms.md` | Answers for Data safety, Content rating, Ads, Target audience and the other App content forms |
 | `graphics/` | 512 px icon, 1024×500 feature graphic, seven captioned 1920×1080 store screenshots (`play-*`) and the raw game shots (`screenshot-*`) |
 | `make_graphics.py` | Regenerates the icons and graphics from the real game (`py -3 store/make_graphics.py`) |
+| `make_trailer.py` | Records the 30-second gameplay trailer from the real game into `store/video/` (not in git). `sheet` draws quick contact sheets, `rec <scene>` records single scenes again, `cut` only cuts again. Scenes are in `trailer_scenes.py`, captions, music and the MP4 in `trailer_cut.py` |
 | `twa-manifest.json` | Bubblewrap settings for the Android app |
 | `assetlinks.json` | Template for the file that links the website and the app |
 | `../privacy.html` | Privacy policy page, served at `/scrapjaw/privacy.html` |

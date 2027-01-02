@@ -83,7 +83,7 @@ ALSO IN SCRAPJAW
 | 7-inch tablet screenshots | same `play-*.png` | optional, 16:9, 1080–7680 px; helps the app show up on tablets |
 | 10-inch tablet screenshots | same `play-*.png` | optional, same as above |
 | Chromebook screenshots | same `play-*.png` | optional |
-| Promo video | YouTube link | optional; a 30-second gameplay capture in landscape, no age restriction, ads off |
+| Promo video | YouTube link | optional; upload `store/video/scrapjaw-trailer.mp4` (made by `py -3 store/make_trailer.py`) as Public or Unlisted, no age restriction, ads off |
 
 `screenshot-*.png` are the raw game shots without captions, if you prefer a clean look or want them for the website.
 
